@@ -179,7 +179,7 @@ export function GameGuardProvider({ children }: { children: ReactNode }) {
                     <p id="leave-description" className="tw:text-sm tw:leading-[1.8] tw:text-(--text) tw:opacity-65">You’ve already started this puzzle. If you leave now, your progress will be lost.</p>
                     <div className="leave-actions tw:mt-[26px] tw:flex tw:gap-2.5">
                         <button ref={keepPlayingRef} className="leave-stay tw:flex-1 tw:cursor-pointer tw:rounded-[11px] tw:border tw:border-(--stroke) tw:bg-(--glass) tw:px-2.5 tw:py-3 tw:text-[13px] tw:font-semibold tw:text-(--text) tw:transition-[filter_.15s] tw:hover:brightness-110 tw:focus-visible:outline-2 tw:focus-visible:outline-(--accent) tw:focus-visible:outline-offset-[3px]" onClick={cancel}>Keep playing</button>
-                        <button className="leave-confirm tw:flex-1 tw:cursor-pointer tw:rounded-[11px] tw:border tw:border-transparent tw:bg-linear-to-br tw:from-(--accent) tw:to-(--accent-2) tw:px-2.5 tw:py-3 tw:text-[13px] tw:font-semibold tw:text-white tw:transition-[filter_.15s] tw:hover:brightness-115 tw:focus-visible:outline-2 tw:focus-visible:outline-(--accent) tw:focus-visible:outline-offset-[3px]" onClick={leave}>Leave game</button>
+                        <button className="leave-confirm tw:flex-1 tw:cursor-pointer tw:rounded-[11px] tw:border tw:border-transparent tw:bg-(--accent) tw:px-2.5 tw:py-3 tw:text-[13px] tw:font-semibold tw:text-white tw:transition-[filter_.15s] tw:hover:brightness-115 tw:focus-visible:outline-2 tw:focus-visible:outline-(--accent) tw:focus-visible:outline-offset-[3px]" onClick={leave}>Leave game</button>
                     </div>
                 </div>
             </div>,

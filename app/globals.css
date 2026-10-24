@@ -151,37 +151,39 @@
 
 :root[data-theme='light'],
 .game-shell.theme-light {
-    --accent: #3b7aff;
-    --accent-2: #7554e8;
-    --text: #1a2140;
-    --bg: #f0f3fa;
-    --bg-image: radial-gradient(1100px 700px at 6% -10%, #d5e0ff 0%, transparent 60%),
-        radial-gradient(1000px 650px at 102% 110%, #e5daff 0%, transparent 55%);
-    --panel-bg: rgba(255, 255, 255, .85);
-    --panel-border: rgba(0, 0, 0, .08);
+    /* Clean paper-like light theme: near-white surfaces, slate text,
+       one solid blue accent (buttons are solid --accent, no gradients). */
+    --accent: #2563eb;
+    --accent-2: #1e40af;
+    --text: #172033;
+    --bg: #f6f7fb;
+    --bg-image: radial-gradient(1100px 700px at 6% -10%, #e2eafc 0%, transparent 60%),
+        radial-gradient(1000px 650px at 102% 110%, #e9edf5 0%, transparent 55%);
+    --panel-bg: rgba(255, 255, 255, .94);
+    --panel-border: rgba(23, 32, 51, .11);
     --board-bg: #ffffff;
-    --cell-bg: #fafbff;
-    --cell-peer: #e6edff;
-    --cell-same: #c7d7ff;
-    --cell-sel: #90b4ff;
-    --cell-wrong: #ffd4dc;
-    --line-soft: rgba(0, 0, 0, .08);
-    --line-hard: #4a5680;
-    --val-color: #3b5bbf;
-    --given-color: #1a2140;
-    --glass: rgba(0, 0, 0, .03);
-    --stroke: rgba(0, 0, 0, .06);
-    --muted: #56658e;
-    --muted-2: #56658e;
-    --note: #536599;
-    --tile-icon: #56658e;
-    --seg-bg: #e9edf7;
-    --ad-bg: #e4eaf9;
-    --ad-tag-color: #44517a;
-    --ad-tag-bg: #d6dff4;
-    --win-bg: rgba(240, 243, 250, .9);
-    --key-bg: rgba(0, 0, 0, .03);
-    --killer: #c47600;
+    --cell-bg: #fbfcfe;
+    --cell-peer: #e9effc;
+    --cell-same: #d3e0fb;
+    --cell-sel: #b9d1ff;
+    --cell-wrong: #ffe3e3;
+    --line-soft: rgba(23, 32, 51, .09);
+    --line-hard: #5b6b84;
+    --val-color: #2456c6;
+    --given-color: #101a2e;
+    --glass: rgba(23, 32, 51, .04);
+    --stroke: rgba(23, 32, 51, .09);
+    --muted: #526078;
+    --muted-2: #6d7a90;
+    --note: #4d648f;
+    --tile-icon: #526078;
+    --seg-bg: #e9edf4;
+    --ad-bg: #edf1f8;
+    --ad-tag-color: #47536b;
+    --ad-tag-bg: #dde5f0;
+    --win-bg: rgba(246, 247, 251, .94);
+    --key-bg: rgba(23, 32, 51, .045);
+    --killer: #b45309;
 }
 
 /* Colored danger/warn/ring/killer constants: Light theme only.
@@ -189,10 +191,10 @@
    in dark mode only black, white and grays are used. */
 :root[data-theme='light'],
 .game-shell.theme-light {
-    --danger: #ff6b7f;
-    --warn: #ff8094;
-    --sel-ring: #9db9ff;
-    --killer: #ffb84a;
+    --danger: #dc2645;
+    --warn: #dc2645;
+    --sel-ring: #2563eb;
+    --killer: #b45309;
 }
 
 /* Dark mode is strictly black & white: even the

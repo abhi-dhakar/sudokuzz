@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { FOCUS_RING, GRADIENT_SURFACE, GRADIENT_TEXT } from './uiClasses';
+import { FOCUS_RING, ACCENT_SURFACE, GRADIENT_TEXT } from './uiClasses';
 
 const PLAY_LINKS: [string, string][] = [
     ['/classic', 'Classic'],
@@ -25,7 +25,7 @@ export default function Footer() {
     return (
         <footer className="site-footer tw:mt-auto tw:bg-(--panel-bg) tw:backdrop-blur-[6px]">
             {/* accent hairline */}
-            <div className={`tw:h-px tw:opacity-70 ${GRADIENT_SURFACE}`} aria-hidden="true" />
+            <div className={`tw:h-px tw:opacity-70 ${ACCENT_SURFACE}`} aria-hidden="true" />
             <div className="footer-inner tw:mx-auto tw:w-full tw:max-w-[1120px] tw:px-5 tw:pt-12 tw:pb-8 tw:sm:px-7 tw:lg:px-9">
                 <div className="tw:grid tw:grid-cols-1 tw:gap-10 tw:min-[640px]:grid-cols-[1.4fr_1fr_1fr] tw:min-[640px]:gap-8 tw:lg:gap-14">
                     {/* Brand */}
@@ -80,7 +80,7 @@ export default function Footer() {
                     <div className="footer-note tw:text-xs tw:leading-relaxed tw:tracking-[.4px] tw:text-(--muted-2)">
                         Sudokuzz &middot; &copy; {new Date().getFullYear()} &middot; Play, learn, and look at the board a little differently.
                     </div>
-                    <a href="#gameplay" className={`${FOCUS_RING} ${GRADIENT_SURFACE} tw:inline-flex tw:items-center tw:gap-2 tw:rounded-[10px] tw:px-4 tw:py-2.5 tw:text-[13px] tw:font-bold tw:text-white tw:no-underline tw:shadow-[0_10px_24px_color-mix(in_srgb,var(--accent)_28%,transparent)] tw:transition-[transform_.15s,filter_.15s] tw:hover:-translate-y-0.5 tw:hover:brightness-110`}>
+                    <a href="#gameplay" className={`${FOCUS_RING} ${ACCENT_SURFACE} tw:inline-flex tw:items-center tw:gap-2 tw:rounded-[10px] tw:px-4 tw:py-2.5 tw:text-[13px] tw:font-bold tw:text-white tw:no-underline tw:shadow-[0_10px_24px_color-mix(in_srgb,var(--accent)_28%,transparent)] tw:transition-[transform_.15s,filter_.15s] tw:hover:-translate-y-0.5 tw:hover:brightness-110`}>
                         Back to the puzzle <span aria-hidden="true">↑</span>
                     </a>
                 </div>

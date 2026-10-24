@@ -14,7 +14,7 @@ export const THEME_LABELS: Record<Theme, string> = {
 // Four-stop preview gradient per theme (same colours as the theme tokens)
 export const THEME_PREVIEWS: Record<Theme, string> = {
     dark: '#000000, #161616, #6e6e6e, #f5f5f5',
-    light: '#f0f3fa, #d5e0ff, #3b7aff, #7554e8'
+    light: '#f6f7fb, #dbe6ff, #2563eb, #1e40af'
 };
 
 type ThemeCtx = {
