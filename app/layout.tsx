@@ -12,12 +12,19 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-    themeColor: '#070a14'
+    themeColor: '#0a0a0a'
 };
+
+// Runs before first paint: puts the saved theme (or the Mono default) on
+// <html> so the whole page never flashes in the wrong palette.
+const THEME_INIT = `try{var t=localStorage.getItem('sudoku-theme');document.documentElement.dataset.theme=['midnight','light','mono'].indexOf(t)>=0?t:'mono'}catch(e){document.documentElement.dataset.theme='mono'}`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
     return (
-        <html lang="en" >
+        <html lang="en" data-theme="mono" suppressHydrationWarning>
+            <head>
+                <script dangerouslySetInnerHTML={{ __html: THEME_INIT }} />
+            </head>
             <body >
                 <ThemeProvider><GameGuardProvider>{children}</GameGuardProvider></ThemeProvider>
             </body>

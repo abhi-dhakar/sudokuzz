@@ -516,15 +516,16 @@ function fmtTime(t: number): string {
 const TILE = 'tile tw:rounded-[11px] tw:border-[1.5px] tw:border-(--stroke) tw:bg-(--glass) tw:px-[3px] tw:py-1.5 tw:text-center tw:max-[720px]:min-h-11 tw:max-[720px]:rounded-xl tw:max-[720px]:border-(--panel-border) tw:max-[720px]:bg-(--panel-bg) tw:max-[720px]:p-1';
 const TILE_B = 'tw:block tw:text-[15px] tw:tabular-nums tw:max-[720px]:text-[19px]';
 const TILE_SPAN = 'tw:mt-px tw:block tw:text-[10px] tw:uppercase tw:tracking-[.9px] tw:text-(--muted) tw:max-[720px]:text-[10px] tw:max-[720px]:tracking-[.4px]';
-const LBTN = `lbtn ${FOCUS_RING} tw:relative tw:grid tw:w-full tw:place-items-center tw:gap-0.5 tw:rounded-[11px] tw:border-[1.5px] tw:border-(--stroke) tw:bg-white/[.05] tw:px-[3px] tw:pb-[5px] tw:pt-[7px] tw:text-[10px] tw:uppercase tw:tracking-[.8px] tw:text-(--text) tw:opacity-85 tw:transition-[.15s] tw:enabled:hover:-translate-y-0.5 tw:hover:border-(--accent) tw:hover:bg-[rgba(91,140,255,0.2)] tw:hover:opacity-100 tw:disabled:cursor-not-allowed tw:disabled:opacity-[.28] tw:max-[720px]:min-w-0 tw:max-[720px]:rounded-[13px]`;
-const LBTN_ON = `on tw:border-transparent tw:text-white tw:opacity-100 ${GRADIENT_SURFACE} tw:shadow-[0_8px_18px_rgba(91,140,255,0.35)]`;
+const LBTN = `lbtn ${FOCUS_RING} tw:relative tw:grid tw:w-full tw:place-items-center tw:gap-0.5 tw:rounded-[11px] tw:border-[1.5px] tw:border-(--stroke) tw:bg-white/[.05] tw:px-[3px] tw:pb-[5px] tw:pt-[7px] tw:text-[10px] tw:uppercase tw:tracking-[.8px] tw:text-(--text) tw:opacity-85 tw:transition-[.15s] tw:enabled:hover:-translate-y-0.5 tw:hover:border-(--accent) tw:hover:bg-[color-mix(in_srgb,var(--accent)_20%,transparent)] tw:hover:opacity-100 tw:disabled:cursor-not-allowed tw:disabled:opacity-[.28] tw:max-[720px]:min-w-0 tw:max-[720px]:rounded-[13px]`;
+const LBTN_ON = `on tw:border-transparent tw:text-white tw:opacity-100 ${GRADIENT_SURFACE} tw:shadow-[0_8px_18px_color-mix(in_srgb,var(--accent)_35%,transparent)]`;
 const MOBILE_ACTION = 'tw:max-[720px]:row-[4] tw:max-[720px]:min-h-[58px] tw:max-[720px]:flex-col tw:max-[720px]:justify-center tw:max-[720px]:gap-[3px] tw:max-[720px]:py-[7px] tw:max-[720px]:text-[9px] tw:max-[720px]:normal-case tw:max-[720px]:tracking-normal';
 const SEG_BTN = `seg-button ${FOCUS_RING} tw:min-w-[42px] tw:flex-1 tw:cursor-pointer tw:rounded-[7px] tw:border-0 tw:bg-transparent tw:py-[7px] tw:text-xs tw:font-semibold tw:text-(--text) tw:opacity-70 tw:transition-[.15s] tw:hover:bg-white/[.07] tw:hover:opacity-100`;
-const SEG_ON = `on tw:text-white tw:opacity-100 ${GRADIENT_SURFACE} tw:shadow-[0_6px_16px_rgba(91,140,255,0.35)]`;
+const SEG_ON = `on tw:text-white tw:opacity-100 ${GRADIENT_SURFACE} tw:shadow-[0_6px_16px_color-mix(in_srgb,var(--accent)_35%,transparent)]`;
 
 export default function Hero({ category: routeCategory }: { category: Category }) {
     const [st, setSt] = useState<GameState>(() => freshState(routeCategory));
-    const [ready, setReady] = useState(false);
+    const [readyCategory, setReadyCategory] = useState<Category | null>(null);
+    const ready = readyCategory === routeCategory;
     const { setGameStarted, confirmDiscard, confirmationOpen } = useGameGuard();
     useEffect(() => { setGameStarted(st.hasPlayed && !st.done); }, [st.hasPlayed, st.done, setGameStarted]);
     useEffect(() => () => setGameStarted(false), [setGameStarted]);
@@ -554,7 +555,7 @@ export default function Hero({ category: routeCategory }: { category: Category }
                 initial.gridSize = '16x16';
             }
             setSt(generatePuzzle(initial));
-            setReady(true);
+            setReadyCategory(routeCategory);
         });
         return () => cancelAnimationFrame(frame);
     }, [routeCategory]);
@@ -682,7 +683,12 @@ export default function Hero({ category: routeCategory }: { category: Category }
         confirmDiscard(() => setSt((s) => generatePuzzle({ ...s, diff: d })));
     };
 
-    if (!ready) return <div className="app loading-game tw:flex tw:items-center tw:justify-center tw:text-(--val-color)" aria-live="polite">Preparing your puzzle…</div>;
+    // Keep the placeholder exactly as tall as the real game screen
+    // (100dvh - navbar). Without this the shell collapsed to one line of
+    // text while the next puzzle was generated, so the learning content
+    // below the game flashed up into the game screen for a few frames
+    // on every category change.
+    if (!ready) return <div className="app loading-game tw:flex tw:h-[calc(100dvh-var(--navh))] tw:min-h-[calc(100dvh-var(--navh))] tw:items-center tw:justify-center tw:text-(--val-color)" aria-live="polite" aria-busy="true">Preparing your puzzle…</div>;
 
     const cfg = CATEGORY_CONFIG[st.category];
     const isSam = st.category === 'samurai';
@@ -892,7 +898,7 @@ export default function Hero({ category: routeCategory }: { category: Category }
                                         ? `Samurai 5-Grid · ${st.diff} · solved in ${fmtTime(st.t)} with ${st.mistakes} mistakes.`
                                         : `${gridDisplayLabel(st.gridSize)} · ${st.diff} · solved in ${fmtTime(st.t)} with ${st.mistakes} mistakes.`}
                                 </p>
-                                <button className={`newgame ${FOCUS_RING} tw:cursor-pointer tw:rounded-xl tw:border-0 tw:bg-linear-to-br tw:from-(--accent) tw:to-(--accent-2) tw:px-[26px] tw:py-2.5 tw:text-[13px] tw:font-bold tw:text-white tw:shadow-[0_12px_26px_rgba(91,140,255,0.32)] tw:transition-[.15s] tw:hover:-translate-y-0.5 tw:hover:brightness-110`} onClick={newGame}>Play Again</button>
+                                <button className={`newgame ${FOCUS_RING} tw:cursor-pointer tw:rounded-xl tw:border-0 tw:bg-linear-to-br tw:from-(--accent) tw:to-(--accent-2) tw:px-[26px] tw:py-2.5 tw:text-[13px] tw:font-bold tw:text-white tw:shadow-[0_12px_26px_color-mix(in_srgb,var(--accent)_32%,transparent)] tw:transition-[.15s] tw:hover:-translate-y-0.5 tw:hover:brightness-110`} onClick={newGame}>Play Again</button>
                             </div>
                         </div>
                     )}
@@ -941,14 +947,14 @@ export default function Hero({ category: routeCategory }: { category: Category }
                             </div>
                         </div>
                     </section>
-                    <button className={`newgame ${FOCUS_RING} tw:cursor-pointer tw:rounded-xl tw:border-0 tw:bg-linear-to-br tw:from-(--accent) tw:to-(--accent-2) tw:px-2.5 tw:py-2.5 tw:text-[13px] tw:font-bold tw:text-white tw:shadow-[0_12px_26px_rgba(91,140,255,0.32)] tw:transition-[.15s] tw:max-[720px]:col-span-full tw:max-[720px]:row-[6] tw:max-[720px]:rounded-xl tw:max-[720px]:px-[9px] tw:max-[720px]:py-[9px] tw:hover:-translate-y-0.5 tw:hover:brightness-110`} onClick={newGame}>＋ New Game</button>
+                    <button className={`newgame ${FOCUS_RING} tw:cursor-pointer tw:rounded-xl tw:border-0 tw:bg-linear-to-br tw:from-(--accent) tw:to-(--accent-2) tw:px-2.5 tw:py-2.5 tw:text-[13px] tw:font-bold tw:text-white tw:shadow-[0_12px_26px_color-mix(in_srgb,var(--accent)_32%,transparent)] tw:transition-[.15s] tw:max-[720px]:col-span-full tw:max-[720px]:row-[6] tw:max-[720px]:rounded-xl tw:max-[720px]:px-[9px] tw:max-[720px]:py-[9px] tw:hover:-translate-y-0.5 tw:hover:brightness-110`} onClick={newGame}>＋ New Game</button>
                     <p className="hintline tw:flex-none tw:text-center tw:text-[10px] tw:leading-[1.5] tw:text-(--muted-2) tw:max-[720px]:hidden"><kbd className="tw:rounded-[5px] tw:border tw:border-white/[.12] tw:bg-white/[.08] tw:px-1 tw:py-px tw:text-[9px]">↑↓←→</kbd> move · <kbd className="tw:rounded-[5px] tw:border tw:border-white/[.12] tw:bg-white/[.08] tw:px-1 tw:py-px tw:text-[9px]">1-9 / A-P</kbd> fill · <kbd className="tw:rounded-[5px] tw:border tw:border-white/[.12] tw:bg-white/[.08] tw:px-1 tw:py-px tw:text-[9px]">Del</kbd> erase · <kbd className="tw:rounded-[5px] tw:border tw:border-white/[.12] tw:bg-white/[.08] tw:px-1 tw:py-px tw:text-[9px]">N</kbd> notes · <kbd className="tw:rounded-[5px] tw:border tw:border-white/[.12] tw:bg-white/[.08] tw:px-1 tw:py-px tw:text-[9px]">H</kbd> hint</p>
                 </aside>
                 <div className="adwrap tw:relative tw:h-(--adh) tw:flex-none tw:overflow-hidden tw:rounded-2xl tw:border tw:border-white/[.1] tw:bg-(--ad-bg) tw:shadow-[0_18px_40px_rgba(0,0,0,0.4)] tw:max-[720px]:col-span-full tw:max-[720px]:row-[7] tw:max-[720px]:h-[62px] tw:max-[720px]:w-full tw:max-[720px]:rounded-xl" id="adBox">
                     <span className="adtag tw:absolute tw:left-[9px] tw:top-[5px] tw:z-[3] tw:rounded-[5px] tw:bg-(--ad-tag-bg) tw:px-1.5 tw:py-0.5 tw:text-[8px] tw:uppercase tw:tracking-[1.3px] tw:text-(--ad-tag-color)">Advertisement</span>
                     <button className={`adx ${FOCUS_RING} tw:absolute tw:right-1.5 tw:top-[5px] tw:z-[3] tw:grid tw:size-[18px] tw:place-items-center tw:rounded-full tw:border tw:border-white/[.14] tw:bg-black/35 tw:text-[10px] tw:leading-none tw:text-[#aab3d8] tw:hover:border-transparent tw:hover:bg-[#ff5e72] tw:hover:text-white`} onClick={() => { document.getElementById('adBox')!.style.display = 'none'; }}>✕</button>
-                    <a className="ad group tw:relative tw:flex tw:h-full tw:cursor-pointer tw:items-center tw:gap-3 tw:px-[15px] tw:py-2.5 tw:no-underline tw:text-inherit tw:max-[720px]:gap-2 tw:max-[720px]:px-3 tw:max-[720px]:py-2 tw:bg-[linear-gradient(120deg,rgba(91,140,255,0.2),rgba(139,107,255,0.15)_55%,rgba(46,207,139,0.15))] tw:after:absolute tw:after:inset-0 tw:after:bg-[linear-gradient(110deg,transparent_35%,rgba(255,255,255,0.13)_50%,transparent_65%)] tw:after:content-[''] tw:after:animate-[sheen_4.5s_infinite]" href="#" onClick={(e) => e.preventDefault()}>
-                        <div className="adimg tw:grid tw:size-11 tw:shrink-0 tw:place-items-center tw:rounded-xl tw:bg-linear-to-br tw:from-[#5b8cff] tw:to-[#8b6bff] tw:text-xl tw:shadow-[0_8px_18px_rgba(91,140,255,0.4)] tw:max-[720px]:size-[34px] tw:max-[720px]:rounded-[9px] tw:max-[720px]:text-base">🧩</div>
+                    <a className="ad group tw:relative tw:flex tw:h-full tw:cursor-pointer tw:items-center tw:gap-3 tw:px-[15px] tw:py-2.5 tw:no-underline tw:text-inherit tw:max-[720px]:gap-2 tw:max-[720px]:px-3 tw:max-[720px]:py-2 tw:bg-[linear-gradient(120deg,color-mix(in_srgb,var(--accent)_20%,transparent),color-mix(in_srgb,var(--accent-2)_15%,transparent)_55%,rgba(46,207,139,0.15))] tw:after:absolute tw:after:inset-0 tw:after:bg-[linear-gradient(110deg,transparent_35%,rgba(255,255,255,0.13)_50%,transparent_65%)] tw:after:content-[''] tw:after:animate-[sheen_4.5s_infinite]" href="#" onClick={(e) => e.preventDefault()}>
+                        <div className="adimg tw:grid tw:size-11 tw:shrink-0 tw:place-items-center tw:rounded-xl tw:bg-linear-to-br tw:from-(--accent) tw:to-(--accent-2) tw:text-xl tw:shadow-[0_8px_18px_color-mix(in_srgb,var(--accent)_40%,transparent)] tw:max-[720px]:size-[34px] tw:max-[720px]:rounded-[9px] tw:max-[720px]:text-base">🧩</div>
                         <div className="adtxt">
                             <b className="tw:mb-0.5 tw:block tw:text-[13px] tw:max-[720px]:text-[11px]">Go Premium — Play Ad Free</b>
                             <span className="tw:block tw:text-[10px] tw:leading-[1.4] tw:text-(--muted) tw:max-[720px]:text-[9px]">Unlimited hints, 16×16 packs &amp; daily challenges.</span>

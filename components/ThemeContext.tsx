@@ -27,20 +27,27 @@ type ThemeCtx = {
 const ThemeContext = createContext<ThemeCtx | null>(null);
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
-    const [theme, setThemeState] = useState<Theme>('midnight'); // default: dark theme
+    // Default theme: Mono. The pre-paint script in the root layout has
+    // already put the saved theme on <html data-theme>, so read it back
+    // as the initial state (falls back to Mono on the server/first paint).
+    const [theme, setThemeState] = useState<Theme>(() => {
+        if (typeof document !== 'undefined') {
+            const applied = document.documentElement.dataset.theme as Theme | undefined;
+            if (applied && THEMES.includes(applied)) return applied;
+        }
+        return 'mono';
+    });
 
+    // Themes apply to the WHOLE page (game, learning content and footer),
+    // so the active theme lives on <html>, where the design tokens in
+    // globals.css are defined -- not just on the game shell.
     useEffect(() => {
-        try {
-            const saved = localStorage.getItem('sudoku-theme') as Theme | null;
-            if (saved && THEMES.includes(saved)) {
-                const frame = requestAnimationFrame(() => setThemeState(saved));
-                return () => cancelAnimationFrame(frame);
-            }
-        } catch {}
-    }, []);
+        document.documentElement.dataset.theme = theme;
+    }, [theme]);
 
     const setTheme = (t: Theme) => {
         setThemeState(t);
+        document.documentElement.dataset.theme = t;
         try { localStorage.setItem('sudoku-theme', t); } catch {}
     };
 
