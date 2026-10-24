@@ -520,8 +520,8 @@ const TILE_SPAN = 'tw:mt-px tw:block tw:text-[10px] tw:uppercase tw:tracking-[.9
 const LBTN = `lbtn ${FOCUS_RING} tw:relative tw:grid tw:w-full tw:place-items-center tw:gap-0.5 tw:rounded-[11px] tw:border-[1.5px] tw:border-(--stroke) tw:bg-white/[.05] tw:px-[3px] tw:pb-[5px] tw:pt-[7px] tw:text-[10px] tw:uppercase tw:tracking-[.8px] tw:text-(--text) tw:opacity-85 tw:transition-[.15s] tw:enabled:hover:-translate-y-0.5 tw:hover:border-(--accent) tw:hover:bg-[color-mix(in_srgb,var(--accent)_20%,transparent)] tw:hover:opacity-100 tw:disabled:cursor-not-allowed tw:disabled:opacity-[.28] tw:max-[720px]:min-w-0 tw:max-[720px]:rounded-[13px]`;
 const LBTN_ON = `on tw:border-transparent tw:text-white tw:opacity-100 ${ACCENT_SURFACE} tw:shadow-[0_8px_18px_color-mix(in_srgb,var(--accent)_35%,transparent)]`;
 const MOBILE_ACTION = 'tw:max-[720px]:row-[4] tw:max-[720px]:min-h-[58px] tw:max-[720px]:flex-col tw:max-[720px]:justify-center tw:max-[720px]:gap-[3px] tw:max-[720px]:py-[7px] tw:max-[720px]:text-[9px] tw:max-[720px]:normal-case tw:max-[720px]:tracking-normal';
-const SEG_BTN = `seg-button ${FOCUS_RING} tw:min-w-[42px] tw:flex-1 tw:cursor-pointer tw:rounded-[7px] tw:border-0 tw:bg-transparent tw:py-[7px] tw:text-xs tw:font-semibold tw:text-(--text) tw:opacity-70 tw:transition-[.15s] tw:hover:bg-white/[.07] tw:hover:opacity-100`;
-const SEG_ON = `on tw:text-white tw:opacity-100 ${ACCENT_SURFACE} tw:shadow-[0_6px_16px_color-mix(in_srgb,var(--accent)_35%,transparent)]`;
+const SEG_BTN = `seg-button ${FOCUS_RING} tw:h-[34px] tw:min-w-0 tw:cursor-pointer tw:rounded-[9px] tw:border tw:border-(--stroke) tw:bg-(--glass) tw:px-1 tw:text-[12.5px] tw:font-semibold tw:text-(--muted) tw:transition-all tw:duration-150 tw:hover:-translate-y-px tw:hover:border-(--accent) tw:hover:bg-(--cell-peer) tw:hover:text-(--text) tw:active:scale-[.97]`;
+const SEG_ON = `on tw:border-transparent tw:font-bold tw:text-white ${ACCENT_SURFACE} tw:shadow-[0_4px_14px_color-mix(in_srgb,var(--accent)_30%,transparent)] tw:hover:border-transparent tw:hover:bg-(--accent) tw:hover:text-white`;
 
 export default function Hero({ category: routeCategory }: { category: Category }) {
     const [st, setSt] = useState<GameState>(() => freshState(routeCategory));
@@ -920,22 +920,26 @@ export default function Hero({ category: routeCategory }: { category: Category }
             <div className="rbar tw:flex tw:min-h-0 tw:min-w-0 tw:flex-1 tw:flex-col tw:gap-2.5 tw:max-[720px]:contents">
                 <aside className="panel tw:flex tw:min-h-0 tw:flex-1 tw:flex-col tw:gap-2.5 tw:overflow-hidden tw:rounded-[18px] tw:border tw:border-(--panel-border) tw:bg-(--panel-bg) tw:p-[13px] tw:shadow-[0_30px_70px_rgba(0,0,0,0.45)] tw:backdrop-blur-[14px] tw:max-[720px]:contents">
                     <div className="mode-label tw:py-0.5 tw:text-center tw:text-[11px] tw:font-semibold tw:uppercase tw:tracking-[.7px] tw:text-(--muted) tw:max-[720px]:hidden" id="modeLbl">{modeLbl}</div>
-                    <section className="card tw:flex tw:flex-none tw:flex-col tw:gap-[7px] tw:rounded-[14px] tw:border tw:border-(--stroke) tw:bg-(--glass) tw:p-2.5 tw:max-[720px]:hidden">
-                        <div className="lbl tw:text-[9.5px] tw:uppercase tw:tracking-[1.3px] tw:text-(--muted)">Grid Size</div>
-                        <div className="seg tw:flex tw:flex-wrap tw:gap-[5px] tw:rounded-[10px] tw:border tw:border-white/[.05] tw:bg-(--seg-bg) tw:p-1" id="sizeSeg">
-                            {cfg.grids.map((g) => (
-                                <button key={g} data-size={g} className={`${SEG_BTN}${st.gridSize === g ? ` ${SEG_ON}` : ''}`} onClick={() => setGridSize(g)}>
-                                    {gridDisplayLabel(g)}
-                                </button>
-                            ))}
+                    <section className="card tw:flex tw:flex-none tw:flex-col tw:gap-3.5 tw:rounded-[14px] tw:border tw:border-(--stroke) tw:bg-(--glass) tw:p-3 tw:max-[720px]:hidden">
+                        <div className="tw:flex tw:flex-col tw:gap-1.5">
+                            <div className="lbl tw:text-[10.5px] tw:font-semibold tw:uppercase tw:tracking-[1.3px] tw:text-(--muted)">Grid Size</div>
+                            <div className="seg tw:grid tw:gap-1.5" id="sizeSeg" style={{ gridTemplateColumns: `repeat(${cfg.grids.length}, minmax(0, 1fr))` }}>
+                                {cfg.grids.map((g) => (
+                                    <button key={g} data-size={g} aria-pressed={st.gridSize === g} className={`${SEG_BTN}${st.gridSize === g ? ` ${SEG_ON}` : ''}`} onClick={() => setGridSize(g)}>
+                                        {gridDisplayLabel(g)}
+                                    </button>
+                                ))}
+                            </div>
                         </div>
-                        <div className="lbl tw:text-[9.5px] tw:uppercase tw:tracking-[1.3px] tw:text-(--muted)">Difficulty</div>
-                        <div className="seg tw:flex tw:flex-wrap tw:gap-[5px] tw:rounded-[10px] tw:border tw:border-white/[.05] tw:bg-(--seg-bg) tw:p-1" id="diffSeg">
-                            {DIFFICULTIES.map((d) => (
-                                <button key={d} data-d={d} className={`${SEG_BTN}${st.diff === d ? ` ${SEG_ON}` : ''}`} onClick={() => setDiff(d)}>
-                                    {d.charAt(0).toUpperCase() + d.slice(1)}
-                                </button>
-                            ))}
+                        <div className="tw:flex tw:flex-col tw:gap-1.5">
+                            <div className="lbl tw:text-[10.5px] tw:font-semibold tw:uppercase tw:tracking-[1.3px] tw:text-(--muted)">Difficulty</div>
+                            <div className="seg tw:grid tw:gap-1.5" id="diffSeg" style={{ gridTemplateColumns: 'repeat(4, minmax(0, 1fr))' }}>
+                                {DIFFICULTIES.map((d) => (
+                                    <button key={d} data-d={d} aria-pressed={st.diff === d} className={`${SEG_BTN}${st.diff === d ? ` ${SEG_ON}` : ''}`} onClick={() => setDiff(d)}>
+                                        {d.charAt(0).toUpperCase() + d.slice(1)}
+                                    </button>
+                                ))}
+                            </div>
                         </div>
                     </section>
                     <section className="card grow tw:flex tw:min-h-0 tw:flex-1 tw:flex-col tw:gap-[7px] tw:rounded-[14px] tw:border tw:border-(--stroke) tw:bg-(--glass) tw:p-2.5 tw:max-[720px]:col-span-full tw:max-[720px]:row-[5] tw:max-[720px]:border-0 tw:max-[720px]:bg-transparent tw:max-[720px]:p-0">
