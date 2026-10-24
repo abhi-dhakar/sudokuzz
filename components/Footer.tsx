@@ -19,13 +19,13 @@ export default function Footer() {
                         <Link
                             key={href}
                             href={href}
-                            className={`${FOCUS_RING} tw:border-b tw:border-transparent tw:text-[13px] tw:text-(--text) tw:no-underline tw:opacity-80 tw:transition-[.2s] tw:hover:border-(--accent) tw:hover:opacity-100`}
+                            className={`${FOCUS_RING} tw:border-b tw:border-transparent tw:text-sm tw:text-(--text) tw:no-underline tw:opacity-80 tw:transition-[.2s] tw:hover:border-(--accent) tw:hover:opacity-100`}
                         >
                             {label}
                         </Link>
                     ))}
                 </nav>
-                <div className="footer-note tw:text-[11px] tw:tracking-[.5px] tw:text-(--muted-2)">
+                <div className="footer-note tw:text-xs tw:tracking-[.5px] tw:text-(--muted-2)">
                     Sudokuzz &middot; {new Date().getFullYear()} &middot; A little focus. A fresh perspective.
                 </div>
             </div>
