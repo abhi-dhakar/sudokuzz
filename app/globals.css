@@ -316,6 +316,29 @@
     }
 }
 
+/* First-load Sudoku board animation (see components/LoadingBoard.tsx) */
+@keyframes loaderCell {
+    0%, 100% { background-color: var(--cell-bg); }
+    12% { background-color: var(--cell-sel); }
+    30% { background-color: var(--cell-same); }
+}
+
+@keyframes loaderDigit {
+    0%, 100% { opacity: .2; transform: scale(.65); }
+    14% { opacity: 1; transform: scale(1.18); }
+    34% { opacity: 1; transform: scale(1); }
+}
+
+@keyframes loaderSweep {
+    0% { left: -55%; }
+    55%, 100% { left: 110%; }
+}
+
+@keyframes loaderDot {
+    0%, 60%, 100% { opacity: .3; transform: translateY(0); }
+    30% { opacity: 1; transform: translateY(-3px); }
+}
+
 @keyframes sheen {
     0%,
     60% {

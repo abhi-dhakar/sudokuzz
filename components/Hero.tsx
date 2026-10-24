@@ -6,6 +6,7 @@ import { useGameGuard } from './GameGuard';
 import { usePuzzleShuffle } from './usePuzzleShuffle';
 import variantSolutions from '@/lib/variant-solutions.json';
 import SettingsModal from './SettingsModal';
+import LoadingBoard from './LoadingBoard';
 import { boardGridClasses, type BoardStyle } from './boardStyles';
 import { FOCUS_RING, GRADIENT_SURFACE, GRADIENT_TEXT } from './uiClasses';
 
@@ -695,7 +696,7 @@ export default function Hero({ category: routeCategory }: { category: Category }
     // On category changes we fall through and keep rendering the whole
     // hero with the previous board; the board shell shows a small
     // overlay until the new puzzle is ready (see boardSwitching below).
-    if (initialLoading) return <div className="app loading-game tw:flex tw:h-[calc(100dvh-var(--navh))] tw:min-h-[calc(100dvh-var(--navh))] tw:items-center tw:justify-center tw:text-(--val-color)" aria-live="polite" aria-busy="true">Preparing your puzzle…</div>;
+    if (initialLoading) return <div className="app loading-game tw:flex tw:h-[calc(100dvh-var(--navh))] tw:min-h-[calc(100dvh-var(--navh))] tw:items-center tw:justify-center" aria-live="polite" aria-busy="true"><LoadingBoard label={CATEGORY_CONFIG[routeCategory].name} /></div>;
 
     const cfg = CATEGORY_CONFIG[st.category];
     const isSam = st.category === 'samurai';
