@@ -2,24 +2,20 @@
 
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 
-export type Theme = 'midnight' | 'light' | 'forest' | 'sunset' | 'mono';
+export type Theme = 'midnight' | 'light' | 'mono';
 
-export const THEMES: Theme[] = ['midnight','mono', 'light', 'forest', 'sunset' ];
+export const THEMES: Theme[] = ['midnight', 'light', 'mono'];
 
 export const THEME_LABELS: Record<Theme, string> = {
     midnight: 'Midnight',
     light: 'Light',
-    forest: 'Forest',
-    sunset: 'Sunset',
     mono: 'Mono'
 };
 
-// Four-stop preview gradient per theme (same colours as the original design)
+// Four-stop preview gradient per theme (same colours as the theme tokens)
 export const THEME_PREVIEWS: Record<Theme, string> = {
     midnight: '#070a14, #1d2a57, #5b8cff, #8b6bff',
     light: '#f0f3fa, #d5e0ff, #3b7aff, #7554e8',
-    forest: '#061812, #0f3d2a, #2ecf8b, #4ca3ff',
-    sunset: '#1a0b14, #4d1a2e, #ff7a5c, #ffb84a',
     mono: '#0a0a0a, #222, #888, #bbb'
 };
 

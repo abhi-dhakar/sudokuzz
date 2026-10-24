@@ -1,15 +1,32 @@
 'use client';
 
 import type { ShuffleGlyph } from './usePuzzleShuffle';
+import {
+    cellClasses,
+    valClasses,
+    notesContainerClasses,
+    notesSpanClasses,
+    killerSumClasses,
+    shuffleGlyphClasses,
+    type BoardStyle
+} from './boardStyles';
+
+type Border = 'none' | 'soft' | 'hard';
 
 interface CellProps {
     i: number;
-    cls: string;
+    style: BoardStyle;
+    right: Border;
+    bottom: Border;
     given: boolean;
     wrong: boolean;
     sel: boolean;
     peer: boolean;
     same: boolean;
+    diag: boolean;
+    windoku: boolean;
+    cage?: { top: boolean; bottom: boolean; left: boolean; right: boolean };
+    samurai?: boolean;
     v: number;
     valChar: string;
     notes: string[]; // length N, entry per number: char or ''
@@ -20,12 +37,18 @@ interface CellProps {
 
 export default function Cell({
     i,
-    cls,
+    style,
+    right,
+    bottom,
     given,
     wrong,
     sel,
     peer,
     same,
+    diag,
+    windoku,
+    cage,
+    samurai = false,
     v,
     valChar,
     notes,
@@ -36,7 +59,7 @@ export default function Cell({
     const hasNotes = !v && notes.some(Boolean);
     return (
         <div
-            className={[cls, given && 'given', wrong && 'wrong', peer && 'peer', same && 'same', sel && 'sel'].filter(Boolean).join(' ')}
+            className={cellClasses({ style, right, bottom, given, wrong, sel, peer, same, diag, windoku, cage, samurai })}
             role="gridcell"
             aria-label={`Row and column cell ${i + 1}${valChar ? `, ${valChar}` : ', empty'}`}
             aria-selected={sel}
@@ -44,18 +67,26 @@ export default function Cell({
             title={given ? 'Given' : 'Cell'}
         >
             {killerSum !== undefined ? (
-                <div className="killer-sum">{killerSum}</div>
+                <div className={killerSumClasses(samurai)}>{killerSum}</div>
             ) : null}
             <div
-                className="notes"
+                className={notesContainerClasses()}
                 style={{ display: hasNotes ? 'grid' : 'none' }}
             >
                 {notes.map((ch, k) => (
-                    <span key={k + 1}>{ch}</span>
+                    <span key={k + 1} className={notesSpanClasses(samurai)}>{ch}</span>
                 ))}
             </div>
-            {shuffleGlyph && <span className="puzzle-shuffle-glyph" aria-hidden="true" style={{ opacity: shuffleGlyph.opacity }}>{shuffleGlyph.character}</span>}
-            <span className="val">{valChar}</span>
+            {shuffleGlyph && (
+                <span
+                    className={shuffleGlyphClasses({ peer, sel, given, style, samurai })}
+                    aria-hidden="true"
+                    style={{ opacity: shuffleGlyph.opacity }}
+                >
+                    {shuffleGlyph.character}
+                </span>
+            )}
+            <span className={valClasses({ given, wrong, style, samurai })}>{valChar}</span>
         </div>
     );
 }

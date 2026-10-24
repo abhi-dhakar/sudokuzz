@@ -37,13 +37,15 @@ Invalid category paths return Next.js's 404 page. Category pages are statically 
 - `app/layout.tsx` — root layout and persistent ThemeProvider
 - `app/page.tsx` — homepage
 - `app/[category]/page.tsx` — all category routes
-- `app/globals.css` — Tailwind imports and cascade layers, plus the original gameplay design and scoped themes
+- `app/globals.css` — Tailwind v4 imports, a minimal base reset, design-token variables for the three themes, game-shell/fullscreen scope rules, and keyframes
 - `postcss.config.mjs` — Tailwind v4 PostCSS compilation
 - `components/CategoryLayout.tsx` — server-rendered page composition
 - `components/GameSurface.tsx` — themed client-side navbar and gameplay surface
 - `components/Navbar.tsx` — category links, fullscreen, theme circles
 - `components/Hero.tsx` — shared dynamic Sudoku gameplay and puzzle engine
 - `components/Cell.tsx` — reusable cell
+- `components/boardStyles.ts` — Tailwind class builders for board styles and every cell state/variant
+- `components/uiClasses.ts` — shared Tailwind utility strings (focus ring, gradients)
 - `components/SettingsModal.tsx` — theme and board-style settings
 - `components/PageContent.tsx` — server-rendered category guides, facts, FAQs, and FAQPage structured data
 - `components/TeachingBoard.tsx` — static, accessible rule illustrations with highlighted cells and regions
@@ -53,7 +55,7 @@ Invalid category paths return Next.js's 404 page. Category pages are statically 
 
 ## Themes and layout
 
-Midnight (dark) is the initial default. Light, Forest, Sunset, and Mono are also available. The chosen theme and board style are saved in localStorage when browser storage is available.
+Midnight (dark) is the initial default. Light and Mono are the other available themes; Forest and Sunset have been removed. The chosen theme and board style are saved in localStorage when browser storage is available. A previously saved removed theme safely falls back to Midnight.
 
 Theme variables are scoped to `.game-shell`: **only the navbar and gameplay hero change theme**. Content and footer remain in a consistent dark-neutral palette.
 
@@ -61,11 +63,11 @@ The gameplay area fills the first viewport. The board is sized using both viewpo
 
 Fullscreen targets the whole navbar + gameplay shell, not just the navbar. An expanded in-page fallback is used if browser fullscreen is unavailable or denied by an embedding environment.
 
-## Content styling pipeline
+## Styling pipeline
 
-The guides use **Tailwind CSS v4**, compiled through `@tailwindcss/postcss`. Utility classes use the `tw:` prefix so they cannot collide with gameplay classes. Component source directories are explicitly included in Tailwind's scan. No Tailwind CDN is used.
+All component styling uses **Tailwind CSS v4**, compiled through `@tailwindcss/postcss`. Every utility class carries the `tw:` prefix (for example `tw:flex`, `tw:max-[720px]:hidden`), including variants, arbitrary values, and CSS-variable utilities such as `tw:bg-(--cell-bg)`. There are no hand-rolled component styles: navbar, game board, sidebars, keypad, modals, ads, footer, and the learning guides are all styled with Tailwind utilities. Component source directories are explicitly included in Tailwind's scan. No Tailwind CDN is used.
 
-`app/globals.css` declares the cascade order `theme, base, legacy, utilities`. The original game styles are in the `legacy` layer, so their global spacing reset cannot override Tailwind utilities. Tailwind's full Preflight is deliberately omitted to keep the live board unchanged; a small border baseline is scoped to `.learning-guide` only.
+`app/globals.css` is limited to Tailwind imports, a small `@layer base` reset (Tailwind's full Preflight is deliberately omitted), the design-token variables that define the Midnight, Light, and Mono themes on `.game-shell`, fullscreen/expanded shell rules, mobile layout-variable overrides, and the `@keyframes` used by `tw:animate-[...]` utilities. Semantic marker classes (for example `cell`, `nav-cat`, `rbar`) remain purely as test and JavaScript hooks and carry no styling themselves.
 
 Development and production output are isolated at `.next/development` and `.next/production` to avoid a production verification build overwriting a running preview's asset files. Both directories are generated, excluded from the source ZIP, and rebuilt by the normal scripts.
 
