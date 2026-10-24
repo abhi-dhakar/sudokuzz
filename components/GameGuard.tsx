@@ -1,0 +1,195 @@
+'use client';
+
+import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
+import { useRouter } from 'next/navigation';
+
+const HISTORY_INDEX = '__sudokuzzHistoryIndex';
+type Action = () => void;
+type GuardContext = {
+    setGameStarted: (started: boolean) => void;
+    confirmDiscard: (action: Action) => void;
+    confirmationOpen: boolean;
+};
+const Context = createContext<GuardContext | null>(null);
+
+function readIndex(state: unknown): number | undefined {
+    if (!state || typeof state !== 'object') return undefined;
+    const value = (state as Record<string, unknown>)[HISTORY_INDEX];
+    return typeof value === 'number' ? value : undefined;
+}
+function indexedState(state: unknown, index: number) {
+    return { ...(state && typeof state === 'object' ? state : {}), [HISTORY_INDEX]: index };
+}
+
+/** Shared across routes so links and browser history use the same discard guard. */
+export function GameGuardProvider({ children }: { children: ReactNode }) {
+    const router = useRouter();
+    const startedRef = useRef(false);
+    const pendingRef = useRef<Action | null>(null);
+    const historyIndexRef = useRef(0);
+    const [confirmationOpen, setConfirmationOpen] = useState(false);
+    const keepPlayingRef = useRef<HTMLButtonElement>(null);
+    const modalRef = useRef<HTMLDivElement>(null);
+
+    const setGameStarted = useCallback((started: boolean) => {
+        startedRef.current = started;
+    }, []);
+
+    const confirmDiscard = useCallback((action: Action) => {
+        if (!startedRef.current) { action(); return; }
+        if (pendingRef.current) return;
+        pendingRef.current = action;
+        setConfirmationOpen(true);
+    }, []);
+
+    const cancel = useCallback(() => {
+        pendingRef.current = null;
+        setConfirmationOpen(false);
+    }, []);
+    const leave = useCallback(() => {
+        const action = pendingRef.current;
+        pendingRef.current = null;
+        startedRef.current = false;
+        setConfirmationOpen(false);
+        action?.();
+    }, []);
+
+    useEffect(() => {
+        // Browsers deliberately replace custom text with a standard leave-page warning.
+        const beforeUnload = (event: BeforeUnloadEvent) => {
+            if (!startedRef.current) return;
+            event.preventDefault();
+            event.returnValue = '';
+        };
+        const clickLink = (event: MouseEvent) => {
+            if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+            const target = event.target;
+            const anchor = target instanceof Element ? target.closest('a[href]') : null;
+            if (!(anchor instanceof HTMLAnchorElement) || anchor.download || (anchor.target && anchor.target !== '_self')) return;
+            const url = new URL(anchor.href, location.href);
+            if (!['http:', 'https:'].includes(url.protocol)) return;
+            // Clicking the selected category is not a request to abandon the game.
+            if (anchor.matches('.nav-cat[aria-current="page"]')) {
+                event.preventDefault();
+                event.stopImmediatePropagation();
+                return;
+            }
+            if (url.origin === location.origin && url.pathname === location.pathname && url.search === location.search) return;
+            if (!startedRef.current) return;
+            event.preventDefault();
+            event.stopImmediatePropagation();
+            confirmDiscard(() => {
+                if (url.origin === location.origin) router.push(url.pathname + url.search + url.hash);
+                else location.assign(url.href);
+            });
+        };
+
+        window.addEventListener('beforeunload', beforeUnload);
+        document.addEventListener('click', clickLink, true);
+        return () => {
+            window.removeEventListener('beforeunload', beforeUnload);
+            document.removeEventListener('click', clickLink, true);
+        };
+    }, [router, confirmDiscard]);
+
+    useEffect(() => {
+        // Tag actual history entries, without creating duplicate/sentinel entries.
+        // On Back/Forward, restore the current entry before asking. Cancel then
+        // preserves both the mounted puzzle and the original history position.
+        const originalPush = history.pushState;
+        const originalReplace = history.replaceState;
+        historyIndexRef.current = readIndex(history.state) ?? 0;
+        let restoring: { delta: number; index: number } | null = null;
+        originalReplace.call(history, indexedState(history.state, historyIndexRef.current), '');
+
+        const push: History['pushState'] = function (data: unknown, unused: string, url?: string | URL | null) {
+            const nextIndex = readIndex(data) ?? ((readIndex(history.state) ?? historyIndexRef.current) + 1);
+            originalPush.call(history, indexedState(data, nextIndex), unused, url);
+            historyIndexRef.current = nextIndex;
+        };
+        const replace: History['replaceState'] = function (data: unknown, unused: string, url?: string | URL | null) {
+            originalReplace.call(history, indexedState(data, readIndex(data) ?? historyIndexRef.current), unused, url);
+        };
+        history.pushState = push;
+        history.replaceState = replace;
+
+        const pop = (event: PopStateEvent) => {
+            const targetIndex = readIndex(event.state);
+            if (restoring && targetIndex === restoring.index) {
+                event.stopImmediatePropagation();
+                const { delta } = restoring;
+                restoring = null;
+                confirmDiscard(() => history.go(delta));
+                return;
+            }
+            if (targetIndex === undefined) return; // Cross-document exits use beforeunload.
+            const delta = targetIndex - historyIndexRef.current;
+            if (startedRef.current && delta !== 0) {
+                event.stopImmediatePropagation();
+                restoring = { delta, index: historyIndexRef.current };
+                history.go(-delta);
+                return;
+            }
+            historyIndexRef.current = targetIndex;
+        };
+        window.addEventListener('popstate', pop, true);
+        return () => {
+            window.removeEventListener('popstate', pop, true);
+            if (history.pushState === push) history.pushState = originalPush;
+            if (history.replaceState === replace) history.replaceState = originalReplace;
+        };
+    }, [confirmDiscard]);
+
+    useEffect(() => {
+        if (!confirmationOpen) return;
+        const previousFocus = document.activeElement as HTMLElement | null;
+        const previousOverflow = document.body.style.overflow;
+        document.body.style.overflow = 'hidden';
+        keepPlayingRef.current?.focus();
+        const keys = (event: KeyboardEvent) => {
+            if (event.key === 'Escape') {
+                event.preventDefault(); event.stopImmediatePropagation(); cancel();
+            } else if (event.key === 'Tab') {
+                const buttons = modalRef.current?.querySelectorAll<HTMLButtonElement>('button');
+                if (!buttons?.length) return;
+                const first = buttons[0], last = buttons[buttons.length - 1];
+                if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+                else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+            }
+        };
+        document.addEventListener('keydown', keys, true);
+        return () => {
+            document.body.style.overflow = previousOverflow;
+            document.removeEventListener('keydown', keys, true);
+            if (previousFocus?.isConnected) previousFocus.focus();
+        };
+    }, [confirmationOpen, cancel]);
+
+    return <Context.Provider value={{ setGameStarted, confirmDiscard, confirmationOpen }}>
+        {children}
+        {confirmationOpen && createPortal(
+            <div className="leave-overlay" onClick={event => { if (event.target === event.currentTarget) cancel(); }}>
+                <div ref={modalRef} className="leave-dialog" role="alertdialog" aria-modal="true" aria-labelledby="leave-title" aria-describedby="leave-description">
+                    <div className="leave-icon" aria-hidden="true">
+                        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v6m0 4h.01"/></svg>
+                    </div>
+                    <span className="leave-eyebrow">GAME IN PROGRESS</span>
+                    <h2 id="leave-title">Leave your current game?</h2>
+                    <p id="leave-description">You’ve already started this puzzle. If you leave now, your progress will be lost.</p>
+                    <div className="leave-actions">
+                        <button ref={keepPlayingRef} className="leave-stay" onClick={cancel}>Keep playing</button>
+                        <button className="leave-confirm" onClick={leave}>Leave game</button>
+                    </div>
+                </div>
+            </div>,
+            document.querySelector('.game-shell') ?? document.body
+        )}
+    </Context.Provider>;
+}
+
+export function useGameGuard() {
+    const guard = useContext(Context);
+    if (!guard) throw new Error('useGameGuard must be used within GameGuardProvider');
+    return guard;
+}
