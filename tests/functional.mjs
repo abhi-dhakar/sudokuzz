@@ -7,10 +7,13 @@ page.on('dialog', d=>d.accept());
 const errors=[];page.on('pageerror',e=>errors.push(e.message));
 await page.goto('http://localhost:3000');await page.waitForSelector('.cell');
 assert.equal(await page.locator('.nav-cat[aria-current="page"]').innerText(),'Classic');
-assert.equal(await page.locator('.game-shell').getAttribute('class'),'game-shell theme-midnight');
+assert.equal(await page.locator('.game-shell').getAttribute('class'),'game-shell theme-dark');
+assert.equal(await page.evaluate(()=>document.documentElement.dataset.theme),'dark');
 const contentColor=await page.locator('.page-content').evaluate(x=>getComputedStyle(x).color);
 await page.getByRole('button',{name:'Light theme',exact:true}).click();await page.waitForTimeout(350);
-assert.equal(await page.locator('.page-content').evaluate(x=>getComputedStyle(x).color),contentColor);
+// Themes apply to the whole site now: content below the game restyles too.
+assert.notEqual(await page.locator('.page-content').evaluate(x=>getComputedStyle(x).color),contentColor);
+assert.equal(await page.evaluate(()=>document.documentElement.dataset.theme),'light');
 await page.reload();await page.waitForSelector('.theme-light .cell');
 assert.equal(await page.locator('.theme-circle[aria-pressed="true"]').getAttribute('title'),'Light');
 await page.getByRole('button',{name:'4×4',exact:true}).click();assert.equal(await page.locator('.cell').count(),16);

@@ -13,5 +13,5 @@ export async function generateMetadata({ params }: { params: Promise<{ category:
 export default async function CategoryPage({ params }: { params: Promise<{ category: string }> }) {
  const { category } = await params;
  if (!categories.includes(category)) notFound();
- return <CategoryLayout key={category} category={category as Category} />;
+ return <CategoryLayout category={category as Category} />;
 }

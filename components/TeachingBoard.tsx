@@ -39,26 +39,26 @@ function SingleGrid({ mode }: { mode: DiagramMode }) {
         case 'window-peers': primary = windows[0]; secondary = [...rowCells(2), ...colCells(2), ...boxCells(0, 0)]; focus = 20; break;
     }
     const highlighted = new Set(primary), supporting = new Set(secondary), cageSet = new Set(cage);
-    return <div className={`learn-board tw:grid tw:aspect-square tw:grid-cols-9 tw:overflow-hidden tw:rounded-[10px] tw:border-2 tw:border-solid tw:border-[#61759f] tw:bg-[#10192b] ${cage.length ? ' learn-board--killer' : ''}`} aria-hidden="true">
+    return <div className={`learn-board tw:grid tw:aspect-square tw:grid-cols-9 tw:overflow-hidden tw:rounded-[10px] tw:border-2 tw:border-solid tw:border-(--line-hard) tw:bg-(--board-bg) ${cage.length ? ' learn-board--killer' : ''}`} aria-hidden="true">
         {range(81).map(i => {
             const row = Math.floor(i / 9), col = i % 9;
             const show = highlighted.has(i) || cageSet.has(i) || i === focus || (i * 17 + 5) % 13 < 4;
             const cageStyle: CSSProperties = cageSet.has(i) ? {
-                borderTop: !cageSet.has(i - 9) ? '2px dashed #eab66e' : undefined,
-                borderBottom: !cageSet.has(i + 9) ? '2px dashed #eab66e' : undefined,
-                borderLeft: !cageSet.has(i - 1) || col === 0 ? '2px dashed #eab66e' : undefined,
-                borderRight: !cageSet.has(i + 1) || col === 8 ? '2px dashed #eab66e' : undefined,
+                borderTop: !cageSet.has(i - 9) ? '2px dashed var(--killer)' : undefined,
+                borderBottom: !cageSet.has(i + 9) ? '2px dashed var(--killer)' : undefined,
+                borderLeft: !cageSet.has(i - 1) || col === 0 ? '2px dashed var(--killer)' : undefined,
+                borderRight: !cageSet.has(i + 1) || col === 8 ? '2px dashed var(--killer)' : undefined,
             } : {};
-            const colors = i === focus ? 'learn-cell--focus tw:bg-[#5c83e7] tw:font-bold tw:text-white tw:shadow-[inset_0_0_0_2px_#acc6ff]'
-                : cageSet.has(i) ? 'learn-cell--cage tw:bg-[#423626] tw:text-[#ffe2a9]'
-                : highlighted.has(i) ? 'learn-cell--highlight tw:bg-[#263f72] tw:text-[#d2e1ff]'
-                : supporting.has(i) ? 'learn-cell--support tw:bg-[#1b3b40] tw:text-[#9fc8c8]'
-                : 'tw:bg-[#162038] tw:text-[#7484a7]';
-            const right = col === 8 ? 'tw:border-r-0' : col % 3 === 2 ? 'learn-cell--right tw:border-r-2 tw:border-r-[#61759f]' : 'tw:border-r tw:border-r-[#2d3952]';
-            const bottom = row === 8 ? 'tw:border-b-0' : row % 3 === 2 ? 'learn-cell--bottom tw:border-b-2 tw:border-b-[#61759f]' : 'tw:border-b tw:border-b-[#2d3952]';
+            const colors = i === focus ? 'learn-cell--focus tw:bg-(--cell-sel) tw:font-bold tw:text-white tw:shadow-[inset_0_0_0_2px_var(--sel-ring)]'
+                : cageSet.has(i) ? 'learn-cell--cage tw:bg-(--cell-same) tw:text-(--killer)'
+                : highlighted.has(i) ? 'learn-cell--highlight tw:bg-(--cell-same) tw:text-(--given-color)'
+                : supporting.has(i) ? 'learn-cell--support tw:bg-(--cell-peer) tw:text-(--muted)'
+                : 'tw:bg-(--cell-bg) tw:text-(--muted)';
+            const right = col === 8 ? 'tw:border-r-0' : col % 3 === 2 ? 'learn-cell--right tw:border-r-2 tw:border-r-(--line-hard)' : 'tw:border-r tw:border-r-(--line-soft)';
+            const bottom = row === 8 ? 'tw:border-b-0' : row % 3 === 2 ? 'learn-cell--bottom tw:border-b-2 tw:border-b-(--line-hard)' : 'tw:border-b tw:border-b-(--line-soft)';
             const cls = `learn-cell tw:relative tw:grid tw:min-w-0 tw:place-items-center tw:border-solid tw:text-lg tw:leading-none tw:sm:text-[clamp(15px,1.75vw,21px)] ${colors} ${right} ${bottom}`;
             return <span key={i} className={cls} style={cageStyle}>
-                {i === cage[0] && <small className="learn-cage-sum tw:absolute tw:top-0.5 tw:left-0.5 tw:text-[8px] tw:font-semibold tw:text-[#ffcc79]">{sum}</small>}
+                {i === cage[0] && <small className="learn-cage-sum tw:absolute tw:top-0.5 tw:left-0.5 tw:text-[8px] tw:font-semibold tw:text-(--killer)">{sum}</small>}
                 {show ? alphabet ? 'ABCDEFGHI'[solution[i] - 1] : solution[i] : ''}
             </span>;
         })}
@@ -87,28 +87,27 @@ function SamuraiGrid({ mode }: { mode: DiagramMode }) {
             const center = memberships.includes(4);
             const focus = row === 6 && col === 6;
             const show = focus || shared || (i * 11) % 17 < 6;
-            const colors = focus ? 'learn-cell--focus tw:bg-[#5c83e7] tw:text-white tw:shadow-[inset_0_0_0_2px_#acc6ff]'
-                : shared ? 'learn-cell--shared tw:bg-[#4b3674] tw:text-[#e3d2ff]'
-                : mode === 'samurai-layout' && center ? 'learn-cell--highlight tw:bg-[#263f72] tw:text-[#d2e1ff]'
-                : 'tw:bg-[#19243d] tw:text-[#9babca]';
-            const right = col % 3 === 2 ? 'learn-cell--right tw:border-r-2 tw:border-r-[#61759f]' : '';
-            const bottom = row % 3 === 2 ? 'learn-cell--bottom tw:border-b-2 tw:border-b-[#61759f]' : '';
-            const cls = `learn-samurai-cell tw:grid tw:min-w-0 tw:place-items-center tw:border tw:border-solid tw:border-[#35415b] tw:text-[8px] tw:leading-none tw:sm:text-[9px] ${colors} ${right} ${bottom}`;
+            const colors = focus ? 'learn-cell--focus tw:bg-(--cell-sel) tw:text-white tw:shadow-[inset_0_0_0_2px_var(--sel-ring)]'
+                : shared ? 'learn-cell--shared tw:bg-(--cell-same) tw:text-(--given-color)'
+                : mode === 'samurai-layout' && center ? 'learn-cell--highlight tw:bg-(--cell-same) tw:text-(--given-color)'
+                : 'tw:bg-(--cell-bg) tw:text-(--muted)';
+            const right = col % 3 === 2 ? 'learn-cell--right tw:border-r-2 tw:border-r-(--line-hard)' : '';
+            const bottom = row % 3 === 2 ? 'learn-cell--bottom tw:border-b-2 tw:border-b-(--line-hard)' : '';
+            const cls = `learn-samurai-cell tw:grid tw:min-w-0 tw:place-items-center tw:border tw:border-solid tw:border-(--panel-border) tw:text-[8px] tw:leading-none tw:sm:text-[9px] ${colors} ${right} ${bottom}`;
             return <span className={cls} key={i}>{show ? grids[gi][local] : ''}</span>;
         })}
     </div>;
 }
 
-/** Static, server-rendered explanation boards; never coupled to the live puzzle. */
-export default function TeachingBoard({ mode, caption, legend, number, reversed = false }: Props) {
+/** Static, server-rendered explanation boards; never coupled to the live puzzle.
+    Only the board illustration itself is shown — no surrounding card, header,
+    legend or caption text. The legend/caption live on as the aria-label so
+    the illustration stays accessible to screen readers. */
+export default function TeachingBoard({ mode, caption, legend, reversed = false }: Props) {
     const samurai = mode === 'samurai-layout' || mode === 'samurai-overlap';
-    const dotColor = mode.includes('cage') ? 'tw:bg-[#eab66e]' : samurai ? 'tw:bg-[#b090e3]' : 'tw:bg-[#759eff]';
-    return <figure className={`lesson-figure tw:m-0 tw:min-w-0 tw:rounded-[17px] tw:border tw:border-solid tw:border-[#2a354f] tw:bg-[radial-gradient(ellipse_at_50%_30%,#1b2744_0%,#101727_78%)] tw:p-5 tw:shadow-[0_18px_40px_#00000021] tw:sm:p-[18px] tw:lg:px-7 tw:lg:pt-[22px] tw:lg:pb-5 ${reversed ? ' tw:sm:order-1' : ''}`}>
-        <div className="tw:mb-5 tw:flex tw:items-center tw:justify-between tw:text-[8px] tw:tracking-[1.5px] tw:text-[#7c8cae]"><span>ILLUSTRATED RULE</span><span>0{number} / 03</span></div>
+    return <figure className={`lesson-figure tw:m-0 tw:min-w-0 ${reversed ? ' tw:sm:order-1' : ''}`}>
         <div className="lesson-diagram tw:mx-auto tw:w-full tw:max-w-[330px]" role="img" aria-label={`${legend}. ${caption}`}>
             {samurai ? <SamuraiGrid mode={mode} /> : <SingleGrid mode={mode} />}
         </div>
-        <div className="tw:mt-[18px] tw:flex tw:items-center tw:justify-center tw:gap-2 tw:text-[10px] tw:font-medium tw:text-[#b1bfda]"><span className={`tw:size-[7px] tw:shrink-0 tw:rounded-[2px] ${dotColor}`} />{legend}</div>
-        <figcaption className="tw:mt-2.5 tw:text-center tw:text-[10px] tw:leading-[1.7] tw:text-[#8392b1]">{caption}<span className="tw:mt-1 tw:block tw:text-[9px] tw:text-[#5c6d8c]">Illustration only—not your current puzzle.</span></figcaption>
     </figure>;
 }

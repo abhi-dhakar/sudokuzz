@@ -1,12 +1,30 @@
 'use client';
 
+import { usePathname } from 'next/navigation';
 import { useTheme } from './ThemeContext';
-import { Navbar } from './Navbar';
+import { Navbar, CATEGORIES } from './Navbar';
 import Hero, { type Category } from './Hero';
 
-/** Only the navbar and live game are client-rendered/themed. */
-export default function GameSurface({ category }: { category: Category }) {
+/**
+ * Navbar + live game, rendered ONCE from the root layout (not per page).
+ * Because the root layout never remounts on navigation, this surface —
+ * navbar, sidebars, keypad, timer shell — stays mounted when the category
+ * changes; only the route segment read here changes. Hero reacts to that
+ * by regenerating just its board, instead of the whole hero being torn
+ * down and rebuilt (previously each category page rendered its own
+ * GameSurface, and `key={category}` forced a full remount).
+ *
+ * The theme itself is applied site-wide via <html data-theme>
+ * (see ThemeContext/globals.css); the theme-* class is kept as a hook.
+ */
+export default function GameSurface() {
     const { theme } = useTheme();
+    const pathname = usePathname();
+    const segment = pathname?.split('/')[1] ?? '';
+    const isKnownRoute = pathname === '/' || CATEGORIES.some(c => c.id === segment);
+    // Unknown routes (e.g. 404) show no game, as before.
+    if (!isKnownRoute) return null;
+    const category: Category = segment === '' ? 'classic' : (segment as Category);
     return <div id="gameplay" className={`game-shell theme-${theme}`}>
         <Navbar category={category} />
         <Hero category={category} />

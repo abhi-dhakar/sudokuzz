@@ -34,13 +34,13 @@ Invalid category paths return Next.js's 404 page. Category pages are statically 
 
 ## Structure
 
-- `app/layout.tsx` — root layout and persistent ThemeProvider
+- `app/layout.tsx` — root layout; persistent ThemeProvider and GameSurface (rendered once here, so the hero never remounts on category changes)
 - `app/page.tsx` — homepage
 - `app/[category]/page.tsx` — all category routes
 - `app/globals.css` — Tailwind v4 imports, a minimal base reset, design-token variables for the three themes, game-shell/fullscreen scope rules, and keyframes
 - `postcss.config.mjs` — Tailwind v4 PostCSS compilation
-- `components/CategoryLayout.tsx` — server-rendered page composition
-- `components/GameSurface.tsx` — themed client-side navbar and gameplay surface
+- `components/CategoryLayout.tsx` — server-rendered page composition (learning content + footer; the game lives in the root layout)
+- `components/GameSurface.tsx` — themed client-side navbar and gameplay surface; reads the category from the pathname, so switching categories only regenerates the board in the already-mounted hero
 - `components/Navbar.tsx` — category links, fullscreen, theme circles
 - `components/Hero.tsx` — shared dynamic Sudoku gameplay and puzzle engine
 - `components/Cell.tsx` — reusable cell
@@ -55,9 +55,9 @@ Invalid category paths return Next.js's 404 page. Category pages are statically 
 
 ## Themes and layout
 
-Midnight (dark) is the initial default. Light and Mono are the other available themes; Forest and Sunset have been removed. The chosen theme and board style are saved in localStorage when browser storage is available. A previously saved removed theme safely falls back to Midnight.
+Dark is the initial default; Light is the other available theme (the similar Mono theme has been removed; older Forest/Sunset themes were already gone). Dark mode is strictly black & white — every token, including accents, errors, selection ring and killer-cage sums, is a shade of black/white/gray with no blue or other hues; Light keeps the blue accent. The chosen theme and board style are saved in localStorage when browser storage is available; a previously saved removed theme ('mono'/'midnight') safely falls back to Dark. A pre-paint script in the root layout applies the saved/default theme to `<html data-theme>` so nothing flashes in the wrong palette.
 
-Theme variables are scoped to `.game-shell`: **only the navbar and gameplay hero change theme**. Content and footer remain in a consistent dark-neutral palette.
+Theme variables are defined on `:root` per `<html data-theme>`: **all three themes apply to the full website** — navbar, gameplay hero, learning content, teaching boards and footer. (`.game-shell.theme-*` is retained as a styling/test hook.) The game shell always fills at least the first viewport (`min-height: 100dvh`) and the puzzle-loading placeholder keeps the full game-screen height, so content below never flashes into the game screen while switching categories.
 
 The gameplay area fills the first viewport. The board is sized using both viewport width and height. On mobile, the sidebars reorganize into a compact toolbar and controls below the board; all categories remain accessible in the navbar. Scroll to reach page content and footer, not to reveal the board.
 
@@ -67,7 +67,7 @@ Fullscreen targets the whole navbar + gameplay shell, not just the navbar. An ex
 
 All component styling uses **Tailwind CSS v4**, compiled through `@tailwindcss/postcss`. Every utility class carries the `tw:` prefix (for example `tw:flex`, `tw:max-[720px]:hidden`), including variants, arbitrary values, and CSS-variable utilities such as `tw:bg-(--cell-bg)`. There are no hand-rolled component styles: navbar, game board, sidebars, keypad, modals, ads, footer, and the learning guides are all styled with Tailwind utilities. Component source directories are explicitly included in Tailwind's scan. No Tailwind CDN is used.
 
-`app/globals.css` is limited to Tailwind imports, a small `@layer base` reset (Tailwind's full Preflight is deliberately omitted), the design-token variables that define the Midnight, Light, and Mono themes on `.game-shell`, fullscreen/expanded shell rules, mobile layout-variable overrides, and the `@keyframes` used by `tw:animate-[...]` utilities. Semantic marker classes (for example `cell`, `nav-cat`, `rbar`) remain purely as test and JavaScript hooks and carry no styling themselves.
+`app/globals.css` is limited to Tailwind imports, a small `@layer base` reset (Tailwind's full Preflight is deliberately omitted), the design-token variables that define the Dark and Light themes on `:root[data-theme]`, fullscreen/expanded shell rules, mobile layout-variable overrides, and the `@keyframes` used by `tw:animate-[...]` utilities. Semantic marker classes (for example `cell`, `nav-cat`, `rbar`) remain purely as test and JavaScript hooks and carry no styling themselves.
 
 Development and production output are isolated at `.next/development` and `.next/production` to avoid a production verification build overwriting a running preview's asset files. Both directories are generated, excluded from the source ZIP, and rebuilt by the normal scripts.
 

@@ -97,6 +97,9 @@ export default function Cell({
                 <span
                     className={shuffleGlyphClasses({ peer, sel, given, style, samurai })}
                     aria-hidden="true"
+                    data-index={shuffleGlyph.index}
+                    data-grid={shuffleGlyph.grid}
+                    data-settle-at={shuffleGlyph.settleAt}
                     style={{ opacity: shuffleGlyph.opacity }}
                 >
                     {shuffleGlyph.character}

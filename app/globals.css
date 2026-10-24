@@ -3,7 +3,7 @@
    This file only holds:
      1. Tailwind imports and source scanning
      2. A minimal base reset (Tailwind Preflight is intentionally omitted)
-     3. Design-token variables for the three themes (Midnight, Light, Mono)
+     3. Design-token variables for the two themes (Dark, Light)
      4. The game-shell scope, fullscreen/expanded states and layout variables
      5. Keyframes referenced by `tw:animate-[...]` utilities
    All component styling lives as Tailwind utilities in the TSX files.
@@ -32,7 +32,9 @@
         min-height: 100vh;
         font-family: "Segoe UI", Inter, system-ui, -apple-system, sans-serif;
         color: var(--text);
-        background: var(--bg);
+        background-color: var(--bg);
+        background-image: var(--bg-image);
+        transition: background-color .25s ease, color .25s ease;
         -webkit-font-smoothing: antialiased;
     }
 
@@ -75,160 +77,153 @@
     --board: min(calc(100dvh - var(--navh) - 2 * var(--pad)),
             calc(100vw - 2 * var(--pad) - 2 * var(--gap) - var(--leftw) - var(--rightmin)));
 
-    /* Midnight (dark) is the default palette outside/inside the shell. */
-    --accent: #5b8cff;
-    --accent-2: #8b6bff;
-    --text: #e8ecff;
-    --bg: #070a14;
-    --bg-image: radial-gradient(1100px 700px at 6% -10%, #1d2a57 0%, transparent 60%),
-        radial-gradient(1000px 650px at 102% 110%, #2a1a4d 0%, transparent 55%);
-    --panel-bg: rgba(20, 26, 48, .72);
-    --panel-border: rgba(255, 255, 255, .09);
-    --board-bg: #121a30;
-    --cell-bg: #182143;
-    --cell-peer: #1e2a52;
-    --cell-same: #26376e;
-    --cell-sel: #2f5bd0;
-    --cell-wrong: #43192b;
+    /* Dark palette: also the :root fallback before any theme is applied. */
+    --accent: #6e6e6e;
+    --accent-2: #9d9d9d;
+    --text: #f5f5f5;
+    --bg: #000000;
+    --bg-image: radial-gradient(1100px 700px at 6% -10%, #1d1d1d 0%, transparent 60%),
+        radial-gradient(1000px 650px at 102% 110%, #141414 0%, transparent 55%);
+    --panel-bg: rgba(18, 18, 18, .78);
+    --panel-border: rgba(255, 255, 255, .10);
+    --board-bg: #0d0d0d;
+    --cell-bg: #161616;
+    --cell-peer: #202020;
+    --cell-same: #2e2e2e;
+    --cell-sel: #454545;
+    --cell-wrong: #262626;
     --line-soft: rgba(255, 255, 255, .10);
-    --line-hard: #6d7ba8;
-    --val-color: #9fb6ff;
-    --given-color: #eaf0ff;
-    --glass: rgba(255, 255, 255, .05);
-    --stroke: rgba(255, 255, 255, .08);
-    --muted: #a3add0;
-    --muted-2: #7a86b4;
-    --note: #7f8fc4;
-    --tile-icon: #7f8cba;
-    --danger: #ff6b7f;
-    --warn: #ff8094;
-    --sel-ring: #9db9ff;
-    --killer: #ffb84a;
-    --seg-bg: rgba(0, 0, 0, .2);
-    --ad-bg: rgba(16, 21, 40, .8);
-    --ad-tag-color: #7e89b5;
-    --ad-tag-bg: rgba(0, 0, 0, .35);
-    --win-bg: rgba(8, 12, 26, .8);
-    --key-bg: linear-gradient(180deg, rgba(255, 255, 255, .09), rgba(255, 255, 255, .03));
-}
-
-/* ============ THEMES (scoped to the game shell) ============ */
-.game-shell.theme-midnight {
-    --accent: #5b8cff;
-    --accent-2: #8b6bff;
-    --text: #e8ecff;
-    --bg: #070a14;
-    --bg-image: radial-gradient(1100px 700px at 6% -10%, #1d2a57 0%, transparent 60%),
-        radial-gradient(1000px 650px at 102% 110%, #2a1a4d 0%, transparent 55%);
-    --panel-bg: rgba(20, 26, 48, .72);
-    --panel-border: rgba(255, 255, 255, .09);
-    --board-bg: #121a30;
-    --cell-bg: #182143;
-    --cell-peer: #1e2a52;
-    --cell-same: #26376e;
-    --cell-sel: #2f5bd0;
-    --cell-wrong: #43192b;
-    --line-soft: rgba(255, 255, 255, .10);
-    --line-hard: #6d7ba8;
-    --val-color: #9fb6ff;
-    --given-color: #eaf0ff;
-    --glass: rgba(255, 255, 255, .05);
-    --stroke: rgba(255, 255, 255, .08);
-    --muted: #a3add0;
-    --muted-2: #7a86b4;
-    --note: #7f8fc4;
-    --tile-icon: #7f8cba;
-    --seg-bg: rgba(0, 0, 0, .2);
-    --ad-bg: rgba(16, 21, 40, .8);
-    --ad-tag-color: #7e89b5;
-    --ad-tag-bg: rgba(0, 0, 0, .35);
-    --win-bg: rgba(8, 12, 26, .8);
-    --key-bg: linear-gradient(180deg, rgba(255, 255, 255, .09), rgba(255, 255, 255, .03));
-}
-
-.game-shell.theme-light {
-    --accent: #3b7aff;
-    --accent-2: #7554e8;
-    --text: #1a2140;
-    --bg: #f0f3fa;
-    --bg-image: radial-gradient(1100px 700px at 6% -10%, #d5e0ff 0%, transparent 60%),
-        radial-gradient(1000px 650px at 102% 110%, #e5daff 0%, transparent 55%);
-    --panel-bg: rgba(255, 255, 255, .85);
-    --panel-border: rgba(0, 0, 0, .08);
-    --board-bg: #ffffff;
-    --cell-bg: #fafbff;
-    --cell-peer: #e6edff;
-    --cell-same: #c7d7ff;
-    --cell-sel: #90b4ff;
-    --cell-wrong: #ffd4dc;
-    --line-soft: rgba(0, 0, 0, .08);
-    --line-hard: #4a5680;
-    --val-color: #3b5bbf;
-    --given-color: #1a2140;
-    --glass: rgba(0, 0, 0, .03);
-    --stroke: rgba(0, 0, 0, .06);
-    --muted: #56658e;
-    --muted-2: #56658e;
-    --note: #536599;
-    --tile-icon: #56658e;
-    --seg-bg: #e9edf7;
-    --ad-bg: #e4eaf9;
-    --ad-tag-color: #44517a;
-    --ad-tag-bg: #d6dff4;
-    --win-bg: rgba(240, 243, 250, .9);
-    --key-bg: rgba(0, 0, 0, .03);
-    --killer: #c47600;
-}
-
-.game-shell.theme-mono {
-    --accent: #888888;
-    --accent-2: #bbbbbb;
-    --text: #e8e8e8;
-    --bg: #0a0a0a;
-    --bg-image: radial-gradient(1100px 700px at 6% -10%, #222222 0%, transparent 60%),
-        radial-gradient(1000px 650px at 102% 110%, #1a1a1a 0%, transparent 55%);
-    --panel-bg: rgba(25, 25, 25, .8);
-    --panel-border: rgba(255, 255, 255, .09);
-    --board-bg: #141414;
-    --cell-bg: #1c1c1c;
-    --cell-peer: #262626;
-    --cell-same: #353535;
-    --cell-sel: #555555;
-    --cell-wrong: #3a1a1a;
-    --line-soft: rgba(255, 255, 255, .10);
-    --line-hard: #666666;
-    --val-color: #c8c8c8;
+    --line-hard: #8a8a8a;
+    --val-color: #d6d6d6;
     --given-color: #ffffff;
     --glass: rgba(255, 255, 255, .05);
     --stroke: rgba(255, 255, 255, .08);
-    --muted: #9a9a9a;
-    --muted-2: #777777;
-    --note: #8a8a8a;
-    --tile-icon: #808080;
-    --seg-bg: rgba(255, 255, 255, .06);
-    --ad-bg: rgba(20, 20, 20, .8);
-    --ad-tag-color: #8a8a8a;
-    --ad-tag-bg: rgba(0, 0, 0, .35);
-    --win-bg: rgba(10, 10, 10, .8);
-    --key-bg: linear-gradient(180deg, rgba(255, 255, 255, .09), rgba(255, 255, 255, .03));
-}
-
-/* Shared danger/warn/ring/killer constants stay theme-independent. */
-.game-shell.theme-midnight,
-.game-shell.theme-light,
-.game-shell.theme-mono {
+    --muted: #a8a8a8;
+    --muted-2: #7d7d7d;
+    --note: #9a9a9a;
+    --tile-icon: #8f8f8f;
     --danger: #ff6b7f;
     --warn: #ff8094;
     --sel-ring: #9db9ff;
     --killer: #ffb84a;
+    --seg-bg: rgba(0, 0, 0, .2);
+    --ad-bg: rgba(14, 14, 14, .85);
+    --ad-tag-color: #8a8a8a;
+    --ad-tag-bg: rgba(0, 0, 0, .35);
+    --win-bg: rgba(0, 0, 0, .85);
+    --key-bg: linear-gradient(180deg, rgba(255, 255, 255, .09), rgba(255, 255, 255, .03));
+}
+
+/* ============ THEMES (applied site-wide via :root[data-theme]) ============ */
+:root[data-theme='dark'],
+.game-shell.theme-dark {
+    --accent: #6e6e6e;
+    --accent-2: #9d9d9d;
+    --text: #f5f5f5;
+    --bg: #000000;
+    --bg-image: radial-gradient(1100px 700px at 6% -10%, #1d1d1d 0%, transparent 60%),
+        radial-gradient(1000px 650px at 102% 110%, #141414 0%, transparent 55%);
+    --panel-bg: rgba(18, 18, 18, .78);
+    --panel-border: rgba(255, 255, 255, .10);
+    --board-bg: #0d0d0d;
+    --cell-bg: #161616;
+    --cell-peer: #202020;
+    --cell-same: #2e2e2e;
+    --cell-sel: #454545;
+    --cell-wrong: #262626;
+    --line-soft: rgba(255, 255, 255, .10);
+    --line-hard: #8a8a8a;
+    --val-color: #d6d6d6;
+    --given-color: #ffffff;
+    --glass: rgba(255, 255, 255, .05);
+    --stroke: rgba(255, 255, 255, .08);
+    --muted: #a8a8a8;
+    --muted-2: #7d7d7d;
+    --note: #9a9a9a;
+    --tile-icon: #8f8f8f;
+    --seg-bg: rgba(0, 0, 0, .2);
+    --ad-bg: rgba(14, 14, 14, .85);
+    --ad-tag-color: #8a8a8a;
+    --ad-tag-bg: rgba(0, 0, 0, .35);
+    --win-bg: rgba(0, 0, 0, .85);
+    --key-bg: linear-gradient(180deg, rgba(255, 255, 255, .09), rgba(255, 255, 255, .03));
+}
+
+:root[data-theme='light'],
+.game-shell.theme-light {
+    /* Clean paper-like light theme: near-white surfaces, slate text,
+       one solid blue accent (buttons are solid --accent, no gradients). */
+    --accent: #2563eb;
+    --accent-2: #1e40af;
+    --text: #172033;
+    --bg: #f6f7fb;
+    --bg-image: radial-gradient(1100px 700px at 6% -10%, #e2eafc 0%, transparent 60%),
+        radial-gradient(1000px 650px at 102% 110%, #e9edf5 0%, transparent 55%);
+    --panel-bg: rgba(255, 255, 255, .94);
+    --panel-border: rgba(23, 32, 51, .11);
+    --board-bg: #ffffff;
+    --cell-bg: #fbfcfe;
+    --cell-peer: #e9effc;
+    --cell-same: #d3e0fb;
+    --cell-sel: #b9d1ff;
+    --cell-wrong: #ffe3e3;
+    --line-soft: rgba(23, 32, 51, .09);
+    --line-hard: #5b6b84;
+    --val-color: #2456c6;
+    --given-color: #101a2e;
+    --glass: rgba(23, 32, 51, .04);
+    --stroke: rgba(23, 32, 51, .09);
+    --muted: #526078;
+    --muted-2: #6d7a90;
+    --note: #4d648f;
+    --tile-icon: #526078;
+    --seg-bg: #e9edf4;
+    --ad-bg: #edf1f8;
+    --ad-tag-color: #47536b;
+    --ad-tag-bg: #dde5f0;
+    --win-bg: rgba(246, 247, 251, .94);
+    --key-bg: rgba(23, 32, 51, .045);
+    --killer: #b45309;
+}
+
+/* Colored danger/warn/ring/killer constants: Light theme only.
+   Dark is excluded on purpose:
+   in dark mode only black, white and grays are used. */
+:root[data-theme='light'],
+.game-shell.theme-light {
+    --danger: #dc2645;
+    --warn: #dc2645;
+    --sel-ring: #2563eb;
+    --killer: #b45309;
+}
+
+/* Dark mode is strictly black & white: even the
+   semantic colors (errors, selection ring, killer cage sums) are grayscale. */
+:root[data-theme='dark'],
+.game-shell.theme-dark {
+    --danger: #ffffff;
+    --warn: #ffffff;
+    --sel-ring: #ffffff;
+    --killer: #e5e5e5;
+    --ad-bg: rgba(14, 14, 14, .85);
+    --ad-tag-color: #8a8a8a;
+    --win-bg: rgba(0, 0, 0, .85);
 }
 
 /* ============ GAME SHELL SCOPE / FULLSCREEN ============ */
 /* The shell keeps its marker-only class list (`game-shell theme-*`);
    these rules wire the token variables to the element and manage states
    driven by the Fullscreen API and the navbar's expanded fallback. */
+.page {
+    color: var(--text);
+    background-color: var(--bg);
+    background-image: var(--bg-image);
+    transition: background-color .25s ease, color .25s ease;
+}
+
 .game-shell {
     position: relative;
+    min-height: 100dvh;
     color: var(--text);
     background-color: var(--bg);
     background-image: var(--bg-image);
@@ -262,8 +257,8 @@
         --gap: 8px;
         --board: min(calc(100vw - 20px), 70dvh);
         min-height: 100dvh;
-        background: #050d17;
-        background-image: radial-gradient(900px 500px at 50% -20%, #102a45 0%, transparent 65%);
+        background-color: var(--bg);
+        background-image: var(--bg-image);
     }
 }
 
@@ -297,6 +292,29 @@
     to {
         opacity: 1;
     }
+}
+
+/* First-load Sudoku board animation (see components/LoadingBoard.tsx) */
+@keyframes loaderCell {
+    0%, 100% { background-color: var(--cell-bg); }
+    12% { background-color: var(--cell-sel); }
+    30% { background-color: var(--cell-same); }
+}
+
+@keyframes loaderDigit {
+    0%, 100% { opacity: .2; transform: scale(.65); }
+    14% { opacity: 1; transform: scale(1.18); }
+    34% { opacity: 1; transform: scale(1); }
+}
+
+@keyframes loaderSweep {
+    0% { left: -55%; }
+    55%, 100% { left: 110%; }
+}
+
+@keyframes loaderDot {
+    0%, 60%, 100% { opacity: .3; transform: translateY(0); }
+    30% { opacity: 1; transform: translateY(-3px); }
 }
 
 @keyframes sheen {
