@@ -67,7 +67,7 @@ export default function PageContent({ category, isHome = false }: { category: Ca
             </section>)}
         </section>
 
-        <section className="learn-facts tw:py-[42px] tw:sm:py-[60px]" aria-labelledby="facts-heading">
+        <section id="facts" className="learn-facts tw:scroll-mt-6 tw:py-[42px] tw:sm:py-[60px]" aria-labelledby="facts-heading">
             <span className={kicker}>SMALL DETAILS, BIG PICTURE</span><h2 id="facts-heading" className={sectionTitle}>A few {data.name} Sudoku facts</h2>
             <div className="learn-fact-grid tw:mt-8 tw:grid tw:grid-cols-1 tw:gap-5 tw:min-[560px]:grid-cols-3 tw:min-[560px]:gap-[30px]">
                 {data.facts.map(fact => <div className="learn-fact tw:border-b tw:border-solid tw:border-(--panel-border) tw:pb-5 tw:last:border-b-0 tw:min-[560px]:border-r tw:min-[560px]:border-b-0 tw:min-[560px]:pr-[22px] tw:min-[560px]:pb-0 tw:min-[560px]:last:border-r-0" key={fact.label}>
@@ -79,7 +79,7 @@ export default function PageContent({ category, isHome = false }: { category: Ca
             <p className="tw:mt-[26px] tw:text-xs tw:leading-relaxed tw:text-(--muted-2)">{category === 'alphabet' ? 'Symbol sets depend on your chosen grid size.' : category === 'samurai' ? 'These figures describe the standard five-grid Samurai layout.' : 'These examples and figures describe a standard 9×9 board unless otherwise stated.'}</p>
         </section>
 
-        <section className="learn-controls tw:grid tw:grid-cols-1 tw:items-center tw:gap-[18px] tw:rounded-2xl tw:border tw:border-solid tw:border-(--panel-border) tw:bg-(--panel-bg) tw:p-[23px] tw:md:grid-cols-2 tw:md:gap-[26px] tw:md:p-[26px] tw:lg:gap-12 tw:lg:p-9" aria-labelledby="controls-heading">
+        <section id="controls" className="learn-controls tw:scroll-mt-6 tw:grid tw:grid-cols-1 tw:items-center tw:gap-[18px] tw:rounded-2xl tw:border tw:border-solid tw:border-(--panel-border) tw:bg-(--panel-bg) tw:p-[23px] tw:md:grid-cols-2 tw:md:gap-[26px] tw:md:p-[26px] tw:lg:gap-12 tw:lg:p-9" aria-labelledby="controls-heading">
             <div><span className={kicker}>LESS FRICTION, MORE FOCUS</span><h2 id="controls-heading" className="tw:mt-2.5 tw:text-[26px] tw:leading-[1.3] tw:font-semibold tw:tracking-[-.8px] tw:sm:text-[31px]">Make yourself at home on the board.</h2><p className="tw:mt-3.5 tw:text-sm tw:leading-[1.85] tw:text-(--muted)">Choose a cell, enter a symbol, and keep going. Use Notes for possibilities, Undo to revisit a move, and Hint when you need a nudge. Change the visual theme without changing your game.</p></div>
             <dl className="learn-shortcuts tw:[&>div]:grid tw:[&>div]:grid-cols-[minmax(96px,118px)_1fr] tw:sm:[&>div]:grid-cols-[132px_1fr] tw:[&>div]:items-center tw:[&>div]:gap-3 tw:[&>div]:border-b tw:[&>div]:border-solid tw:[&>div]:border-(--panel-border) tw:[&>div]:py-[13px] tw:[&>div:last-child]:border-b-0 tw:[&_dt]:flex tw:[&_dt]:flex-wrap tw:[&_dt]:items-center tw:[&_dt]:gap-1 tw:[&_dd]:text-[13px] tw:[&_dd]:leading-snug tw:[&_dd]:text-(--muted)">
                 <div><dt><kbd className={keyClass}>↑</kbd><kbd className={keyClass}>↓</kbd><kbd className={keyClass}>←</kbd><kbd className={keyClass}>→</kbd></dt><dd>Move between cells</dd></div>
@@ -89,7 +89,7 @@ export default function PageContent({ category, isHome = false }: { category: Ca
             </dl>
         </section>
 
-        <section className="learn-faq tw:mt-12 tw:sm:mt-[74px]" aria-labelledby="faq-heading">
+        <section id="faq" className="learn-faq tw:scroll-mt-6 tw:mt-12 tw:sm:mt-[74px]" aria-labelledby="faq-heading">
             <div className={sectionHeader}><div><span className={kicker}>GOOD QUESTIONS</span><h2 id="faq-heading" className={sectionTitle}>{data.name} Sudoku, explained.</h2></div><p className="tw:text-[13px] tw:text-(--muted)">A few things you might be wondering.</p></div>
             {data.faqs.map((faq, index) => <details className="learn-faq-item tw:group tw:border-b tw:border-solid tw:border-(--panel-border)" key={faq.question} open={index === 0}>
                 <summary className="tw:flex tw:cursor-pointer tw:list-none tw:items-center tw:justify-between tw:gap-6 tw:py-[21px] tw:text-[15px] tw:leading-relaxed tw:font-medium tw:[&::-webkit-details-marker]:hidden">{faq.question}<span className="tw:relative tw:size-3 tw:shrink-0" aria-hidden="true"><span className="tw:absolute tw:top-1.5 tw:left-0 tw:h-px tw:w-2.5 tw:bg-(--muted-2)" /><span className="tw:absolute tw:top-1.5 tw:left-0 tw:h-px tw:w-2.5 tw:rotate-90 tw:bg-(--muted-2) tw:group-open:rotate-0" /></span></summary>
@@ -97,7 +97,7 @@ export default function PageContent({ category, isHome = false }: { category: Ca
             </details>)}
         </section>
 
-        <section className="learn-explore tw:mt-12 tw:sm:mt-[72px]" aria-labelledby="explore-heading">
+        <section id="explore" className="learn-explore tw:scroll-mt-6 tw:mt-12 tw:sm:mt-[72px]" aria-labelledby="explore-heading">
             <div className={sectionHeader}><div><span className={kicker}>SAME LOVE OF LOGIC. A NEW PERSPECTIVE.</span><h2 id="explore-heading" className={sectionTitle}>Find your next kind of Sudoku.</h2></div></div>
             <div className="learn-variant-grid tw:grid tw:grid-cols-2 tw:gap-3 tw:sm:grid-cols-3">
                 {(Object.keys(LEARNING_CONTENT) as Category[]).map(key => <Link className={`learn-variant-link tw:flex tw:flex-col tw:gap-2.5 tw:rounded-[10px] tw:border tw:border-solid tw:bg-(--panel-bg) tw:p-[18px] tw:text-[13px] tw:leading-[1.65] tw:text-(--muted) tw:no-underline tw:hover:border-(--accent) tw:hover:bg-(--panel-bg) tw:sm:p-[22px] ${key === category ? 'learn-variant-link--current tw:border-(--accent)' : 'tw:border-(--panel-border)'}`} key={key} href={`/${key}`}>
