@@ -918,53 +918,74 @@ export default function Hero({ category: routeCategory }: { category: Category }
 
             {/* Right sidebar */}
             <div className="rbar tw:flex tw:min-h-0 tw:min-w-0 tw:flex-1 tw:flex-col tw:gap-2.5 tw:max-[720px]:contents">
-                <aside className="panel tw:flex tw:min-h-0 tw:flex-1 tw:flex-col tw:gap-2.5 tw:overflow-hidden tw:rounded-[18px] tw:border tw:border-(--panel-border) tw:bg-(--panel-bg) tw:p-[13px] tw:shadow-[0_30px_70px_rgba(0,0,0,0.45)] tw:backdrop-blur-[14px] tw:max-[720px]:contents">
-                    <div className="mode-label tw:py-0.5 tw:text-center tw:text-[11px] tw:font-semibold tw:uppercase tw:tracking-[.7px] tw:text-(--muted) tw:max-[720px]:hidden" id="modeLbl">{modeLbl}</div>
-                    <section className="card tw:flex tw:flex-none tw:flex-col tw:gap-3.5 tw:rounded-[14px] tw:border tw:border-(--stroke) tw:bg-(--glass) tw:p-3 tw:max-[720px]:hidden">
-                        <div className="tw:flex tw:flex-col tw:gap-1.5">
-                            <div className="lbl tw:text-[10.5px] tw:font-semibold tw:uppercase tw:tracking-[1.3px] tw:text-(--muted)">Grid Size</div>
-                            <div className="seg tw:grid tw:gap-1.5" id="sizeSeg" style={{ gridTemplateColumns: `repeat(${cfg.grids.length}, minmax(0, 1fr))` }}>
-                                {cfg.grids.map((g) => (
-                                    <button key={g} data-size={g} aria-pressed={st.gridSize === g} className={`${SEG_BTN}${st.gridSize === g ? ` ${SEG_ON}` : ''}`} onClick={() => setGridSize(g)}>
-                                        {gridDisplayLabel(g)}
-                                    </button>
-                                ))}
-                            </div>
-                        </div>
-                        <div className="tw:flex tw:flex-col tw:gap-1.5">
-                            <div className="lbl tw:text-[10.5px] tw:font-semibold tw:uppercase tw:tracking-[1.3px] tw:text-(--muted)">Difficulty</div>
-                            <div className="seg tw:grid tw:gap-1.5" id="diffSeg" style={{ gridTemplateColumns: 'repeat(4, minmax(0, 1fr))' }}>
-                                {DIFFICULTIES.map((d) => (
-                                    <button key={d} data-d={d} aria-pressed={st.diff === d} className={`${SEG_BTN}${st.diff === d ? ` ${SEG_ON}` : ''}`} onClick={() => setDiff(d)}>
-                                        {d.charAt(0).toUpperCase() + d.slice(1)}
-                                    </button>
-                                ))}
-                            </div>
-                        </div>
-                    </section>
-                    <section className="card grow tw:flex tw:min-h-0 tw:flex-1 tw:flex-col tw:gap-[7px] tw:rounded-[14px] tw:border tw:border-(--stroke) tw:bg-(--glass) tw:p-2.5 tw:max-[720px]:col-span-full tw:max-[720px]:row-[5] tw:max-[720px]:border-0 tw:max-[720px]:bg-transparent tw:max-[720px]:p-0">
-                        <div className="lbl tw:text-[9.5px] tw:uppercase tw:tracking-[1.3px] tw:text-(--muted) tw:max-[720px]:hidden" id="padLbl">{padLbl}</div>
-                        <div className="padwrap tw:flex tw:min-h-0 tw:flex-1 tw:items-center tw:justify-center tw:max-[720px]:block" id="padWrap" ref={padWrapRef}>
-                            <div className="pad tw:grid tw:justify-center tw:gap-1.5 tw:content-center tw:max-[720px]:w-full tw:max-[720px]:grid-cols-8! tw:max-[720px]:gap-[7px]" id="pad" ref={padRef}>
-                                {range(count).map((v) => {
-                                    const n = v + 1;
-                                    const placed = isSam
-                                        ? st.samuraiData!.grids.reduce((acc, gd) => acc + gd.val.filter((x, i) => x === n && x === gd.sol[i]).length, 0)
-                                        : st.val.filter((x, idx) => x === n && x === st.sol[idx]).length;
-                                    const total = isSam ? 45 : count;
-                                    const done = placed >= total;
-                                    return (
-                                        <button key={n} className={`key ${FOCUS_RING} tw:relative tw:grid tw:h-(--ks) tw:w-(--ks) tw:place-items-center tw:rounded-[11px] tw:border tw:border-white/[.09] tw:[background:var(--key-bg)] tw:font-bold tw:text-(--text) tw:text-[calc(var(--ks)*0.42)] tw:transition-[.13s] tw:active:translate-y-0 tw:hover:-translate-y-0.5 tw:hover:border-(--accent) tw:hover:shadow-[0_8px_18px_rgba(0,0,0,0.35)] tw:max-[720px]:aspect-[1/0.88] tw:max-[720px]:h-auto tw:max-[720px]:w-full tw:max-[720px]:rounded-xl tw:max-[720px]:border-[color-mix(in_srgb,var(--accent)_24%,var(--panel-border))] tw:max-[720px]:bg-[linear-gradient(180deg,color-mix(in_srgb,var(--panel-bg)_78%,var(--accent)_12%),var(--bg))]  tw:max-[720px]:text-[clamp(16px,5vw,23px)] ${done ? ' done tw:pointer-events-none tw:opacity-[.26]' : ''}`} data-v={n} onClick={() => place(n)}>
-                                            {st.CH[n - 1]}<i className="tw:absolute tw:bottom-px tw:right-1 tw:not-italic tw:text-[8px] tw:text-(--muted-2) tw:max-[720px]:hidden">{total - placed > 0 ? total - placed : '✓'}</i>
-                                        </button>
-                                    );
-                                })}
-                            </div>
-                        </div>
-                    </section>
-                    <button className={`newgame ${FOCUS_RING} tw:cursor-pointer tw:rounded-xl tw:border-0 tw:bg-(--accent) tw:px-2.5 tw:py-2.5 tw:text-[13px] tw:font-bold tw:text-white tw:shadow-[0_12px_26px_color-mix(in_srgb,var(--accent)_32%,transparent)] tw:transition-[.15s] tw:max-[720px]:col-span-full tw:max-[720px]:row-[6] tw:max-[720px]:rounded-xl tw:max-[720px]:px-[9px] tw:max-[720px]:py-[9px] tw:hover:-translate-y-0.5 tw:hover:brightness-110`} onClick={newGame}>＋ New Game</button>
-                    <p className="hintline tw:flex-none tw:text-center tw:text-[10px] tw:leading-[1.5] tw:text-(--muted-2) tw:max-[720px]:hidden"><kbd className="tw:rounded-[5px] tw:border tw:border-white/[.12] tw:bg-white/[.08] tw:px-1 tw:py-px tw:text-[9px]">↑↓←→</kbd> move · <kbd className="tw:rounded-[5px] tw:border tw:border-white/[.12] tw:bg-white/[.08] tw:px-1 tw:py-px tw:text-[9px]">1-9 / A-P</kbd> fill · <kbd className="tw:rounded-[5px] tw:border tw:border-white/[.12] tw:bg-white/[.08] tw:px-1 tw:py-px tw:text-[9px]">Del</kbd> erase · <kbd className="tw:rounded-[5px] tw:border tw:border-white/[.12] tw:bg-white/[.08] tw:px-1 tw:py-px tw:text-[9px]">N</kbd> notes · <kbd className="tw:rounded-[5px] tw:border tw:border-white/[.12] tw:bg-white/[.08] tw:px-1 tw:py-px tw:text-[9px]">H</kbd> hint</p>
-                </aside>
+                 
+ 
+<aside className="panel tw:flex tw:min-h-0 tw:flex-1 tw:flex-col tw:gap-2.5 tw:overflow-hidden tw:rounded-[18px] tw:border tw:border-(--panel-border) tw:bg-(--panel-bg) tw:p-[13px] tw:shadow-[0_30px_70px_rgba(0,0,0,0.45)] tw:backdrop-blur-[14px] tw:max-[720px]:contents">
+    <div className="mode-label tw:py-0.5 tw:text-center tw:text-[11px] tw:font-semibold tw:uppercase tw:tracking-[.7px] tw:text-(--muted) tw:max-[720px]:hidden" id="modeLbl">{modeLbl}</div>
+
+    <section className="card tw:flex tw:flex-none tw:flex-col tw:gap-3.5 tw:rounded-[14px] tw:border tw:border-(--stroke) tw:bg-(--glass) tw:p-3 tw:max-[720px]:hidden">
+        <div className="tw:flex tw:flex-col tw:gap-1.5">
+            <div className="lbl tw:text-[10.5px] tw:font-semibold tw:uppercase tw:tracking-[1.3px] tw:text-(--muted)">Grid Size</div>
+            <div className="seg tw:grid tw:gap-1.5" id="sizeSeg" style={{ gridTemplateColumns: `repeat(${cfg.grids.length}, minmax(0, 1fr))` }}>
+                {cfg.grids.map((g) => (
+                    <button
+                        key={g}
+                        data-size={g}
+                        aria-pressed={st.gridSize === g}
+                        className={`${SEG_BTN}${st.gridSize === g ? ` ${SEG_ON} tw:!border-(--accent) tw:!shadow-none tw:!text-[16px] tw:!border-2` : ''}`}
+                        onClick={() => setGridSize(g)}
+                    >
+                        {gridDisplayLabel(g)}
+                    </button>
+                ))}
+            </div>
+        </div>
+
+        <div className="tw:flex tw:flex-col tw:gap-1.5">
+            <div className="lbl tw:text-[10.5px] tw:font-semibold tw:uppercase tw:tracking-[1.3px] tw:text-(--muted)">Difficulty</div>
+            <div className="seg tw:grid tw:gap-1.5" id="diffSeg" style={{ gridTemplateColumns: 'repeat(4, minmax(0, 1fr))' }}>
+                {DIFFICULTIES.map((d) => (
+                    <button
+                        key={d}
+                        data-d={d}
+                        aria-pressed={st.diff === d}
+                        className={`${SEG_BTN}${st.diff === d ? ` ${SEG_ON} tw:!border-(--accent) tw:!shadow-none tw:!text-[16px] tw:!border-2` : ''}`}
+                        onClick={() => setDiff(d)}
+                    >
+                        {d.charAt(0).toUpperCase() + d.slice(1)}
+                    </button>
+                ))}
+            </div>
+        </div>
+    </section>
+
+    <section className="card grow tw:flex tw:min-h-0 tw:flex-1 tw:flex-col tw:gap-[7px] tw:rounded-[14px] tw:border tw:border-(--stroke) tw:bg-(--glass) tw:p-2.5 tw:max-[720px]:col-span-full tw:max-[720px]:row-[5] tw:max-[720px]:border-0 tw:max-[720px]:bg-transparent tw:max-[720px]:p-0">
+        <div className="lbl tw:text-[9.5px] tw:uppercase tw:tracking-[1.3px] tw:text-(--muted) tw:max-[720px]:hidden" id="padLbl">{padLbl}</div>
+        <div className="padwrap tw:flex tw:min-h-0 tw:flex-1 tw:items-center tw:justify-center tw:max-[720px]:block" id="padWrap" ref={padWrapRef}>
+            <div className="pad tw:grid tw:justify-center tw:gap-1.5 tw:content-center tw:max-[720px]:w-full tw:max-[720px]:grid-cols-8! tw:max-[720px]:gap-[7px]" id="pad" ref={padRef}>
+                {range(count).map((v) => {
+                    const n = v + 1;
+                    const placed = isSam
+                        ? st.samuraiData!.grids.reduce((acc, gd) => acc + gd.val.filter((x, i) => x === n && x === gd.sol[i]).length, 0)
+                        : st.val.filter((x, idx) => x === n && x === st.sol[idx]).length;
+                    const total = isSam ? 45 : count;
+                    const done = placed >= total;
+                    return (
+                        <button key={n} className={`key ${FOCUS_RING} tw:relative tw:grid tw:h-(--ks) tw:w-(--ks) tw:place-items-center tw:rounded-[11px] tw:border tw:border-white/[.09] tw:[background:var(--key-bg)] tw:font-bold tw:text-(--text) tw:text-[calc(var(--ks)*0.42)] tw:transition-[.13s] tw:active:translate-y-0 tw:hover:-translate-y-0.5 tw:hover:border-(--accent) tw:hover:shadow-[0_8px_18px_rgba(0,0,0,0.35)] tw:max-[720px]:aspect-[1/0.88] tw:max-[720px]:h-auto tw:max-[720px]:w-full tw:max-[720px]:rounded-xl tw:max-[720px]:border-[color-mix(in_srgb,var(--accent)_24%,var(--panel-border))] tw:max-[720px]:bg-[linear-gradient(180deg,color-mix(in_srgb,var(--panel-bg)_78%,var(--accent)_12%),var(--bg))] tw:max-[720px]:text-[clamp(16px,5vw,23px)] ${done ? ' done tw:pointer-events-none tw:opacity-[.26]' : ''}`} data-v={n} onClick={() => place(n)}>
+                            {st.CH[n - 1]}<i className="tw:absolute tw:bottom-px tw:right-1 tw:not-italic tw:text-[8px] tw:text-(--muted-2) tw:max-[720px]:hidden">{total - placed > 0 ? total - placed : '✓'}</i>
+                        </button>
+                    );
+                })}
+            </div>
+        </div>
+    </section>
+
+    <button className={`newgame ${FOCUS_RING} tw:cursor-pointer tw:rounded-xl tw:border-0 tw:bg-(--accent) tw:px-2.5 tw:py-2.5 tw:text-[13px] tw:font-bold tw:text-white tw:shadow-[0_12px_26px_color-mix(in_srgb,var(--accent)_32%,transparent)] tw:transition-[.15s] tw:max-[720px]:col-span-full tw:max-[720px]:row-[6] tw:max-[720px]:rounded-xl tw:max-[720px]:px-[9px] tw:max-[720px]:py-[9px] tw:hover:-translate-y-0.5 tw:hover:brightness-110`} onClick={newGame}>＋ New Game</button>
+
+    <p className="hintline tw:flex-none tw:text-center tw:text-[10px] tw:leading-[1.5] tw:text-(--muted-2) tw:max-[720px]:hidden"><kbd className="tw:rounded-[5px] tw:border tw:border-white/[.12] tw:bg-white/[.08] tw:px-1 tw:py-px tw:text-[9px]">↑↓←→</kbd> move · <kbd className="tw:rounded-[5px] tw:border tw:border-white/[.12] tw:bg-white/[.08] tw:px-1 tw:py-px tw:text-[9px]">1-9 / A-P</kbd> fill · <kbd className="tw:rounded-[5px] tw:border tw:border-white/[.12] tw:bg-white/[.08] tw:px-1 tw:py-px tw:text-[9px]">Del</kbd> erase · <kbd className="tw:rounded-[5px] tw:border tw:border-white/[.12] tw:bg-white/[.08] tw:px-1 tw:py-px tw:text-[9px]">N</kbd> notes · <kbd className="tw:rounded-[5px] tw:border tw:border-white/[.12] tw:bg-white/[.08] tw:px-1 tw:py-px tw:text-[9px]">H</kbd> hint</p>
+</aside>
+
+
                 <div className="adwrap tw:relative tw:h-(--adh) tw:flex-none tw:overflow-hidden tw:rounded-2xl tw:border tw:border-white/[.1] tw:bg-(--ad-bg) tw:shadow-[0_18px_40px_rgba(0,0,0,0.4)] tw:max-[720px]:col-span-full tw:max-[720px]:row-[7] tw:max-[720px]:h-[62px] tw:max-[720px]:w-full tw:max-[720px]:rounded-xl" id="adBox">
                     <span className="adtag tw:absolute tw:left-[9px] tw:top-[5px] tw:z-[3] tw:rounded-[5px] tw:bg-(--ad-tag-bg) tw:px-1.5 tw:py-0.5 tw:text-[8px] tw:uppercase tw:tracking-[1.3px] tw:text-(--ad-tag-color)">Advertisement</span>
                     <button className={`adx ${FOCUS_RING} tw:absolute tw:right-1.5 tw:top-[5px] tw:z-[3] tw:grid tw:size-[18px] tw:place-items-center tw:rounded-full tw:border tw:border-white/[.14] tw:bg-black/35 tw:text-[10px] tw:leading-none tw:text-(--muted) tw:hover:border-transparent tw:hover:bg-(--text) tw:hover:text-(--bg)`} onClick={() => { document.getElementById('adBox')!.style.display = 'none'; }}>✕</button>

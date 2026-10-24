@@ -242,6 +242,14 @@
     z-index: 200;
 }
 
+/* Selected Grid Size and Difficulty text in light mode */
+.light .seg button[aria-pressed="true"],
+[data-theme="light"] .seg button[aria-pressed="true"] {
+  color: #000 !important;
+  box-shadow: none !important;
+  border-color: var(--accent) !important;
+}
+
 @media (max-width: 1080px) and (min-width: 721px) {
     .game-shell {
         --leftw: 84px;
