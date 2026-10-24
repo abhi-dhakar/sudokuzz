@@ -6,11 +6,13 @@ import { useGameGuard } from './GameGuard';
 import { usePuzzleShuffle } from './usePuzzleShuffle';
 import variantSolutions from '@/lib/variant-solutions.json';
 import SettingsModal from './SettingsModal';
+import { boardGridClasses, type BoardStyle } from './boardStyles';
+import { FOCUS_RING, GRADIENT_SURFACE, GRADIENT_TEXT } from './uiClasses';
 
 export type Category = 'classic' | 'killer' | 'diagonal' | 'alphabet' | 'windoku' | 'samurai';
 export type GridSize = '4x4' | '6x6' | '9x9' | '12x12' | '16x16' | '5-grid';
 export type Diff = 'easy' | 'medium' | 'hard' | 'expert';
-export type BoardStyle = 'classic' | 'rounded' | 'minimal' | 'bold' | 'paper';
+export type { BoardStyle } from './boardStyles';
 
 const CATEGORY_CONFIG = {
     classic: { name: 'Classic', grids: ['4x4', '6x6', '9x9', '12x12', '16x16'] as GridSize[], defaultGrid: '9x9' as GridSize },
@@ -506,6 +508,16 @@ function fmtTime(t: number): string {
     return String(Math.floor(t / 60)).padStart(2, '0') + ':' + String(t % 60).padStart(2, '0');
 }
 
+/* ---------- shared Tailwind class strings ---------- */
+const TILE = 'tile tw:rounded-[11px] tw:border-[1.5px] tw:border-(--stroke) tw:bg-(--glass) tw:px-[3px] tw:py-1.5 tw:text-center tw:max-[720px]:min-h-11 tw:max-[720px]:rounded-xl tw:max-[720px]:border-(--panel-border) tw:max-[720px]:bg-(--panel-bg) tw:max-[720px]:p-1';
+const TILE_B = 'tw:block tw:text-[15px] tw:tabular-nums tw:max-[720px]:text-[19px]';
+const TILE_SPAN = 'tw:mt-px tw:block tw:text-[10px] tw:uppercase tw:tracking-[.9px] tw:text-(--muted) tw:max-[720px]:text-[10px] tw:max-[720px]:tracking-[.4px]';
+const LBTN = `lbtn ${FOCUS_RING} tw:relative tw:grid tw:w-full tw:place-items-center tw:gap-0.5 tw:rounded-[11px] tw:border-[1.5px] tw:border-(--stroke) tw:bg-white/[.05] tw:px-[3px] tw:pb-[5px] tw:pt-[7px] tw:text-[10px] tw:uppercase tw:tracking-[.8px] tw:text-(--text) tw:opacity-85 tw:transition-[.15s] tw:enabled:hover:-translate-y-0.5 tw:hover:border-(--accent) tw:hover:bg-[rgba(91,140,255,0.2)] tw:hover:opacity-100 tw:disabled:cursor-not-allowed tw:disabled:opacity-[.28] tw:max-[720px]:min-w-0 tw:max-[720px]:rounded-[13px]`;
+const LBTN_ON = `on tw:border-transparent tw:text-white tw:opacity-100 ${GRADIENT_SURFACE} tw:shadow-[0_8px_18px_rgba(91,140,255,0.35)]`;
+const MOBILE_ACTION = 'tw:max-[720px]:row-[4] tw:max-[720px]:min-h-[58px] tw:max-[720px]:flex-col tw:max-[720px]:justify-center tw:max-[720px]:gap-[3px] tw:max-[720px]:py-[7px] tw:max-[720px]:text-[9px] tw:max-[720px]:normal-case tw:max-[720px]:tracking-normal';
+const SEG_BTN = `seg-button ${FOCUS_RING} tw:min-w-[42px] tw:flex-1 tw:cursor-pointer tw:rounded-[7px] tw:border-0 tw:bg-transparent tw:py-[7px] tw:text-xs tw:font-semibold tw:text-(--text) tw:opacity-70 tw:transition-[.15s] tw:hover:bg-white/[.07] tw:hover:opacity-100`;
+const SEG_ON = `on tw:text-white tw:opacity-100 ${GRADIENT_SURFACE} tw:shadow-[0_6px_16px_rgba(91,140,255,0.35)]`;
+
 export default function Hero({ category: routeCategory }: { category: Category }) {
     const [st, setSt] = useState<GameState>(() => freshState(routeCategory));
     const [ready, setReady] = useState(false);
@@ -582,7 +594,7 @@ export default function Hero({ category: routeCategory }: { category: Category }
                 if ((e.ctrlKey || e.metaKey) && k === 'z' && !e.shiftKey) { setSt(undoAction); e.preventDefault(); return; }
                 if ((e.ctrlKey || e.metaKey) && (k === 'y' || (k === 'z' && e.shiftKey))) { setSt(redoAction); e.preventDefault(); return; }
                 if (k === 'n' && !s.CH.includes('N')) { setSettingsOpen(false); setSt((st2) => ({ ...st2, noteMode: !st2.noteMode })); return; }
-                if (k === 'h' && !s.CH.includes('H')) { setSt(hintAction); return; }
+                if (k === 'h' && !s.CH.includes('H')) { setSt(hintSamurai); return; }
                 if (k === 'tab') { setSt((st2) => { const d = st2.samuraiData!; return { ...st2, samuraiData: { ...d, activeG: (d.activeG + 1) % 5 } }; }); e.preventDefault(); return; }
                 const v = s.CH.indexOf(e.key.toUpperCase()) + 1;
                 if (v > 0 && v <= 9) setSt((st2) => placeSamurai(st2, v));
@@ -666,7 +678,7 @@ export default function Hero({ category: routeCategory }: { category: Category }
         confirmDiscard(() => setSt((s) => generatePuzzle({ ...s, diff: d })));
     };
 
-    if (!ready) return <div className="app loading-game" aria-live="polite">Preparing your puzzle…</div>;
+    if (!ready) return <div className="app loading-game tw:flex tw:items-center tw:justify-center tw:text-(--val-color)" aria-live="polite">Preparing your puzzle…</div>;
 
     const cfg = CATEGORY_CONFIG[st.category];
     const isSam = st.category === 'samurai';
@@ -690,39 +702,41 @@ export default function Hero({ category: routeCategory }: { category: Category }
         const sr = Math.floor(sel / N), sc = sel % N, sv = val[sel];
         return range(N * N).map((i) => {
             const r = Math.floor(i / N), c = i % N;
-            let cls = 'cell';
-            if ((c + 1) % BW === 0 && c !== N - 1) cls += ' br';
-            if ((r + 1) % BH === 0 && r !== N - 1) cls += ' bb';
-            if (c === N - 1) cls += ' lastcol';
-            if (r === N - 1) cls += ' lastrow';
-            if (diagSet.has(i)) cls += ' diag-hl';
-            if (windSet.has(i)) cls += ' windoku-hl';
+            const right: 'none' | 'soft' | 'hard' = c === N - 1 ? 'none' : (c + 1) % BW === 0 ? 'hard' : 'soft';
+            const bottom: 'none' | 'soft' | 'hard' = r === N - 1 ? 'none' : (r + 1) % BH === 0 ? 'hard' : 'soft';
+            const diag = diagSet.has(i);
+            const windoku = windSet.has(i);
+            let cage: { top: boolean; bottom: boolean; left: boolean; right: boolean } | undefined;
             if (st.category === 'killer' && cageLookup[i] !== undefined) {
-                const cage = st.killerCages![cageLookup[i]];
-                const cSet = new Set(cage.cells);
-                const rr = r, cc = c;
-                if (!cSet.has((rr - 1) * N + cc)) cls += ' killer-cage-top';
-                if (!cSet.has((rr + 1) * N + cc)) cls += ' killer-cage-bottom';
-                if (!cSet.has(rr * N + (cc - 1))) cls += ' killer-cage-left';
-                if (!cSet.has(rr * N + (cc + 1))) cls += ' killer-cage-right';
+                const cageData = st.killerCages![cageLookup[i]];
+                const cSet = new Set(cageData.cells);
+                cage = {
+                    top: !cSet.has((r - 1) * N + c),
+                    bottom: !cSet.has((r + 1) * N + c),
+                    left: !cSet.has(r * N + (c - 1)),
+                    right: !cSet.has(r * N + (c + 1))
+                };
             }
             const sameBox = Math.floor(r / BH) === Math.floor(sr / BH) && Math.floor(c / BW) === Math.floor(sc / BW);
             let peer = r === sr || c === sc || sameBox;
             if (extraGroups(st.category,N).some(g=>g.includes(sel)&&g.includes(i))) peer=true;
             const same = !!sv && val[i] === sv;
             const wrong = !!val[i] && !given[i] && val[i] !== sol[i];
-            let killerSum;
+            let killerSum: number | undefined;
             if (st.category === 'killer' && cageLookup[i] !== undefined) {
-                const cage = st.killerCages![cageLookup[i]];
-                const sorted = [...cage.cells].sort((a, b) => {
+                const cageData = st.killerCages![cageLookup[i]];
+                const sorted = [...cageData.cells].sort((a, b) => {
                     const ra = Math.floor(a / N), ca = a % N, rb = Math.floor(b / N), cb = b % N;
                     return ra !== rb ? ra - rb : ca - cb;
                 });
-                if (sorted[0] === i) killerSum = cage.sum;
+                if (sorted[0] === i) killerSum = cageData.sum;
             }
             return (
-                <Cell key={i} i={i} cls={cls} given={given[i]} wrong={wrong} sel={i === sel} peer={peer} same={same}
-                    v={val[i]} valChar={val[i] ? CH[val[i] - 1] : ''} notes={notes[i]} killerSum={killerSum} shuffleGlyph={shuffle.glyph(i)}
+                <Cell key={i} i={i} style={boardStyle} right={right} bottom={bottom}
+                    given={given[i]} wrong={wrong} sel={i === sel} peer={peer} same={same}
+                    diag={diag} windoku={windoku} cage={cage}
+                    v={val[i]} valChar={val[i] ? CH[val[i] - 1] : ''} notes={notes[i]} killerSum={killerSum}
+                    shuffleGlyph={shuffle.glyph(i)}
                     onClick={() => selectCell(i)} />
             );
         });
@@ -739,20 +753,17 @@ export default function Hero({ category: routeCategory }: { category: Category }
         ];
         const { samuraiData, CH } = st;
         return (
-            <div className="samurai-container">
+            <div className="samurai-container tw:relative tw:size-full">
                 {samuraiData.grids.map((gd, gi) => {
                     const active = gi === samuraiData.activeG;
                     const si = samuraiData.activeI;
                     const sr = Math.floor(si / 9), sc = si % 9, sv = gd.val[si];
                     return (
-                        <div key={gi} className="samurai-grid" style={{ '--nb': 3, top: positions[gi].top, left: positions[gi].left, width: positions[gi].w, height: positions[gi].h, zIndex: gi === 4 ? 2 : 1 } as React.CSSProperties}>
+                        <div key={gi} className="samurai-grid tw:absolute tw:grid tw:select-none tw:overflow-hidden tw:rounded-lg tw:border-2 tw:border-(--line-hard) tw:bg-(--board-bg) tw:shadow-[0_8px_24px_rgba(0,0,0,0.4)] tw:[grid-template-columns:repeat(9,1fr)] tw:[grid-template-rows:repeat(9,1fr)]" style={{ '--nb': 3, top: positions[gi].top, left: positions[gi].left, width: positions[gi].w, height: positions[gi].h, zIndex: gi === 4 ? 2 : 1 } as React.CSSProperties}>
                             {range(81).map((i) => {
                                 const r = Math.floor(i / 9), c = i % 9;
-                                let cls = 'cell';
-                                if ((c + 1) % 3 === 0 && c !== 8) cls += ' br';
-                                if ((r + 1) % 3 === 0 && r !== 8) cls += ' bb';
-                                if (c === 8) cls += ' lastcol';
-                                if (r === 8) cls += ' lastrow';
+                                const right: 'none' | 'soft' | 'hard' = c === 8 ? 'none' : (c + 1) % 3 === 0 ? 'hard' : 'soft';
+                                const bottom: 'none' | 'soft' | 'hard' = r === 8 ? 'none' : (r + 1) % 3 === 0 ? 'hard' : 'soft';
                                 let peer = false, same = false, selCell = false;
                                 if (active) {
                                     const sameBox = Math.floor(r / 3) === Math.floor(sr / 3) && Math.floor(c / 3) === Math.floor(sc / 3);
@@ -762,22 +773,27 @@ export default function Hero({ category: routeCategory }: { category: Category }
                                 }
                                 const shuffleGlyph = shuffle.glyph(i, gi);
                                 const wrong = !!gd.val[i] && !gd.given[i] && gd.val[i] !== gd.sol[i];
-                                if (peer) cls += ' peer';
-                                if (same) cls += ' same';
-                                if (selCell) cls += ' sel';
-                                if (wrong) cls += ' wrong';
                                 return (
-                                    <div
+                                    <Cell
                                         key={i}
-                                        className={`${cls}${gd.given[i] ? ' given' : ''}`}
+                                        i={i}
+                                        style={boardStyle}
+                                        right={right}
+                                        bottom={bottom}
+                                        samurai
+                                        given={gd.given[i]}
+                                        wrong={wrong}
+                                        sel={selCell}
+                                        peer={peer}
+                                        same={same}
+                                        diag={false}
+                                        windoku={false}
+                                        v={gd.val[i]}
+                                        valChar={gd.val[i] ? CH[gd.val[i] - 1] : ''}
+                                        notes={gd.notes[i]}
+                                        shuffleGlyph={shuffleGlyph}
                                         onClick={() => setSt((st2) => ({ ...st2, samuraiData: { ...st2.samuraiData!, activeG: gi, activeI: i } }))}
-                                    >
-                                        <div className="notes" style={{ display: (!gd.val[i] && gd.notes[i].some(Boolean)) ? 'grid' : 'none' }}>
-                                            {range(9).map((k) => <span key={k}>{gd.notes[i][k] || ''}</span>)}
-                                        </div>
-                                        {shuffleGlyph && <span className="puzzle-shuffle-glyph" aria-hidden="true" style={{ opacity: shuffleGlyph.opacity }}>{shuffleGlyph.character}</span>}
-                                        <span className={`val${gd.given[i] ? ' given' : ''}`}>{gd.val[i] ? CH[gd.val[i] - 1] : ''}</span>
-                                    </div>
+                                    />
                                 );
                             })}
                         </div>
@@ -789,73 +805,73 @@ export default function Hero({ category: routeCategory }: { category: Category }
 
     /* ---------- render ---------- */
     return (
-        <div className="app">
-            <div className="mobile-selectors" aria-label="Puzzle options">
-                <label className="mobile-select">
-                    <span aria-hidden="true">▱</span>
-                    <select aria-label="Category" value={st.category} onChange={(e) => { const next = e.target.value as Category; const link = document.querySelector<HTMLAnchorElement>(`.nav-cat[href="/${next}"]`); if (link) link.click(); else window.location.href = next === 'classic' ? '/' : `/${next}`; }}>
+        <div className="app tw:flex tw:h-[calc(100dvh-var(--navh))] tw:gap-(--gap) tw:p-(--pad) tw:max-[720px]:grid tw:max-[720px]:h-auto tw:max-[720px]:min-h-[calc(100dvh-var(--navh))] tw:max-[720px]:auto-rows-min tw:max-[720px]:grid-cols-[repeat(12,minmax(0,1fr))] tw:max-[720px]:items-stretch tw:max-[720px]:content-start tw:max-[720px]:gap-1.5 tw:max-[720px]:p-2.5">
+            <div className="mobile-selectors tw:hidden tw:max-[720px]:col-span-full tw:max-[720px]:row-[1] tw:max-[720px]:grid tw:max-[720px]:grid-cols-3 tw:max-[720px]:gap-[7px]" aria-label="Puzzle options">
+                <label className="mobile-select tw:relative tw:flex tw:h-[42px] tw:min-w-0 tw:items-center tw:gap-[5px] tw:rounded-[13px] tw:border tw:border-(--accent) tw:px-3 tw:text-white tw:bg-linear-to-br tw:from-(--accent) tw:to-(--accent-2) tw:max-[720px]:after:absolute tw:max-[720px]:after:right-2.5 tw:max-[720px]:after:top-1/2 tw:max-[720px]:after:mt-[-4px] tw:max-[720px]:after:size-1.5 tw:max-[720px]:after:-rotate-45 tw:max-[720px]:after:border-b-2 tw:max-[720px]:after:border-r-2 tw:max-[720px]:after:border-current tw:max-[720px]:after:content-[''] tw:max-[720px]:after:pointer-events-none">
+                    <span className="tw:hidden" aria-hidden="true">▱</span>
+                    <select className="tw:h-full tw:w-full tw:appearance-none tw:bg-transparent tw:text-center tw:text-[13px] tw:font-semibold tw:leading-tight tw:text-inherit tw:[&>option]:bg-(--bg) tw:[&>option]:text-(--text)" aria-label="Category" value={st.category} onChange={(e) => { const next = e.target.value as Category; const link = document.querySelector<HTMLAnchorElement>(`.nav-cat[href=\"/${next}\"]`); if (link) link.click(); else window.location.href = next === 'classic' ? '/' : `/${next}`; }}>
                         {(['classic', 'killer', 'diagonal', 'alphabet', 'windoku', 'samurai'] as Category[]).map((item) => <option key={item} value={item}>{CATEGORY_CONFIG[item].name}</option>)}
                     </select>
                 </label>
-                <label className="mobile-select">
-                    <span aria-hidden="true">▮</span>
-                    <select aria-label="Difficulty" value={st.diff} onChange={(e) => setDiff(e.target.value as Diff)}>
+                <label className="mobile-select tw:relative tw:flex tw:h-[42px] tw:min-w-0 tw:items-center tw:gap-[5px] tw:rounded-[13px] tw:border tw:px-3 tw:text-(--text) tw:border-[color-mix(in_srgb,var(--accent)_24%,var(--panel-border))] tw:bg-[linear-gradient(180deg,color-mix(in_srgb,var(--panel-bg)_78%,var(--accent)_12%),var(--bg))] tw:max-[720px]:after:absolute tw:max-[720px]:after:right-2.5 tw:max-[720px]:after:top-1/2 tw:max-[720px]:after:mt-[-4px] tw:max-[720px]:after:size-1.5 tw:max-[720px]:after:-rotate-45 tw:max-[720px]:after:border-b-2 tw:max-[720px]:after:border-r-2 tw:max-[720px]:after:border-current tw:max-[720px]:after:content-[''] tw:max-[720px]:after:pointer-events-none">
+                    <span className="tw:hidden" aria-hidden="true">▮</span>
+                    <select className="tw:h-full tw:w-full tw:appearance-none tw:bg-transparent tw:text-center tw:text-[13px] tw:font-semibold tw:leading-tight tw:text-inherit tw:[&>option]:bg-(--bg) tw:[&>option]:text-(--text)" aria-label="Difficulty" value={st.diff} onChange={(e) => setDiff(e.target.value as Diff)}>
                         {DIFFICULTIES.map((item) => <option key={item} value={item}>{item.charAt(0).toUpperCase() + item.slice(1)}</option>)}
                     </select>
                 </label>
-                <label className="mobile-select">
-                    <span aria-hidden="true">▦</span>
-                    <select aria-label="Grid size" value={st.gridSize} onChange={(e) => setGridSize(e.target.value as GridSize)}>
+                <label className="mobile-select tw:relative tw:flex tw:h-[42px] tw:min-w-0 tw:items-center tw:gap-[5px] tw:rounded-[13px] tw:border tw:px-3 tw:text-(--text) tw:border-[color-mix(in_srgb,var(--accent)_24%,var(--panel-border))] tw:bg-[linear-gradient(180deg,color-mix(in_srgb,var(--panel-bg)_78%,var(--accent)_12%),var(--bg))] tw:max-[720px]:after:absolute tw:max-[720px]:after:right-2.5 tw:max-[720px]:after:top-1/2 tw:max-[720px]:after:mt-[-4px] tw:max-[720px]:after:size-1.5 tw:max-[720px]:after:-rotate-45 tw:max-[720px]:after:border-b-2 tw:max-[720px]:after:border-r-2 tw:max-[720px]:after:border-current tw:max-[720px]:after:content-[''] tw:max-[720px]:after:pointer-events-none">
+                    <span className="tw:hidden" aria-hidden="true">▦</span>
+                    <select className="tw:h-full tw:w-full tw:appearance-none tw:bg-transparent tw:text-center tw:text-[13px] tw:font-semibold tw:leading-tight tw:text-inherit tw:[&>option]:bg-(--bg) tw:[&>option]:text-(--text)" aria-label="Grid size" value={st.gridSize} onChange={(e) => setGridSize(e.target.value as GridSize)}>
                         {cfg.grids.map((item) => <option key={item} value={item}>{gridDisplayLabel(item)}</option>)}
                     </select>
                 </label>
             </div>
             {/* Left sidebar */}
-            <div className="lbar">
-                <div className="lcard">
-                    <div className="tile"><b>{fmtTime(st.t)}</b><span>Time</span></div>
-                    <div className={`tile${st.mistakes > 0 ? ' warn' : ''}`} id="mistTile"><b id="mist">{st.mistakes}/5</b><span>Mistakes</span></div>
-                    <div className="tile"><b id="left">{emptyLeft}</b><span>Empty</span></div>
-                    <div className="lgroup">
-                        <div className="sep"></div>
-                        <div className="row2">
-                            <button className="lbtn" id="undoBtn" title="Undo (Ctrl+Z)" disabled={st.undoStack.length === 0} onClick={undo}>
-                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 7v6h6" /><path d="M21 17a9 9 0 0 0-15-6.7L3 13" /></svg>Undo
+            <div className="lbar tw:flex tw:min-h-0 tw:basis-(--leftw) tw:flex-col tw:gap-2 tw:max-[720px]:contents">
+                <div className="lcard tw:flex tw:min-h-0 tw:flex-1 tw:flex-col tw:gap-1.5 tw:overflow-hidden tw:rounded-2xl tw:border tw:border-(--panel-border) tw:bg-(--panel-bg) tw:px-[7px] tw:py-[9px] tw:shadow-[0_24px_55px_rgba(0,0,0,0.45)] tw:backdrop-blur-[10px] tw:max-[720px]:contents">
+                    <div className={`${TILE} tw:max-[720px]:col-[1/5] tw:max-[720px]:row-[2]`}><b className={TILE_B}>{fmtTime(st.t)}</b><span className={TILE_SPAN}>Time</span></div>
+                    <div className={`${TILE} tw:max-[720px]:col-[5/9] tw:max-[720px]:row-[2]`} id="mistTile"><b id="mist" className={`${TILE_B}${st.mistakes > 0 ? ' tw:text-(--warn)' : ''}`}>{st.mistakes}/5</b><span className={TILE_SPAN}>Mistakes</span></div>
+                    <div className={`${TILE} tw:max-[720px]:hidden`}><b id="left" className={TILE_B}>{emptyLeft}</b><span className={TILE_SPAN}>Empty</span></div>
+                    <div className="lgroup tw:mt-auto tw:flex tw:flex-col tw:gap-1.5 tw:max-[720px]:contents">
+                        <div className="sep tw:my-px tw:h-px tw:bg-white/[.08] tw:max-[720px]:hidden"></div>
+                        <div className="row2 tw:grid tw:grid-cols-2 tw:gap-1.5 tw:max-[720px]:contents">
+                            <button className={`${LBTN} ${MOBILE_ACTION} tw:max-[720px]:col-[1/4]`} id="undoBtn" title="Undo (Ctrl+Z)" disabled={st.undoStack.length === 0} onClick={undo}>
+                                <svg className="tw:size-[15px] tw:max-[720px]:size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 7v6h6" /><path d="M21 17a9 9 0 0 0-15-6.7L3 13" /></svg>Undo
                             </button>
-                            <button className="lbtn" id="redoBtn" title="Redo (Ctrl+Y)" disabled={st.redoStack.length === 0} onClick={redo}>
-                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 7v6h-6" /><path d="M3 17a9 9 0 0 1 15-6.7L21 13" /></svg>Redo
+                            <button className={`${LBTN} ${MOBILE_ACTION} tw:max-[720px]:col-[4/7]`} id="redoBtn" title="Redo (Ctrl+Y)" disabled={st.redoStack.length === 0} onClick={redo}>
+                                <svg className="tw:size-[15px] tw:max-[720px]:size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 7v6h-6" /><path d="M3 17a9 9 0 0 1 15-6.7L21 13" /></svg>Redo
                             </button>
                         </div>
-                        <button className="lbtn" id="eraseBtn" title="Erase (Del)" onClick={erase}>
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 16 14 6a2 2 0 0 1 3 0l4 4a2 2 0 0 1 0 3l-7 7H8z" /><path d="M6 20h14" /></svg>Erase
+                        <button className={`${LBTN} ${MOBILE_ACTION} tw:max-[720px]:col-[10/13]`} id="eraseBtn" title="Erase (Del)" onClick={erase}>
+                            <svg className="tw:size-[15px] tw:max-[720px]:size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 16 14 6a2 2 0 0 1 3 0l4 4a2 2 0 0 1 0 3l-7 7H8z" /><path d="M6 20h14" /></svg>Erase
                         </button>
-                        <button className={`lbtn${st.noteMode ? ' on' : ''}`} id="noteBtn" title="Notes (N)" onClick={toggleNotes}>
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 20h9" /><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z" /></svg>Notes
-                            <em className="badge" style={{ display: st.noteMode ? 'block' : 'none' }}>ON</em>
+                        <button className={`${LBTN}${st.noteMode ? ` ${LBTN_ON}` : ''} ${MOBILE_ACTION} tw:max-[720px]:col-[7/10]`} id="noteBtn" title="Notes (N)" onClick={toggleNotes}>
+                            <svg className="tw:size-[15px] tw:max-[720px]:size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 20h9" /><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z" /></svg>Notes
+                            <em className="badge tw:absolute tw:-top-[5px] tw:-right-[3px] tw:rounded-[7px] tw:bg-[#2ecf8b] tw:px-1 tw:text-[8px] tw:font-extrabold tw:text-[#06231a] tw:max-[720px]:right-[-2px] tw:max-[720px]:text-[7px]" style={{ display: st.noteMode ? 'block' : 'none' }}>ON</em>
                         </button>
-                        <button className="lbtn" id="hintBtn" title="Hint (H)" onClick={hint} disabled={st.hints <= 0 || st.done}>
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M9 18h6" /><path d="M10 22h4" /><path d="M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z" /></svg>Hint
-                            <em className="badge">{st.hints}</em>
+                        <button className={`${LBTN} tw:max-[720px]:col-[9/13] tw:max-[720px]:row-[2] tw:max-[720px]:min-h-11 tw:max-[720px]:w-auto tw:max-[720px]:flex-col tw:max-[720px]:gap-0.5 tw:max-[720px]:rounded-xl tw:max-[720px]:py-[3px] tw:max-[720px]:text-[12px] tw:max-[720px]:font-semibold tw:max-[720px]:normal-case tw:max-[720px]:tracking-normal`} id="hintBtn" title="Hint (H)" onClick={hint} disabled={st.hints <= 0 || st.done}>
+                            <svg className="tw:size-[15px] tw:max-[720px]:size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M9 18h6" /><path d="M10 22h4" /><path d="M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z" /></svg>Hint
+                            <em className="badge tw:absolute tw:-top-[5px] tw:-right-[3px] tw:rounded-[7px] tw:bg-[#2ecf8b] tw:px-1 tw:text-[8px] tw:font-extrabold tw:text-[#06231a] tw:max-[720px]:top-0 tw:max-[720px]:right-0 tw:max-[720px]:text-[8px]">{st.hints}</em>
                         </button>
-                        <button className="lbtn" id="settingsBtn" title="Settings" onClick={() => setSettingsOpen(true)}>
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="3" /><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" /></svg>Settings
+                        <button className={`${LBTN} tw:max-[720px]:hidden`} id="settingsBtn" title="Settings" onClick={() => setSettingsOpen(true)}>
+                            <svg className="tw:size-[15px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="3" /><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" /></svg>Settings
                         </button>
                     </div>
                 </div>
             </div>
 
             {/* Board (hero gameplay) */}
-            <div className="mid">
-                <div className={`board-shell board-${boardStyle}${shuffle.active ? ' is-shuffling' : ''}`} ref={boardShellRef} aria-busy={shuffle.active} aria-label="Sudoku puzzle" onPointerDownCapture={shuffle.skip}>
+            <div className="mid tw:flex tw:basis-(--board) tw:items-start tw:justify-center tw:max-[720px]:col-span-full tw:max-[720px]:row-[3] tw:max-[720px]:h-(--board) tw:max-[720px]:w-(--board) tw:max-[720px]:flex-none tw:max-[720px]:items-stretch tw:max-[720px]:justify-self-center">
+                <div className={`board-shell${shuffle.active ? ' is-shuffling' : ''} tw:relative tw:h-(--board) tw:w-(--board) tw:max-h-full tw:max-w-full`} ref={boardShellRef} aria-busy={shuffle.active} aria-label="Sudoku puzzle" onPointerDownCapture={shuffle.skip}>
                     {isSam ? (
                         <>
-                            <div className="board" ref={boardRef} style={{ display: 'none' }} />
+                            <div className="board tw:hidden" ref={boardRef} />
                             {renderSamuraiBoard()}
                         </>
                     ) : (
                         <div
                             id="board"
-                            className="board"
+                            className={boardGridClasses(boardStyle)}
                             ref={boardRef}
                             style={{ '--n': st.N, '--nb': st.BW } as React.CSSProperties}
                         >
@@ -863,15 +879,15 @@ export default function Hero({ category: routeCategory }: { category: Category }
                         </div>
                     )}
                     {st.done && (
-                        <div className="win show">
+                        <div className="win show tw:absolute tw:inset-0 tw:z-[5] tw:grid tw:place-items-center tw:rounded-xl tw:bg-(--win-bg) tw:text-center tw:backdrop-blur-[6px] tw:animate-[pop_.35s_ease]">
                             <div>
-                                <h2>Puzzle Solved!</h2>
-                                <p id="winTxt">
+                                <h2 className={`tw:text-[30px] ${GRADIENT_TEXT}`}>Puzzle Solved!</h2>
+                                <p id="winTxt" className="tw:mx-0 tw:my-2 tw:mb-4 tw:text-(--muted)">
                                     {isSam
                                         ? `Samurai 5-Grid · ${st.diff} · solved in ${fmtTime(st.t)} with ${st.mistakes} mistakes.`
                                         : `${gridDisplayLabel(st.gridSize)} · ${st.diff} · solved in ${fmtTime(st.t)} with ${st.mistakes} mistakes.`}
                                 </p>
-                                <button className="newgame" onClick={newGame} style={{ padding: '10px 26px' }}>Play Again</button>
+                                <button className={`newgame ${FOCUS_RING} tw:cursor-pointer tw:rounded-xl tw:border-0 tw:bg-linear-to-br tw:from-(--accent) tw:to-(--accent-2) tw:px-[26px] tw:py-2.5 tw:text-[13px] tw:font-bold tw:text-white tw:shadow-[0_12px_26px_rgba(91,140,255,0.32)] tw:transition-[.15s] tw:hover:-translate-y-0.5 tw:hover:brightness-110`} onClick={newGame}>Play Again</button>
                             </div>
                         </div>
                     )}
@@ -879,31 +895,31 @@ export default function Hero({ category: routeCategory }: { category: Category }
             </div>
 
             {/* Right sidebar */}
-            <div className="rbar">
-                <aside className="panel">
-                    <div className="mode-label" id="modeLbl">{modeLbl}</div>
-                    <section className="card">
-                        <div className="lbl">Grid Size</div>
-                        <div className="seg" id="sizeSeg">
+            <div className="rbar tw:flex tw:min-h-0 tw:min-w-0 tw:flex-1 tw:flex-col tw:gap-2.5 tw:max-[720px]:contents">
+                <aside className="panel tw:flex tw:min-h-0 tw:flex-1 tw:flex-col tw:gap-2.5 tw:overflow-hidden tw:rounded-[18px] tw:border tw:border-(--panel-border) tw:bg-(--panel-bg) tw:p-[13px] tw:shadow-[0_30px_70px_rgba(0,0,0,0.45)] tw:backdrop-blur-[14px] tw:max-[720px]:contents">
+                    <div className="mode-label tw:py-0.5 tw:text-center tw:text-[11px] tw:font-semibold tw:uppercase tw:tracking-[.7px] tw:text-(--muted) tw:max-[720px]:hidden" id="modeLbl">{modeLbl}</div>
+                    <section className="card tw:flex tw:flex-none tw:flex-col tw:gap-[7px] tw:rounded-[14px] tw:border tw:border-(--stroke) tw:bg-(--glass) tw:p-2.5 tw:max-[720px]:hidden">
+                        <div className="lbl tw:text-[9.5px] tw:uppercase tw:tracking-[1.3px] tw:text-(--muted)">Grid Size</div>
+                        <div className="seg tw:flex tw:flex-wrap tw:gap-[5px] tw:rounded-[10px] tw:border tw:border-white/[.05] tw:bg-(--seg-bg) tw:p-1" id="sizeSeg">
                             {cfg.grids.map((g) => (
-                                <button key={g} data-size={g} className={`seg-button${st.gridSize === g ? ' on' : ''}`} onClick={() => setGridSize(g)}>
+                                <button key={g} data-size={g} className={`${SEG_BTN}${st.gridSize === g ? ` ${SEG_ON}` : ''}`} onClick={() => setGridSize(g)}>
                                     {gridDisplayLabel(g)}
                                 </button>
                             ))}
                         </div>
-                        <div className="lbl">Difficulty</div>
-                        <div className="seg" id="diffSeg">
+                        <div className="lbl tw:text-[9.5px] tw:uppercase tw:tracking-[1.3px] tw:text-(--muted)">Difficulty</div>
+                        <div className="seg tw:flex tw:flex-wrap tw:gap-[5px] tw:rounded-[10px] tw:border tw:border-white/[.05] tw:bg-(--seg-bg) tw:p-1" id="diffSeg">
                             {DIFFICULTIES.map((d) => (
-                                <button key={d} data-d={d} className={`seg-button${st.diff === d ? ' on' : ''}`} onClick={() => setDiff(d)}>
+                                <button key={d} data-d={d} className={`${SEG_BTN}${st.diff === d ? ` ${SEG_ON}` : ''}`} onClick={() => setDiff(d)}>
                                     {d.charAt(0).toUpperCase() + d.slice(1)}
                                 </button>
                             ))}
                         </div>
                     </section>
-                    <section className="card grow">
-                        <div className="lbl" id="padLbl">{padLbl}</div>
-                        <div className="padwrap" id="padWrap" ref={padWrapRef}>
-                            <div className="pad" id="pad" ref={padRef}>
+                    <section className="card grow tw:flex tw:min-h-0 tw:flex-1 tw:flex-col tw:gap-[7px] tw:rounded-[14px] tw:border tw:border-(--stroke) tw:bg-(--glass) tw:p-2.5 tw:max-[720px]:col-span-full tw:max-[720px]:row-[5] tw:max-[720px]:border-0 tw:max-[720px]:bg-transparent tw:max-[720px]:p-0">
+                        <div className="lbl tw:text-[9.5px] tw:uppercase tw:tracking-[1.3px] tw:text-(--muted) tw:max-[720px]:hidden" id="padLbl">{padLbl}</div>
+                        <div className="padwrap tw:flex tw:min-h-0 tw:flex-1 tw:items-center tw:justify-center tw:max-[720px]:block" id="padWrap" ref={padWrapRef}>
+                            <div className="pad tw:grid tw:justify-center tw:gap-1.5 tw:content-center tw:max-[720px]:w-full tw:max-[720px]:grid-cols-8! tw:max-[720px]:gap-[7px]" id="pad" ref={padRef}>
                                 {range(count).map((v) => {
                                     const n = v + 1;
                                     const placed = isSam
@@ -912,27 +928,27 @@ export default function Hero({ category: routeCategory }: { category: Category }
                                     const total = isSam ? 45 : count;
                                     const done = placed >= total;
                                     return (
-                                        <button key={n} className={`key${done ? ' done' : ''}`} data-v={n} onClick={() => place(n)}>
-                                            {st.CH[n - 1]}<i>{total - placed > 0 ? total - placed : '✓'}</i>
+                                        <button key={n} className={`key ${FOCUS_RING} tw:relative tw:grid tw:h-(--ks) tw:w-(--ks) tw:place-items-center tw:rounded-[11px] tw:border tw:border-white/[.09] tw:[background:var(--key-bg)] tw:font-bold tw:text-(--text) tw:text-[calc(var(--ks)*0.42)] tw:transition-[.13s] tw:active:translate-y-0 tw:hover:-translate-y-0.5 tw:hover:border-(--accent) tw:hover:shadow-[0_8px_18px_rgba(0,0,0,0.35)] tw:max-[720px]:aspect-[1/0.88] tw:max-[720px]:h-auto tw:max-[720px]:w-full tw:max-[720px]:rounded-xl tw:max-[720px]:border-[color-mix(in_srgb,var(--accent)_24%,var(--panel-border))] tw:max-[720px]:bg-[linear-gradient(180deg,color-mix(in_srgb,var(--panel-bg)_78%,var(--accent)_12%),var(--bg))]  tw:max-[720px]:text-[clamp(16px,5vw,23px)] ${done ? ' done tw:pointer-events-none tw:opacity-[.26]' : ''}`} data-v={n} onClick={() => place(n)}>
+                                            {st.CH[n - 1]}<i className="tw:absolute tw:bottom-px tw:right-1 tw:not-italic tw:text-[8px] tw:text-(--muted-2) tw:max-[720px]:hidden">{total - placed > 0 ? total - placed : '✓'}</i>
                                         </button>
                                     );
                                 })}
                             </div>
                         </div>
                     </section>
-                    <button className="newgame" onClick={newGame}>＋ New Game</button>
-                    <p className="hintline"><kbd>↑↓←→</kbd> move · <kbd>1-9 / A-P</kbd> fill · <kbd>Del</kbd> erase · <kbd>N</kbd> notes · <kbd>H</kbd> hint</p>
+                    <button className={`newgame ${FOCUS_RING} tw:cursor-pointer tw:rounded-xl tw:border-0 tw:bg-linear-to-br tw:from-(--accent) tw:to-(--accent-2) tw:px-2.5 tw:py-2.5 tw:text-[13px] tw:font-bold tw:text-white tw:shadow-[0_12px_26px_rgba(91,140,255,0.32)] tw:transition-[.15s] tw:max-[720px]:col-span-full tw:max-[720px]:row-[6] tw:max-[720px]:rounded-xl tw:max-[720px]:px-[9px] tw:max-[720px]:py-[9px] tw:hover:-translate-y-0.5 tw:hover:brightness-110`} onClick={newGame}>＋ New Game</button>
+                    <p className="hintline tw:flex-none tw:text-center tw:text-[10px] tw:leading-[1.5] tw:text-(--muted-2) tw:max-[720px]:hidden"><kbd className="tw:rounded-[5px] tw:border tw:border-white/[.12] tw:bg-white/[.08] tw:px-1 tw:py-px tw:text-[9px]">↑↓←→</kbd> move · <kbd className="tw:rounded-[5px] tw:border tw:border-white/[.12] tw:bg-white/[.08] tw:px-1 tw:py-px tw:text-[9px]">1-9 / A-P</kbd> fill · <kbd className="tw:rounded-[5px] tw:border tw:border-white/[.12] tw:bg-white/[.08] tw:px-1 tw:py-px tw:text-[9px]">Del</kbd> erase · <kbd className="tw:rounded-[5px] tw:border tw:border-white/[.12] tw:bg-white/[.08] tw:px-1 tw:py-px tw:text-[9px]">N</kbd> notes · <kbd className="tw:rounded-[5px] tw:border tw:border-white/[.12] tw:bg-white/[.08] tw:px-1 tw:py-px tw:text-[9px]">H</kbd> hint</p>
                 </aside>
-                <div className="adwrap" id="adBox">
-                    <span className="adtag">Advertisement</span>
-                    <button className="adx" onClick={() => { document.getElementById('adBox')!.style.display = 'none'; }}>✕</button>
-                    <a className="ad" href="#" onClick={(e) => e.preventDefault()}>
-                        <div className="adimg">🧩</div>
+                <div className="adwrap tw:relative tw:h-(--adh) tw:flex-none tw:overflow-hidden tw:rounded-2xl tw:border tw:border-white/[.1] tw:bg-(--ad-bg) tw:shadow-[0_18px_40px_rgba(0,0,0,0.4)] tw:max-[720px]:col-span-full tw:max-[720px]:row-[7] tw:max-[720px]:h-[62px] tw:max-[720px]:w-full tw:max-[720px]:rounded-xl" id="adBox">
+                    <span className="adtag tw:absolute tw:left-[9px] tw:top-[5px] tw:z-[3] tw:rounded-[5px] tw:bg-(--ad-tag-bg) tw:px-1.5 tw:py-0.5 tw:text-[8px] tw:uppercase tw:tracking-[1.3px] tw:text-(--ad-tag-color)">Advertisement</span>
+                    <button className={`adx ${FOCUS_RING} tw:absolute tw:right-1.5 tw:top-[5px] tw:z-[3] tw:grid tw:size-[18px] tw:place-items-center tw:rounded-full tw:border tw:border-white/[.14] tw:bg-black/35 tw:text-[10px] tw:leading-none tw:text-[#aab3d8] tw:hover:border-transparent tw:hover:bg-[#ff5e72] tw:hover:text-white`} onClick={() => { document.getElementById('adBox')!.style.display = 'none'; }}>✕</button>
+                    <a className="ad group tw:relative tw:flex tw:h-full tw:cursor-pointer tw:items-center tw:gap-3 tw:px-[15px] tw:py-2.5 tw:no-underline tw:text-inherit tw:max-[720px]:gap-2 tw:max-[720px]:px-3 tw:max-[720px]:py-2 tw:bg-[linear-gradient(120deg,rgba(91,140,255,0.2),rgba(139,107,255,0.15)_55%,rgba(46,207,139,0.15))] tw:after:absolute tw:after:inset-0 tw:after:bg-[linear-gradient(110deg,transparent_35%,rgba(255,255,255,0.13)_50%,transparent_65%)] tw:after:content-[''] tw:after:animate-[sheen_4.5s_infinite]" href="#" onClick={(e) => e.preventDefault()}>
+                        <div className="adimg tw:grid tw:size-11 tw:shrink-0 tw:place-items-center tw:rounded-xl tw:bg-linear-to-br tw:from-[#5b8cff] tw:to-[#8b6bff] tw:text-xl tw:shadow-[0_8px_18px_rgba(91,140,255,0.4)] tw:max-[720px]:size-[34px] tw:max-[720px]:rounded-[9px] tw:max-[720px]:text-base">🧩</div>
                         <div className="adtxt">
-                            <b>Go Premium — Play Ad Free</b>
-                            <span>Unlimited hints, 16×16 packs &amp; daily challenges.</span>
+                            <b className="tw:mb-0.5 tw:block tw:text-[13px] tw:max-[720px]:text-[11px]">Go Premium — Play Ad Free</b>
+                            <span className="tw:block tw:text-[10px] tw:leading-[1.4] tw:text-(--muted) tw:max-[720px]:text-[9px]">Unlimited hints, 16×16 packs &amp; daily challenges.</span>
                         </div>
-                        <div className="adcta">Try Free</div>
+                        <div className="adcta tw:ml-auto tw:whitespace-nowrap tw:rounded-[10px] tw:bg-white tw:px-3.5 tw:py-[7px] tw:text-[11px] tw:font-bold tw:text-[#1b2140] tw:group-hover:bg-[#2ecf8b] tw:group-hover:text-[#04281c] tw:max-[720px]:px-[9px] tw:max-[720px]:py-1.5 tw:max-[720px]:text-[9px]">Try Free</div>
                     </a>
                 </div>
             </div>
