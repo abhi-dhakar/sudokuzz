@@ -99,16 +99,15 @@ function SamuraiGrid({ mode }: { mode: DiagramMode }) {
     </div>;
 }
 
-/** Static, server-rendered explanation boards; never coupled to the live puzzle. */
-export default function TeachingBoard({ mode, caption, legend, number, reversed = false }: Props) {
+/** Static, server-rendered explanation boards; never coupled to the live puzzle.
+    Only the board illustration itself is shown — no surrounding card, header,
+    legend or caption text. The legend/caption live on as the aria-label so
+    the illustration stays accessible to screen readers. */
+export default function TeachingBoard({ mode, caption, legend, reversed = false }: Props) {
     const samurai = mode === 'samurai-layout' || mode === 'samurai-overlap';
-    const dotColor = mode.includes('cage') ? 'tw:bg-[#eab66e]' : samurai ? 'tw:bg-(--accent-2)' : 'tw:bg-(--accent)';
-    return <figure className={`lesson-figure tw:m-0 tw:min-w-0 tw:rounded-[17px] tw:border tw:border-solid tw:border-(--panel-border) tw:bg-(--panel-bg) tw:p-5 tw:shadow-[0_18px_40px_#00000021] tw:sm:p-[18px] tw:lg:px-7 tw:lg:pt-[22px] tw:lg:pb-5 ${reversed ? ' tw:sm:order-1' : ''}`}>
-        <div className="tw:mb-5 tw:flex tw:items-center tw:justify-between tw:text-[10px] tw:tracking-[1.5px] tw:text-(--muted)"><span>ILLUSTRATED RULE</span><span>0{number} / 03</span></div>
+    return <figure className={`lesson-figure tw:m-0 tw:min-w-0 ${reversed ? ' tw:sm:order-1' : ''}`}>
         <div className="lesson-diagram tw:mx-auto tw:w-full tw:max-w-[330px]" role="img" aria-label={`${legend}. ${caption}`}>
             {samurai ? <SamuraiGrid mode={mode} /> : <SingleGrid mode={mode} />}
         </div>
-        <div className="tw:mt-[18px] tw:flex tw:items-center tw:justify-center tw:gap-2 tw:text-xs tw:font-medium tw:text-(--muted)"><span className={`tw:size-[7px] tw:shrink-0 tw:rounded-[2px] ${dotColor}`} />{legend}</div>
-        <figcaption className="tw:mt-2.5 tw:text-center tw:text-xs tw:leading-[1.7] tw:text-(--muted)">{caption}<span className="tw:mt-1 tw:block tw:text-[10px] tw:text-(--muted-2)">Illustration only—not your current puzzle.</span></figcaption>
     </figure>;
 }
