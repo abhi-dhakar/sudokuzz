@@ -526,6 +526,10 @@ export default function Hero({ category: routeCategory }: { category: Category }
     const [st, setSt] = useState<GameState>(() => freshState(routeCategory));
     const [readyCategory, setReadyCategory] = useState<Category | null>(null);
     const ready = readyCategory === routeCategory;
+    // First mount has no board at all yet; a category switch keeps the
+    // current board on screen and only swaps the board when ready.
+    const initialLoading = readyCategory === null;
+    const boardSwitching = !initialLoading && !ready;
     const { setGameStarted, confirmDiscard, confirmationOpen } = useGameGuard();
     useEffect(() => { setGameStarted(st.hasPlayed && !st.done); }, [st.hasPlayed, st.done, setGameStarted]);
     useEffect(() => () => setGameStarted(false), [setGameStarted]);
@@ -547,7 +551,10 @@ export default function Hero({ category: routeCategory }: { category: Category }
     const padWrapRef = useRef<HTMLDivElement>(null);
     const padRef = useRef<HTMLDivElement>(null);
 
-    // Resync when route category changes (separate pages)
+    // Resync when the route category changes. Hero stays mounted across
+    // category changes (GameSurface lives in the root layout), so this
+    // only regenerates the puzzle state/board — the surrounding hero
+    // (sidebars, keypad, controls) is never torn down or re-created.
     useEffect(() => {
         const frame = requestAnimationFrame(() => {
             const initial = freshState(routeCategory);
@@ -683,12 +690,12 @@ export default function Hero({ category: routeCategory }: { category: Category }
         confirmDiscard(() => setSt((s) => generatePuzzle({ ...s, diff: d })));
     };
 
-    // Keep the placeholder exactly as tall as the real game screen
-    // (100dvh - navbar). Without this the shell collapsed to one line of
-    // text while the next puzzle was generated, so the learning content
-    // below the game flashed up into the game screen for a few frames
-    // on every category change.
-    if (!ready) return <div className="app loading-game tw:flex tw:h-[calc(100dvh-var(--navh))] tw:min-h-[calc(100dvh-var(--navh))] tw:items-center tw:justify-center tw:text-(--val-color)" aria-live="polite" aria-busy="true">Preparing your puzzle…</div>;
+    // Only the very first mount replaces the hero with a placeholder
+    // (kept at full game-screen height so content below never jumps up).
+    // On category changes we fall through and keep rendering the whole
+    // hero with the previous board; the board shell shows a small
+    // overlay until the new puzzle is ready (see boardSwitching below).
+    if (initialLoading) return <div className="app loading-game tw:flex tw:h-[calc(100dvh-var(--navh))] tw:min-h-[calc(100dvh-var(--navh))] tw:items-center tw:justify-center tw:text-(--val-color)" aria-live="polite" aria-busy="true">Preparing your puzzle…</div>;
 
     const cfg = CATEGORY_CONFIG[st.category];
     const isSam = st.category === 'samurai';
@@ -873,7 +880,7 @@ export default function Hero({ category: routeCategory }: { category: Category }
 
             {/* Board (hero gameplay) */}
             <div className="mid tw:flex tw:basis-(--board) tw:items-start tw:justify-center tw:max-[720px]:col-span-full tw:max-[720px]:row-[3] tw:max-[720px]:h-(--board) tw:max-[720px]:w-(--board) tw:max-[720px]:flex-none tw:max-[720px]:items-stretch tw:max-[720px]:justify-self-center">
-                <div className={`board-shell${shuffle.active ? ' is-shuffling' : ''} tw:relative tw:h-(--board) tw:w-(--board) tw:max-h-full tw:max-w-full`} ref={boardShellRef} aria-busy={shuffle.active} aria-label="Sudoku puzzle" onPointerDownCapture={shuffle.skip}>
+                <div className={`board-shell${shuffle.active ? ' is-shuffling' : ''} tw:relative tw:h-(--board) tw:w-(--board) tw:max-h-full tw:max-w-full`} ref={boardShellRef} aria-busy={shuffle.active || boardSwitching} aria-label="Sudoku puzzle" onPointerDownCapture={shuffle.skip}>
                     {isSam ? (
                         <>
                             <div className="board tw:hidden" ref={boardRef} />
@@ -888,6 +895,9 @@ export default function Hero({ category: routeCategory }: { category: Category }
                         >
                             {renderStandardBoard()}
                         </div>
+                    )}
+                    {boardSwitching && (
+                        <div className="board-switching tw:absolute tw:inset-0 tw:z-[5] tw:grid tw:place-items-center tw:rounded-xl tw:bg-(--win-bg) tw:text-sm tw:text-(--val-color) tw:backdrop-blur-[3px]" aria-live="polite">Preparing your puzzle…</div>
                     )}
                     {st.done && (
                         <div className="win show tw:absolute tw:inset-0 tw:z-[5] tw:grid tw:place-items-center tw:rounded-xl tw:bg-(--win-bg) tw:text-center tw:backdrop-blur-[6px] tw:animate-[pop_.35s_ease]">

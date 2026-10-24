@@ -3,6 +3,7 @@ import type { Metadata, Viewport } from 'next';
 import './globals.css';
 import { GameGuardProvider } from '@/components/GameGuard';
 import { ThemeProvider } from '@/components/ThemeContext';
+import GameSurface from '@/components/GameSurface';
 
 
 
@@ -26,7 +27,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 <script dangerouslySetInnerHTML={{ __html: THEME_INIT }} />
             </head>
             <body >
-                <ThemeProvider><GameGuardProvider>{children}</GameGuardProvider></ThemeProvider>
+                <ThemeProvider><GameGuardProvider><GameSurface />{children}</GameGuardProvider></ThemeProvider>
             </body>
         </html>
     );

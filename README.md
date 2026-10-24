@@ -34,13 +34,13 @@ Invalid category paths return Next.js's 404 page. Category pages are statically 
 
 ## Structure
 
-- `app/layout.tsx` — root layout and persistent ThemeProvider
+- `app/layout.tsx` — root layout; persistent ThemeProvider and GameSurface (rendered once here, so the hero never remounts on category changes)
 - `app/page.tsx` — homepage
 - `app/[category]/page.tsx` — all category routes
 - `app/globals.css` — Tailwind v4 imports, a minimal base reset, design-token variables for the three themes, game-shell/fullscreen scope rules, and keyframes
 - `postcss.config.mjs` — Tailwind v4 PostCSS compilation
-- `components/CategoryLayout.tsx` — server-rendered page composition
-- `components/GameSurface.tsx` — themed client-side navbar and gameplay surface
+- `components/CategoryLayout.tsx` — server-rendered page composition (learning content + footer; the game lives in the root layout)
+- `components/GameSurface.tsx` — themed client-side navbar and gameplay surface; reads the category from the pathname, so switching categories only regenerates the board in the already-mounted hero
 - `components/Navbar.tsx` — category links, fullscreen, theme circles
 - `components/Hero.tsx` — shared dynamic Sudoku gameplay and puzzle engine
 - `components/Cell.tsx` — reusable cell
