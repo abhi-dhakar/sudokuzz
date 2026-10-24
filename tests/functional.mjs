@@ -7,8 +7,8 @@ page.on('dialog', d=>d.accept());
 const errors=[];page.on('pageerror',e=>errors.push(e.message));
 await page.goto('http://localhost:3000');await page.waitForSelector('.cell');
 assert.equal(await page.locator('.nav-cat[aria-current="page"]').innerText(),'Classic');
-assert.equal(await page.locator('.game-shell').getAttribute('class'),'game-shell theme-mono');
-assert.equal(await page.evaluate(()=>document.documentElement.dataset.theme),'mono');
+assert.equal(await page.locator('.game-shell').getAttribute('class'),'game-shell theme-dark');
+assert.equal(await page.evaluate(()=>document.documentElement.dataset.theme),'dark');
 const contentColor=await page.locator('.page-content').evaluate(x=>getComputedStyle(x).color);
 await page.getByRole('button',{name:'Light theme',exact:true}).click();await page.waitForTimeout(350);
 // Themes apply to the whole site now: content below the game restyles too.

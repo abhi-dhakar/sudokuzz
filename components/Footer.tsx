@@ -38,7 +38,7 @@ export default function Footer() {
                             Six ways to play Sudoku — Classic, Killer, Diagonal, Alphabet, Windoku and Samurai. A little focus. A fresh perspective.
                         </p>
                         <div className="tw:mt-5 tw:flex tw:flex-wrap tw:gap-2" aria-label="At a glance">
-                            {['6 variants', '4 difficulties', 'Grids 4×4 – 16×16', '3 themes'].map((chip) => (
+                            {['6 variants', '4 difficulties', 'Grids 4×4 – 16×16', '2 themes'].map((chip) => (
                                 <span key={chip} className="tw:rounded-full tw:border tw:border-(--panel-border) tw:bg-(--glass) tw:px-2.5 tw:py-1 tw:text-[11px] tw:font-semibold tw:tracking-[.3px] tw:text-(--muted)">{chip}</span>
                             ))}
                         </div>

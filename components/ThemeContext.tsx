@@ -2,21 +2,19 @@
 
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 
-export type Theme = 'midnight' | 'light' | 'mono';
+export type Theme = 'dark' | 'light';
 
-export const THEMES: Theme[] = ['midnight', 'light', 'mono'];
+export const THEMES: Theme[] = ['dark', 'light'];
 
 export const THEME_LABELS: Record<Theme, string> = {
-    midnight: 'Midnight',
-    light: 'Light',
-    mono: 'Mono'
+    dark: 'Dark',
+    light: 'Light'
 };
 
 // Four-stop preview gradient per theme (same colours as the theme tokens)
 export const THEME_PREVIEWS: Record<Theme, string> = {
-    midnight: '#000000, #161616, #6e6e6e, #f5f5f5',
-    light: '#f0f3fa, #d5e0ff, #3b7aff, #7554e8',
-    mono: '#0a0a0a, #222, #888, #bbb'
+    dark: '#000000, #161616, #6e6e6e, #f5f5f5',
+    light: '#f0f3fa, #d5e0ff, #3b7aff, #7554e8'
 };
 
 type ThemeCtx = {
@@ -27,15 +25,17 @@ type ThemeCtx = {
 const ThemeContext = createContext<ThemeCtx | null>(null);
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
-    // Default theme: Mono. The pre-paint script in the root layout has
+    // Default theme: Dark. The pre-paint script in the root layout has
     // already put the saved theme on <html data-theme>, so read it back
-    // as the initial state (falls back to Mono on the server/first paint).
+    // as the initial state (falls back to Dark on the server/first paint).
+    // Saved values from removed themes ('mono', 'midnight') are not in
+    // THEMES, so they safely fall back to Dark as well.
     const [theme, setThemeState] = useState<Theme>(() => {
         if (typeof document !== 'undefined') {
             const applied = document.documentElement.dataset.theme as Theme | undefined;
             if (applied && THEMES.includes(applied)) return applied;
         }
-        return 'mono';
+        return 'dark';
     });
 
     // Themes apply to the WHOLE page (game, learning content and footer),

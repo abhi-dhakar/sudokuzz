@@ -3,7 +3,7 @@
    This file only holds:
      1. Tailwind imports and source scanning
      2. A minimal base reset (Tailwind Preflight is intentionally omitted)
-     3. Design-token variables for the three themes (Midnight, Light, Mono)
+     3. Design-token variables for the two themes (Dark, Light)
      4. The game-shell scope, fullscreen/expanded states and layout variables
      5. Keyframes referenced by `tw:animate-[...]` utilities
    All component styling lives as Tailwind utilities in the TSX files.
@@ -77,7 +77,7 @@
     --board: min(calc(100dvh - var(--navh) - 2 * var(--pad)),
             calc(100vw - 2 * var(--pad) - 2 * var(--gap) - var(--leftw) - var(--rightmin)));
 
-    /* Fallback palette; the Mono block below is the default on :root and overrides these values. */
+    /* Dark palette: also the :root fallback before any theme is applied. */
     --accent: #6e6e6e;
     --accent-2: #9d9d9d;
     --text: #f5f5f5;
@@ -115,8 +115,8 @@
 }
 
 /* ============ THEMES (applied site-wide via :root[data-theme]) ============ */
-:root[data-theme='midnight'],
-.game-shell.theme-midnight {
+:root[data-theme='dark'],
+.game-shell.theme-dark {
     --accent: #6e6e6e;
     --accent-2: #9d9d9d;
     --text: #f5f5f5;
@@ -184,43 +184,8 @@
     --killer: #c47600;
 }
 
-:root,
-:root[data-theme='mono'],
-.game-shell.theme-mono {
-    --accent: #888888;
-    --accent-2: #bbbbbb;
-    --text: #e8e8e8;
-    --bg: #0a0a0a;
-    --bg-image: radial-gradient(1100px 700px at 6% -10%, #222222 0%, transparent 60%),
-        radial-gradient(1000px 650px at 102% 110%, #1a1a1a 0%, transparent 55%);
-    --panel-bg: rgba(25, 25, 25, .8);
-    --panel-border: rgba(255, 255, 255, .09);
-    --board-bg: #141414;
-    --cell-bg: #1c1c1c;
-    --cell-peer: #262626;
-    --cell-same: #353535;
-    --cell-sel: #555555;
-    --cell-wrong: #262626;
-    --line-soft: rgba(255, 255, 255, .10);
-    --line-hard: #666666;
-    --val-color: #c8c8c8;
-    --given-color: #ffffff;
-    --glass: rgba(255, 255, 255, .05);
-    --stroke: rgba(255, 255, 255, .08);
-    --muted: #9a9a9a;
-    --muted-2: #777777;
-    --note: #8a8a8a;
-    --tile-icon: #808080;
-    --seg-bg: rgba(255, 255, 255, .06);
-    --ad-bg: rgba(20, 20, 20, .8);
-    --ad-tag-color: #8a8a8a;
-    --ad-tag-bg: rgba(0, 0, 0, .35);
-    --win-bg: rgba(10, 10, 10, .8);
-    --key-bg: linear-gradient(180deg, rgba(255, 255, 255, .09), rgba(255, 255, 255, .03));
-}
-
 /* Colored danger/warn/ring/killer constants: Light theme only.
-   The dark themes (Midnight and Mono) are excluded on purpose:
+   Dark is excluded on purpose:
    in dark mode only black, white and grays are used. */
 :root[data-theme='light'],
 .game-shell.theme-light {
@@ -230,12 +195,10 @@
     --killer: #ffb84a;
 }
 
-/* Dark mode (Midnight and Mono) is strictly black & white: even the
+/* Dark mode is strictly black & white: even the
    semantic colors (errors, selection ring, killer cage sums) are grayscale. */
-:root[data-theme='midnight'],
-:root[data-theme='mono'],
-.game-shell.theme-midnight,
-.game-shell.theme-mono {
+:root[data-theme='dark'],
+.game-shell.theme-dark {
     --danger: #ffffff;
     --warn: #ffffff;
     --sel-ring: #ffffff;
