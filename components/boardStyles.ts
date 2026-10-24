@@ -60,8 +60,8 @@ function backgroundClasses(o: CellStyleOptions): string {
     if (o.sel) return 'tw:bg-(--cell-sel) tw:shadow-[inset_0_0_0_2px_var(--sel-ring)] tw:max-[720px]:shadow-[inset_0_0_0_2px_var(--accent)]';
     if (o.same) return 'tw:bg-(--cell-same)';
     if (o.peer) return 'tw:bg-(--cell-peer)';
-    if (o.diag) return 'tw:bg-[rgba(139,107,255,0.18)]';
-    if (o.windoku) return 'tw:bg-[rgba(46,207,139,0.13)]';
+    if (o.diag) return 'tw:bg-[color-mix(in_srgb,var(--accent-2)_22%,transparent)]';
+    if (o.windoku) return 'tw:bg-[color-mix(in_srgb,var(--accent)_16%,transparent)]';
     return 'tw:bg-(--cell-bg)';
 }
 

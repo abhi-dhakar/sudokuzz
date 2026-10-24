@@ -44,21 +44,21 @@ function SingleGrid({ mode }: { mode: DiagramMode }) {
             const row = Math.floor(i / 9), col = i % 9;
             const show = highlighted.has(i) || cageSet.has(i) || i === focus || (i * 17 + 5) % 13 < 4;
             const cageStyle: CSSProperties = cageSet.has(i) ? {
-                borderTop: !cageSet.has(i - 9) ? '2px dashed #eab66e' : undefined,
-                borderBottom: !cageSet.has(i + 9) ? '2px dashed #eab66e' : undefined,
-                borderLeft: !cageSet.has(i - 1) || col === 0 ? '2px dashed #eab66e' : undefined,
-                borderRight: !cageSet.has(i + 1) || col === 8 ? '2px dashed #eab66e' : undefined,
+                borderTop: !cageSet.has(i - 9) ? '2px dashed var(--killer)' : undefined,
+                borderBottom: !cageSet.has(i + 9) ? '2px dashed var(--killer)' : undefined,
+                borderLeft: !cageSet.has(i - 1) || col === 0 ? '2px dashed var(--killer)' : undefined,
+                borderRight: !cageSet.has(i + 1) || col === 8 ? '2px dashed var(--killer)' : undefined,
             } : {};
             const colors = i === focus ? 'learn-cell--focus tw:bg-(--cell-sel) tw:font-bold tw:text-white tw:shadow-[inset_0_0_0_2px_var(--sel-ring)]'
-                : cageSet.has(i) ? 'learn-cell--cage tw:bg-[#423626] tw:text-[#ffe2a9]'
+                : cageSet.has(i) ? 'learn-cell--cage tw:bg-(--cell-same) tw:text-(--killer)'
                 : highlighted.has(i) ? 'learn-cell--highlight tw:bg-(--cell-same) tw:text-(--given-color)'
-                : supporting.has(i) ? 'learn-cell--support tw:bg-(--cell-peer) tw:text-[#9fc8c8]'
+                : supporting.has(i) ? 'learn-cell--support tw:bg-(--cell-peer) tw:text-(--muted)'
                 : 'tw:bg-(--cell-bg) tw:text-(--muted)';
             const right = col === 8 ? 'tw:border-r-0' : col % 3 === 2 ? 'learn-cell--right tw:border-r-2 tw:border-r-(--line-hard)' : 'tw:border-r tw:border-r-(--line-soft)';
             const bottom = row === 8 ? 'tw:border-b-0' : row % 3 === 2 ? 'learn-cell--bottom tw:border-b-2 tw:border-b-(--line-hard)' : 'tw:border-b tw:border-b-(--line-soft)';
             const cls = `learn-cell tw:relative tw:grid tw:min-w-0 tw:place-items-center tw:border-solid tw:text-lg tw:leading-none tw:sm:text-[clamp(15px,1.75vw,21px)] ${colors} ${right} ${bottom}`;
             return <span key={i} className={cls} style={cageStyle}>
-                {i === cage[0] && <small className="learn-cage-sum tw:absolute tw:top-0.5 tw:left-0.5 tw:text-[8px] tw:font-semibold tw:text-[#ffcc79]">{sum}</small>}
+                {i === cage[0] && <small className="learn-cage-sum tw:absolute tw:top-0.5 tw:left-0.5 tw:text-[8px] tw:font-semibold tw:text-(--killer)">{sum}</small>}
                 {show ? alphabet ? 'ABCDEFGHI'[solution[i] - 1] : solution[i] : ''}
             </span>;
         })}
@@ -88,7 +88,7 @@ function SamuraiGrid({ mode }: { mode: DiagramMode }) {
             const focus = row === 6 && col === 6;
             const show = focus || shared || (i * 11) % 17 < 6;
             const colors = focus ? 'learn-cell--focus tw:bg-(--cell-sel) tw:text-white tw:shadow-[inset_0_0_0_2px_var(--sel-ring)]'
-                : shared ? 'learn-cell--shared tw:bg-(--cell-same) tw:text-[#e3d2ff]'
+                : shared ? 'learn-cell--shared tw:bg-(--cell-same) tw:text-(--given-color)'
                 : mode === 'samurai-layout' && center ? 'learn-cell--highlight tw:bg-(--cell-same) tw:text-(--given-color)'
                 : 'tw:bg-(--cell-bg) tw:text-(--muted)';
             const right = col % 3 === 2 ? 'learn-cell--right tw:border-r-2 tw:border-r-(--line-hard)' : '';

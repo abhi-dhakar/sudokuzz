@@ -55,7 +55,7 @@ Invalid category paths return Next.js's 404 page. Category pages are statically 
 
 ## Themes and layout
 
-Mono is the initial default. Midnight (dark) and Light are the other available themes; Forest and Sunset have been removed. The chosen theme and board style are saved in localStorage when browser storage is available. A previously saved removed theme safely falls back to Mono. A pre-paint script in the root layout applies the saved/default theme to `<html data-theme>` so nothing flashes in the wrong palette.
+Mono is the initial default. Midnight (dark) and Light are the other available themes. Dark mode (both Midnight and Mono) is strictly black & white — every token, including accents, errors, selection ring and killer-cage sums, is a shade of black/white/gray with no blue or other hues; Light keeps the blue accent; Forest and Sunset have been removed. The chosen theme and board style are saved in localStorage when browser storage is available. A previously saved removed theme safely falls back to Mono. A pre-paint script in the root layout applies the saved/default theme to `<html data-theme>` so nothing flashes in the wrong palette.
 
 Theme variables are defined on `:root` per `<html data-theme>`: **all three themes apply to the full website** — navbar, gameplay hero, learning content, teaching boards and footer. (`.game-shell.theme-*` is retained as a styling/test hook.) The game shell always fills at least the first viewport (`min-height: 100dvh`) and the puzzle-loading placeholder keeps the full game-screen height, so content below never flashes into the game screen while switching categories.
 

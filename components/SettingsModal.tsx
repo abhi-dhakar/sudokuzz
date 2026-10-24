@@ -32,7 +32,7 @@ export default function SettingsModal({ open, onClose, boardStyle, onBoardStyle 
             <div className="modal tw:max-h-[90vh] tw:w-full tw:max-w-[560px] tw:animate-[popIn_.3s_ease] tw:overflow-y-auto tw:rounded-[22px] tw:border tw:border-(--panel-border) tw:bg-(--panel-bg) tw:p-6 tw:shadow-[0_30px_80px_rgba(0,0,0,0.6)] tw:backdrop-blur-[20px]" role="dialog" aria-modal="true" aria-label="Game settings" onClick={(e) => e.stopPropagation()}>
                 <div className="modal-head tw:mb-5 tw:flex tw:items-center tw:justify-between">
                     <h2 className={`tw:text-[22px] ${GRADIENT_TEXT}`}>⚙ Settings</h2>
-                    <button className={`modal-close ${FOCUS_RING} tw:grid tw:size-8 tw:place-items-center tw:rounded-full tw:border tw:border-(--stroke) tw:bg-(--glass) tw:text-(--text) tw:hover:border-transparent tw:hover:bg-[#ff5e72] tw:hover:text-white`} aria-label="Close settings" onClick={onClose}>✕</button>
+                    <button className={`modal-close ${FOCUS_RING} tw:grid tw:size-8 tw:place-items-center tw:rounded-full tw:border tw:border-(--stroke) tw:bg-(--glass) tw:text-(--text) tw:hover:border-transparent tw:hover:bg-(--text) tw:hover:text-(--bg)`} aria-label="Close settings" onClick={onClose}>✕</button>
                 </div>
 
                 <div className="modal-section tw:mb-[22px]">

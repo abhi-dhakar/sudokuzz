@@ -78,74 +78,74 @@
             calc(100vw - 2 * var(--pad) - 2 * var(--gap) - var(--leftw) - var(--rightmin)));
 
     /* Fallback palette; the Mono block below is the default on :root and overrides these values. */
-    --accent: #5b8cff;
-    --accent-2: #8b6bff;
-    --text: #e8ecff;
-    --bg: #070a14;
-    --bg-image: radial-gradient(1100px 700px at 6% -10%, #1d2a57 0%, transparent 60%),
-        radial-gradient(1000px 650px at 102% 110%, #2a1a4d 0%, transparent 55%);
-    --panel-bg: rgba(20, 26, 48, .72);
-    --panel-border: rgba(255, 255, 255, .09);
-    --board-bg: #121a30;
-    --cell-bg: #182143;
-    --cell-peer: #1e2a52;
-    --cell-same: #26376e;
-    --cell-sel: #2f5bd0;
-    --cell-wrong: #43192b;
+    --accent: #6e6e6e;
+    --accent-2: #9d9d9d;
+    --text: #f5f5f5;
+    --bg: #000000;
+    --bg-image: radial-gradient(1100px 700px at 6% -10%, #1d1d1d 0%, transparent 60%),
+        radial-gradient(1000px 650px at 102% 110%, #141414 0%, transparent 55%);
+    --panel-bg: rgba(18, 18, 18, .78);
+    --panel-border: rgba(255, 255, 255, .10);
+    --board-bg: #0d0d0d;
+    --cell-bg: #161616;
+    --cell-peer: #202020;
+    --cell-same: #2e2e2e;
+    --cell-sel: #454545;
+    --cell-wrong: #262626;
     --line-soft: rgba(255, 255, 255, .10);
-    --line-hard: #6d7ba8;
-    --val-color: #9fb6ff;
-    --given-color: #eaf0ff;
+    --line-hard: #8a8a8a;
+    --val-color: #d6d6d6;
+    --given-color: #ffffff;
     --glass: rgba(255, 255, 255, .05);
     --stroke: rgba(255, 255, 255, .08);
-    --muted: #a3add0;
-    --muted-2: #7a86b4;
-    --note: #7f8fc4;
-    --tile-icon: #7f8cba;
+    --muted: #a8a8a8;
+    --muted-2: #7d7d7d;
+    --note: #9a9a9a;
+    --tile-icon: #8f8f8f;
     --danger: #ff6b7f;
     --warn: #ff8094;
     --sel-ring: #9db9ff;
     --killer: #ffb84a;
     --seg-bg: rgba(0, 0, 0, .2);
-    --ad-bg: rgba(16, 21, 40, .8);
-    --ad-tag-color: #7e89b5;
+    --ad-bg: rgba(14, 14, 14, .85);
+    --ad-tag-color: #8a8a8a;
     --ad-tag-bg: rgba(0, 0, 0, .35);
-    --win-bg: rgba(8, 12, 26, .8);
+    --win-bg: rgba(0, 0, 0, .85);
     --key-bg: linear-gradient(180deg, rgba(255, 255, 255, .09), rgba(255, 255, 255, .03));
 }
 
-/* ============ THEMES (scoped to the game shell) ============ */
+/* ============ THEMES (applied site-wide via :root[data-theme]) ============ */
 :root[data-theme='midnight'],
 .game-shell.theme-midnight {
-    --accent: #5b8cff;
-    --accent-2: #8b6bff;
-    --text: #e8ecff;
-    --bg: #070a14;
-    --bg-image: radial-gradient(1100px 700px at 6% -10%, #1d2a57 0%, transparent 60%),
-        radial-gradient(1000px 650px at 102% 110%, #2a1a4d 0%, transparent 55%);
-    --panel-bg: rgba(20, 26, 48, .72);
-    --panel-border: rgba(255, 255, 255, .09);
-    --board-bg: #121a30;
-    --cell-bg: #182143;
-    --cell-peer: #1e2a52;
-    --cell-same: #26376e;
-    --cell-sel: #2f5bd0;
-    --cell-wrong: #43192b;
+    --accent: #6e6e6e;
+    --accent-2: #9d9d9d;
+    --text: #f5f5f5;
+    --bg: #000000;
+    --bg-image: radial-gradient(1100px 700px at 6% -10%, #1d1d1d 0%, transparent 60%),
+        radial-gradient(1000px 650px at 102% 110%, #141414 0%, transparent 55%);
+    --panel-bg: rgba(18, 18, 18, .78);
+    --panel-border: rgba(255, 255, 255, .10);
+    --board-bg: #0d0d0d;
+    --cell-bg: #161616;
+    --cell-peer: #202020;
+    --cell-same: #2e2e2e;
+    --cell-sel: #454545;
+    --cell-wrong: #262626;
     --line-soft: rgba(255, 255, 255, .10);
-    --line-hard: #6d7ba8;
-    --val-color: #9fb6ff;
-    --given-color: #eaf0ff;
+    --line-hard: #8a8a8a;
+    --val-color: #d6d6d6;
+    --given-color: #ffffff;
     --glass: rgba(255, 255, 255, .05);
     --stroke: rgba(255, 255, 255, .08);
-    --muted: #a3add0;
-    --muted-2: #7a86b4;
-    --note: #7f8fc4;
-    --tile-icon: #7f8cba;
+    --muted: #a8a8a8;
+    --muted-2: #7d7d7d;
+    --note: #9a9a9a;
+    --tile-icon: #8f8f8f;
     --seg-bg: rgba(0, 0, 0, .2);
-    --ad-bg: rgba(16, 21, 40, .8);
-    --ad-tag-color: #7e89b5;
+    --ad-bg: rgba(14, 14, 14, .85);
+    --ad-tag-color: #8a8a8a;
     --ad-tag-bg: rgba(0, 0, 0, .35);
-    --win-bg: rgba(8, 12, 26, .8);
+    --win-bg: rgba(0, 0, 0, .85);
     --key-bg: linear-gradient(180deg, rgba(255, 255, 255, .09), rgba(255, 255, 255, .03));
 }
 
@@ -200,7 +200,7 @@
     --cell-peer: #262626;
     --cell-same: #353535;
     --cell-sel: #555555;
-    --cell-wrong: #3a1a1a;
+    --cell-wrong: #262626;
     --line-soft: rgba(255, 255, 255, .10);
     --line-hard: #666666;
     --val-color: #c8c8c8;
@@ -219,17 +219,30 @@
     --key-bg: linear-gradient(180deg, rgba(255, 255, 255, .09), rgba(255, 255, 255, .03));
 }
 
-/* Shared danger/warn/ring/killer constants stay theme-independent. */
-:root[data-theme='midnight'],
+/* Colored danger/warn/ring/killer constants: Light theme only.
+   The dark themes (Midnight and Mono) are excluded on purpose:
+   in dark mode only black, white and grays are used. */
 :root[data-theme='light'],
-:root[data-theme='mono'],
-.game-shell.theme-midnight,
-.game-shell.theme-light,
-.game-shell.theme-mono {
+.game-shell.theme-light {
     --danger: #ff6b7f;
     --warn: #ff8094;
     --sel-ring: #9db9ff;
     --killer: #ffb84a;
+}
+
+/* Dark mode (Midnight and Mono) is strictly black & white: even the
+   semantic colors (errors, selection ring, killer cage sums) are grayscale. */
+:root[data-theme='midnight'],
+:root[data-theme='mono'],
+.game-shell.theme-midnight,
+.game-shell.theme-mono {
+    --danger: #ffffff;
+    --warn: #ffffff;
+    --sel-ring: #ffffff;
+    --killer: #e5e5e5;
+    --ad-bg: rgba(14, 14, 14, .85);
+    --ad-tag-color: #8a8a8a;
+    --win-bg: rgba(0, 0, 0, .85);
 }
 
 /* ============ GAME SHELL SCOPE / FULLSCREEN ============ */

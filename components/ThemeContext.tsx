@@ -14,7 +14,7 @@ export const THEME_LABELS: Record<Theme, string> = {
 
 // Four-stop preview gradient per theme (same colours as the theme tokens)
 export const THEME_PREVIEWS: Record<Theme, string> = {
-    midnight: '#070a14, #1d2a57, #5b8cff, #8b6bff',
+    midnight: '#000000, #161616, #6e6e6e, #f5f5f5',
     light: '#f0f3fa, #d5e0ff, #3b7aff, #7554e8',
     mono: '#0a0a0a, #222, #888, #bbb'
 };
