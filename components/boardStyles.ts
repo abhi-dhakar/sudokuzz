@@ -22,11 +22,6 @@ export interface CellStyleOptions {
     samurai?: boolean;
 }
 
-const CAGE_TOP = 'tw:border-t-[2px_dashed_rgba(255,180,70,0.7)]!';
-const CAGE_BOTTOM = 'tw:border-b-[2px_dashed_rgba(255,180,70,0.7)]!';
-const CAGE_LEFT = 'tw:border-l-[2px_dashed_rgba(255,180,70,0.7)]!';
-const CAGE_RIGHT = 'tw:border-r-[2px_dashed_rgba(255,180,70,0.7)]!';
-
 const MOBILE_SOFT_R = 'tw:max-[720px]:border-r-[color-mix(in_srgb,var(--accent)_32%,var(--line-soft))]';
 const MOBILE_SOFT_B = 'tw:max-[720px]:border-b-[color-mix(in_srgb,var(--accent)_32%,var(--line-soft))]';
 
@@ -83,13 +78,9 @@ export function cellClasses(o: CellStyleOptions): string {
     if (o.style === 'rounded') classes.push(o.sel ? 'tw:rounded-[6px]' : 'tw:rounded-[4px]');
     else classes.push('tw:rounded-none');
 
-    // Killer cage dashed edges win over the regular grid line on that side.
-    if (o.cage?.top) classes.push(CAGE_TOP);
-    if (o.cage?.bottom) classes.push(CAGE_BOTTOM);
-    else classes.push(sideBorder('b', o.bottom, o.style));
-    if (o.cage?.left) classes.push(CAGE_LEFT);
-    if (o.cage?.right) classes.push(CAGE_RIGHT);
-    else classes.push(sideBorder('r', o.right, o.style));
+    // Standard grid borders (thin inner lines and thick box dividers)
+    classes.push(sideBorder('b', o.bottom, o.style));
+    classes.push(sideBorder('r', o.right, o.style));
 
     if (o.given) classes.push('given');
     if (o.wrong) classes.push('wrong');
@@ -122,7 +113,7 @@ export function notesSpanClasses(samurai?: boolean): string {
 }
 
 export function killerSumClasses(samurai?: boolean): string {
-    return `killer-sum tw:pointer-events-none tw:absolute tw:top-px tw:left-0.5 tw:z-[2] tw:leading-none tw:font-bold tw:text-(--killer) ${samurai ? 'tw:text-[0.22em]' : 'tw:text-[0.28em]'}`;
+    return `killer-sum tw:pointer-events-none tw:absolute tw:top-[3px] tw:left-[3px] tw:z-[3] tw:leading-none tw:font-bold tw:text-(--killer) ${samurai ? 'tw:text-[0.22em]' : 'tw:text-[0.28em]'}`;
 }
 
 export function shuffleGlyphClasses(o: { peer: boolean; sel: boolean; given: boolean; style: BoardStyle; samurai?: boolean }): string {

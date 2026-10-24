@@ -313,6 +313,10 @@ function clearPeerNotes(s: GameState, i: number, ch: string, notes: string[][]):
     const br = Math.floor(r / BH) * BH, bc = Math.floor(c / BW) * BW;
     for (let rr = br; rr < br + BH; rr++) for (let cc = bc; cc < bc + BW; cc++) peers.add(rr * N + cc);
     extraGroups(category,N).filter(g=>g.includes(i)).forEach(g=>g.forEach(x=>peers.add(x)));
+    if (category === 'killer' && s.killerCages) {
+        const cage = s.killerCages.find((cg) => cg.cells.includes(i));
+        if (cage) cage.cells.forEach((x) => peers.add(x));
+    }
     const pos = s.CH.indexOf(ch);
     for (const p of peers) notes[p][pos] = '';
     return notes;
@@ -711,15 +715,16 @@ export default function Hero({ category: routeCategory }: { category: Category }
                 const cageData = st.killerCages![cageLookup[i]];
                 const cSet = new Set(cageData.cells);
                 cage = {
-                    top: !cSet.has((r - 1) * N + c),
-                    bottom: !cSet.has((r + 1) * N + c),
-                    left: !cSet.has(r * N + (c - 1)),
-                    right: !cSet.has(r * N + (c + 1))
+                    top: r === 0 || !cSet.has((r - 1) * N + c),
+                    bottom: r === N - 1 || !cSet.has((r + 1) * N + c),
+                    left: c === 0 || !cSet.has(r * N + (c - 1)),
+                    right: c === N - 1 || !cSet.has(r * N + (c + 1))
                 };
             }
             const sameBox = Math.floor(r / BH) === Math.floor(sr / BH) && Math.floor(c / BW) === Math.floor(sc / BW);
             let peer = r === sr || c === sc || sameBox;
             if (extraGroups(st.category,N).some(g=>g.includes(sel)&&g.includes(i))) peer=true;
+            if (st.category === 'killer' && cageLookup[sel] !== undefined && cageLookup[sel] === cageLookup[i]) peer = true;
             const same = !!sv && val[i] === sv;
             const wrong = !!val[i] && !given[i] && val[i] !== sol[i];
             let killerSum: number | undefined;

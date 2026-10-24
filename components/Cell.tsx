@@ -66,6 +66,22 @@ export default function Cell({
             onClick={onClick}
             title={given ? 'Given' : 'Cell'}
         >
+            {cage ? (
+                <div
+                    className="killer-cage tw:pointer-events-none tw:absolute tw:z-[2]"
+                    style={{
+                        top: cage.top ? '2.5px' : '0px',
+                        bottom: cage.bottom ? '2.5px' : '0px',
+                        left: cage.left ? '2.5px' : '0px',
+                        right: cage.right ? '2.5px' : '0px',
+                        borderTop: cage.top ? '2px dashed var(--killer)' : 'none',
+                        borderBottom: cage.bottom ? '2px dashed var(--killer)' : 'none',
+                        borderLeft: cage.left ? '2px dashed var(--killer)' : 'none',
+                        borderRight: cage.right ? '2px dashed var(--killer)' : 'none',
+                    }}
+                    aria-hidden="true"
+                />
+            ) : null}
             {killerSum !== undefined ? (
                 <div className={killerSumClasses(samurai)}>{killerSum}</div>
             ) : null}

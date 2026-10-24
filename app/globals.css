@@ -177,6 +177,7 @@
     --ad-tag-bg: #d6dff4;
     --win-bg: rgba(240, 243, 250, .9);
     --key-bg: rgba(0, 0, 0, .03);
+    --killer: #c47600;
 }
 
 .game-shell.theme-mono {
