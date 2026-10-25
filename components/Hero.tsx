@@ -534,10 +534,10 @@ function fmtTime(t: number): string {
 /* ---------- shared Tailwind class strings ---------- */
 const TILE = 'tile tw:rounded-[11px] tw:border-[1.5px] tw:border-(--stroke) tw:bg-(--glass) tw:px-[3px] tw:py-1.5 tw:text-center tw:max-[720px]:min-h-11 tw:max-[720px]:rounded-xl tw:max-[720px]:border-(--panel-border) tw:max-[720px]:bg-(--panel-bg) tw:max-[720px]:p-1';
 const TILE_B = 'tw:block tw:text-[15px] tw:tabular-nums tw:max-[720px]:text-[19px]';
-const TILE_SPAN = 'tw:mt-px tw:block tw:text-[10px] tw:uppercase tw:tracking-[.9px] tw:text-(--muted) tw:max-[720px]:text-[10px] tw:max-[720px]:tracking-[.4px]';
+const TILE_SPAN = 'tw:mt-px tw:block tw:text-[10px] tw:uppercase tw:tracking-[.9px] tw:text-(--muted) tw:max-[720px]:text-[11px] tw:max-[720px]:tracking-[.4px]';
 const LBTN = `lbtn ${FOCUS_RING} tw:relative tw:grid tw:w-full tw:place-items-center tw:gap-0.5 tw:rounded-[11px] tw:border-[1.5px] tw:border-(--stroke) tw:bg-white/[.05] tw:px-[3px] tw:pb-[5px] tw:pt-[7px] tw:text-[10px] tw:uppercase tw:tracking-[.8px] tw:text-(--text) tw:opacity-85 tw:transition-[.15s] tw:enabled:hover:-translate-y-0.5 tw:hover:border-(--accent) tw:hover:bg-[color-mix(in_srgb,var(--accent)_20%,transparent)] tw:hover:opacity-100 tw:disabled:cursor-not-allowed tw:disabled:opacity-[.28] tw:max-[720px]:min-w-0 tw:max-[720px]:rounded-[13px]`;
 const LBTN_ON = `on tw:border-transparent tw:text-white tw:opacity-100 ${ACCENT_SURFACE} tw:shadow-[0_8px_18px_color-mix(in_srgb,var(--accent)_35%,transparent)]`;
-const MOBILE_ACTION = 'tw:max-[720px]:row-[4] tw:max-[720px]:min-h-[58px] tw:max-[720px]:flex-col tw:max-[720px]:justify-center tw:max-[720px]:gap-[3px] tw:max-[720px]:py-[7px] tw:max-[720px]:text-[9px] tw:max-[720px]:normal-case tw:max-[720px]:tracking-normal';
+const MOBILE_ACTION = 'tw:max-[720px]:row-[4] tw:max-[720px]:min-h-[58px] tw:max-[720px]:flex-col tw:max-[720px]:justify-center tw:max-[720px]:gap-[3px] tw:max-[720px]:py-[7px] tw:max-[720px]:text-[11px] tw:max-[720px]:normal-case tw:max-[720px]:tracking-normal';
 const SEG_BTN = `seg-button ${FOCUS_RING} tw:h-[34px] tw:min-w-0 tw:cursor-pointer tw:rounded-[9px] tw:border tw:border-(--stroke) tw:bg-(--glass) tw:px-1 tw:text-[12.5px] tw:font-semibold tw:text-(--muted) tw:transition-all tw:duration-150 tw:hover:-translate-y-px tw:hover:border-(--accent) tw:hover:bg-(--cell-peer) tw:hover:text-(--text) tw:active:scale-[.97]`;
 const SEG_ON = `on tw:border-transparent tw:font-bold tw:text-white ${ACCENT_SURFACE} tw:shadow-[0_4px_14px_color-mix(in_srgb,var(--accent)_30%,transparent)] tw:hover:border-transparent tw:hover:bg-(--accent) tw:hover:text-white`;
 
@@ -931,11 +931,11 @@ export default function Hero({ category: routeCategory }: { category: Category }
                         </button>
                         <button className={`${LBTN}${st.noteMode ? ` ${LBTN_ON}` : ''} ${MOBILE_ACTION} tw:max-[720px]:col-[7/10]`} id="noteBtn" title="Notes (N)" onClick={toggleNotes}>
                             <svg className="tw:size-[15px] tw:max-[720px]:size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 20h9" /><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z" /></svg>Notes
-                            <em className="badge tw:absolute tw:-top-[5px] tw:-right-[3px] tw:rounded-[7px] tw:bg-(--text) tw:px-1 tw:text-[8px] tw:font-extrabold tw:text-(--bg) tw:max-[720px]:right-[-2px] tw:max-[720px]:text-[7px]" style={{ display: st.noteMode ? 'block' : 'none' }}>ON</em>
+                            <em className="badge tw:absolute tw:-top-[5px] tw:-right-[3px] tw:rounded-[7px] tw:bg-(--text) tw:px-1 tw:text-[8px] tw:font-extrabold tw:text-(--bg) tw:max-[720px]:right-[-2px] tw:max-[720px]:text-[9px]" style={{ display: st.noteMode ? 'block' : 'none' }}>ON</em>
                         </button>
                         <button className={`${LBTN} tw:max-[720px]:col-[9/13] tw:max-[720px]:row-[2] tw:max-[720px]:min-h-11 tw:max-[720px]:w-auto tw:max-[720px]:flex-col tw:max-[720px]:gap-0.5 tw:max-[720px]:rounded-xl tw:max-[720px]:py-[3px] tw:max-[720px]:text-[12px] tw:max-[720px]:font-semibold tw:max-[720px]:normal-case tw:max-[720px]:tracking-normal`} id="hintBtn" title={st.hints > 0 ? 'Hint (H)' : 'Visit sponsor'} onClick={hint} disabled={st.done}>
                             <svg className="tw:size-[15px] tw:max-[720px]:size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M9 18h6" /><path d="M10 22h4" /><path d="M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z" /></svg>Hint
-                           <em className="badge tw:absolute tw:-top-[5px] tw:-right-[3px] tw:rounded-[10px] tw:bg-green-500 tw:px-1.5 tw:py-0.5 tw:text-[12px] tw:font-extrabold tw:text-white tw:max-[720px]:top-0 tw:max-[720px]:right-0 tw:max-[720px]:text-[8px]">
+                           <em className="badge tw:absolute tw:-top-[5px] tw:-right-[3px] tw:rounded-[10px] tw:bg-green-500 tw:px-1.5 tw:py-0.5 tw:text-[12px] tw:font-extrabold tw:text-white tw:max-[720px]:top-0 tw:max-[720px]:right-0 tw:max-[720px]:text-[10px]">
     {st.hints > 0 ? st.hints : 'Ad'}
 </em>
                         </button>
@@ -1059,7 +1059,7 @@ export default function Hero({ category: routeCategory }: { category: Category }
   className="adwrap tw:relative tw:h-(--adh) tw:flex-none tw:overflow-hidden tw:rounded-2xl tw:border tw:border-(--panel-border) tw:bg-(--ad-bg) tw:shadow-[0_18px_40px_rgba(0,0,0,0.12)] tw:max-[720px]:col-span-full tw:max-[720px]:row-[7] tw:max-[720px]:h-[62px] tw:max-[720px]:w-full tw:max-[720px]:rounded-xl"
   id="adBox"
 >
-  <span className="adtag tw:absolute tw:left-[9px] tw:top-[0px] tw:z-[3] tw:rounded-[5px] tw:px-1.5 tw:py-0.5 tw:text-[8px] tw:uppercase tw:tracking-[1.3px] tw:text-(--ad-tag-color)">
+  <span className="adtag tw:absolute tw:left-[9px] tw:top-[0px] tw:z-[3] tw:rounded-[5px] tw:px-1.5 tw:py-0.5 tw:text-[8px] tw:uppercase tw:tracking-[1.3px] tw:text-(--ad-tag-color) tw:max-[720px]:text-[9px]">
     Sponsored By
   </span>
 
@@ -1074,15 +1074,15 @@ export default function Hero({ category: routeCategory }: { category: Category }
     </div>
 
     <div className="adtxt tw:min-w-0">
-      <b className="tw:mb-0.5 tw:block tw:text-[13px] tw:font-bold tw:max-[720px]:text-[11px]">
+      <b className="tw:mb-0.5 tw:block tw:text-[13px] tw:font-bold tw:max-[720px]:text-[12px]">
         SwipePost — Create Stunning Carousels
       </b>
-      <span className="tw:block tw:text-[10px] tw:leading-[1.4] tw:text-(--muted) tw:max-[720px]:text-[9px]">
+      <span className="tw:block tw:text-[10px] tw:leading-[1.4] tw:text-(--muted) tw:max-[720px]:text-[10px]">
         Create beautiful Instagram carousel posts with ease.
       </span>
     </div>
 
-    <div className="adcta tw:ml-auto tw:whitespace-nowrap tw:rounded-[10px] tw:bg-(--text) tw:px-3.5 tw:py-[7px] tw:text-[11px] tw:font-bold tw:text-(--bg) tw:max-[720px]:px-[9px] tw:max-[720px]:py-1.5 tw:max-[720px]:text-[9px]">
+    <div className="adcta tw:ml-auto tw:whitespace-nowrap tw:rounded-[10px] tw:bg-(--text) tw:px-3.5 tw:py-[7px] tw:text-[11px] tw:font-bold tw:text-(--bg) tw:max-[720px]:px-[9px] tw:max-[720px]:py-1.5 tw:max-[720px]:text-[10px]">
       Try Now ↗
     </div>
   </a>

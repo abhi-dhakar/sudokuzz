@@ -26,16 +26,17 @@
 
     html {
         height: 100%;
+        -webkit-text-size-adjust: 100%;
+        text-size-adjust: 100%;
     }
 
     body {
         min-height: 100vh;
-        font-family: "Segoe UI", Inter, system-ui, -apple-system, sans-serif;
+        font-family: Inter, "Segoe UI", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
         color: var(--text);
         background-color: var(--bg);
         background-image: var(--bg-image);
         transition: background-color .25s ease, color .25s ease;
-        -webkit-font-smoothing: antialiased;
     }
 
     button {
