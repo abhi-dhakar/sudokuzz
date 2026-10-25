@@ -50,15 +50,18 @@ function backgroundClasses(o: CellStyleOptions): string {
         if (o.wrong) return 'tw:bg-[rgba(200,60,60,0.2)]';
         if (o.sel) return 'tw:bg-[rgba(255,180,70,0.3)] tw:shadow-[inset_0_0_0_2px_rgba(150,100,30,0.5)]';
         if (o.same) return 'tw:bg-[rgba(100,70,20,0.14)]';
+        if (o.windoku && o.peer) return 'tw:bg-[rgba(60,110,210,0.20)]';
         if (o.peer) return 'tw:bg-[rgba(100,70,20,0.06)]';
+        if (o.windoku) return 'tw:bg-[rgba(60,110,210,0.12)]';
         return 'tw:bg-transparent';
     }
     if (o.wrong) return 'tw:bg-(--cell-wrong)';
     if (o.sel) return 'tw:bg-(--cell-sel) tw:shadow-[inset_0_0_0_2px_var(--sel-ring)] tw:max-[720px]:shadow-[inset_0_0_0_2px_var(--accent)]';
     if (o.same) return 'tw:bg-(--cell-same)';
+    if (o.windoku && o.peer) return 'tw:bg-(--cell-windoku-peer)';
     if (o.peer) return 'tw:bg-(--cell-peer)';
     if (o.diag) return 'tw:bg-[color-mix(in_srgb,var(--accent-2)_22%,transparent)]';
-    if (o.windoku) return 'tw:bg-[color-mix(in_srgb,var(--accent)_16%,transparent)]';
+    if (o.windoku) return 'tw:bg-(--cell-windoku)';
     return 'tw:bg-(--cell-bg)';
 }
 
