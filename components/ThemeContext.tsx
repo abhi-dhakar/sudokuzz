@@ -1,6 +1,6 @@
 'use client';
 
-import { createContext, useContext, useEffect, useSyncExternalStore, type ReactNode } from 'react';
+import { createContext, useContext, useSyncExternalStore, type ReactNode } from 'react';
 
 export type Theme = 'dark' | 'light';
 
@@ -43,13 +43,6 @@ function getServerThemeSnapshot(): Theme {
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
     const theme = useSyncExternalStore(subscribeTheme, getThemeSnapshot, getServerThemeSnapshot);
-
-    // Keep mobile browser chrome in sync with the actual app theme, not the OS.
-    useEffect(() => {
-        document.querySelector('meta[name="theme-color"]')?.setAttribute(
-            'content', theme === 'light' ? '#f6f7fb' : '#000000'
-        );
-    }, [theme]);
 
     // Themes apply to the whole page via root design tokens. Update that
     // external store synchronously and notify all theme consumers.

@@ -26,7 +26,8 @@
 
     html {
         min-height: 100%;
-        background-color: var(--bg);
+        /* Light canvas behind safe-area padding keeps dark system icons readable. */
+        background-color: #f6f7fb;
         color-scheme: dark;
         -webkit-text-size-adjust: 100%;
         text-size-adjust: 100%;
@@ -40,6 +41,7 @@
         color: var(--text);
         background-color: var(--bg);
         background-image: var(--bg-image);
+        background-clip: content-box;
         transition: background-color .25s ease, color .25s ease;
     }
 
