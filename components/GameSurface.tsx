@@ -1,7 +1,7 @@
 'use client';
 
 import { usePathname } from 'next/navigation';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTheme } from './ThemeContext';
 import { Navbar, CATEGORIES } from './Navbar';
 import Hero, { type Category } from './Hero';
@@ -23,6 +23,11 @@ export default function GameSurface() {
     const pathname = usePathname();
     const previousPathname = useRef(pathname);
 
+    const segment = pathname?.split('/')[1] ?? '';
+    const isKnownRoute = pathname === '/' || CATEGORIES.some(c => c.id === segment);
+    const routeCategory: Category = segment === '' ? 'classic' : (segment as Category);
+    const [selectedCategory, setSelectedCategory] = useState<Category>(routeCategory);
+
     // The game lives in the persistent root layout, so Next.js has no new
     // page-level element to scroll into view when a category route changes.
     // Scroll explicitly to the top for every category navigation.
@@ -30,14 +35,32 @@ export default function GameSurface() {
         if (previousPathname.current === pathname) return;
         previousPathname.current = pathname;
         window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
-    }, [pathname]);
-    const segment = pathname?.split('/')[1] ?? '';
-    const isKnownRoute = pathname === '/' || CATEGORIES.some(c => c.id === segment);
+        setSelectedCategory(routeCategory);
+    }, [pathname, routeCategory]);
+
+    // Listen to immediate category selections from any component (Navbar, PageContent, etc.)
+    useEffect(() => {
+        const onSelect = (e: Event) => {
+            const cat = (e as CustomEvent<Category>).detail;
+            if (cat && CATEGORIES.some(c => c.id === cat)) {
+                setSelectedCategory(cat);
+                window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+            }
+        };
+        window.addEventListener('sudokuzz:select-category', onSelect);
+        return () => window.removeEventListener('sudokuzz:select-category', onSelect);
+    }, []);
+
+    const handleSelectCategory = (cat: Category) => {
+        setSelectedCategory(cat);
+        window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+    };
+
     // Unknown routes (e.g. 404) show no game, as before.
     if (!isKnownRoute) return null;
-    const category: Category = segment === '' ? 'classic' : (segment as Category);
+
     return <div id="gameplay" className={`game-shell theme-${theme}`}>
-        <Navbar category={category} />
-        <Hero category={category} />
+        <Navbar category={selectedCategory} onSelectCategory={handleSelectCategory} />
+        <Hero category={selectedCategory} />
     </div>;
 }

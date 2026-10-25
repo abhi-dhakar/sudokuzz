@@ -543,11 +543,24 @@ const SEG_ON = `on tw:border-transparent tw:font-bold tw:text-white ${ACCENT_SUR
 export default function Hero({ category: routeCategory }: { category: Category }) {
     const [st, setSt] = useState<GameState>(() => freshState(routeCategory));
     const [readyCategory, setReadyCategory] = useState<Category | null>(null);
+    const [prevCategory, setPrevCategory] = useState<Category>(routeCategory);
     const ready = readyCategory === routeCategory;
-    // First mount has no board at all yet; a category switch keeps the
-    // current board on screen and only swaps the board when ready.
+    // First mount has no board at all yet; a category switch immediately
+    // generates the next board without intermediate stall.
     const initialLoading = readyCategory === null;
     const boardSwitching = !initialLoading && !ready;
+
+    // Synchronous category switch upon prop update (runs before commit/paint for 0ms delay)
+    if (readyCategory !== null && prevCategory !== routeCategory) {
+        setPrevCategory(routeCategory);
+        const initial = freshState(routeCategory);
+        if (typeof window !== 'undefined' && window.matchMedia('(max-width: 720px)').matches && routeCategory !== 'samurai' && CATEGORY_CONFIG[routeCategory].grids.some((size) => size === '16x16')) {
+            initial.gridSize = '16x16';
+        }
+        setSt(generatePuzzle(initial));
+        setReadyCategory(routeCategory);
+    }
+
     const { setGameStarted, confirmDiscard, confirmationOpen } = useGameGuard();
     useEffect(() => { setGameStarted(st.hasPlayed && !st.done); }, [st.hasPlayed, st.done, setGameStarted]);
     useEffect(() => () => setGameStarted(false), [setGameStarted]);
@@ -569,21 +582,16 @@ export default function Hero({ category: routeCategory }: { category: Category }
     const padWrapRef = useRef<HTMLDivElement>(null);
     const padRef = useRef<HTMLDivElement>(null);
 
-    // Resync when the route category changes. Hero stays mounted across
-    // category changes (GameSurface lives in the root layout), so this
-    // only regenerates the puzzle state/board — the surrounding hero
-    // (sidebars, keypad, controls) is never torn down or re-created.
+    // Initial hydration mount: generate puzzle in browser
     useEffect(() => {
-        const frame = requestAnimationFrame(() => {
-            const initial = freshState(routeCategory);
-            if (window.matchMedia('(max-width: 720px)').matches && routeCategory !== 'samurai' && CATEGORY_CONFIG[routeCategory].grids.some((size) => size === '16x16')) {
-                initial.gridSize = '16x16';
-            }
-            setSt(generatePuzzle(initial));
-            setReadyCategory(routeCategory);
-        });
-        return () => cancelAnimationFrame(frame);
-    }, [routeCategory]);
+        const initial = freshState(routeCategory);
+        if (window.matchMedia('(max-width: 720px)').matches && routeCategory !== 'samurai' && CATEGORY_CONFIG[routeCategory].grids.some((size) => size === '16x16')) {
+            initial.gridSize = '16x16';
+        }
+        setSt(generatePuzzle(initial));
+        setReadyCategory(routeCategory);
+        setPrevCategory(routeCategory);
+    }, []);
 
     useEffect(() => {
         try {
@@ -651,7 +659,7 @@ export default function Hero({ category: routeCategory }: { category: Category }
     useEffect(() => {
         const shell = boardShellRef.current;
         if (!shell) return;
-        const ro = new ResizeObserver(() => {
+        const updateFontSize = () => {
             if (st.category === 'samurai') {
                 document.querySelectorAll('.samurai-grid').forEach((el) => {
                     const g = el as HTMLDivElement;
@@ -660,7 +668,9 @@ export default function Hero({ category: routeCategory }: { category: Category }
             } else if (boardRef.current) {
                 boardRef.current.style.fontSize = shell.clientWidth / st.N + 'px';
             }
-        });
+        };
+        updateFontSize();
+        const ro = new ResizeObserver(updateFontSize);
         ro.observe(shell);
         return () => ro.disconnect();
     }, [st.category, st.N, ready]);
