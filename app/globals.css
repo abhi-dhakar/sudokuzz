@@ -114,9 +114,8 @@
     --key-bg: linear-gradient(180deg, rgba(255, 255, 255, .09), rgba(255, 255, 255, .03));
 }
 
-/* ============ THEMES (applied site-wide via :root[data-theme]) ============ */
-:root[data-theme='dark'],
-.game-shell.theme-dark {
+/* ============ THEMES (the root is the single source of truth) ============ */
+:root[data-theme='dark'] {
     --accent: #6e6e6e;
     --accent-2: #9d9d9d;
     --text: #f5f5f5;
@@ -149,8 +148,7 @@
     --key-bg: linear-gradient(180deg, rgba(255, 255, 255, .09), rgba(255, 255, 255, .03));
 }
 
-:root[data-theme='light'],
-.game-shell.theme-light {
+:root[data-theme='light'] {
     /* Clean paper-like light theme: near-white surfaces, slate text,
        one solid blue accent (buttons are solid --accent, no gradients). */
     --accent: #2563eb;
@@ -167,8 +165,8 @@
     --cell-same: #d3e0fb;
     --cell-sel: #b9d1ff;
     --cell-wrong: #ffe3e3;
-    --line-soft: rgba(23, 32, 51, .09);
-    --line-hard: #5b6b84;
+    --line-soft: rgba(37, 99, 235, .22);
+    --line-hard: #2563eb;
     --val-color: #2456c6;
     --given-color: #101a2e;
     --glass: rgba(23, 32, 51, .04);
@@ -189,8 +187,7 @@
 /* Colored danger/warn/ring/killer constants: Light theme only.
    Dark is excluded on purpose:
    in dark mode only black, white and grays are used. */
-:root[data-theme='light'],
-.game-shell.theme-light {
+:root[data-theme='light'] {
     --danger: #dc2645;
     --warn: #dc2645;
     --sel-ring: #2563eb;
@@ -199,8 +196,7 @@
 
 /* Dark mode is strictly black & white: even the
    semantic colors (errors, selection ring, killer cage sums) are grayscale. */
-:root[data-theme='dark'],
-.game-shell.theme-dark {
+:root[data-theme='dark'] {
     --danger: #ffffff;
     --warn: #ffffff;
     --sel-ring: #ffffff;
@@ -211,9 +207,8 @@
 }
 
 /* ============ GAME SHELL SCOPE / FULLSCREEN ============ */
-/* The shell keeps its marker-only class list (`game-shell theme-*`);
-   these rules wire the token variables to the element and manage states
-   driven by the Fullscreen API and the navbar's expanded fallback. */
+/* The theme marker on the shell is descriptive only; theme tokens inherit
+   from the root so the game and learning page always share one palette. */
 .page {
     color: var(--text);
     background-color: var(--bg);
