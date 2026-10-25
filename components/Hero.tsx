@@ -555,9 +555,6 @@ export default function Hero({ category: routeCategory }: { category: Category }
     if (readyCategory !== null && prevCategory !== routeCategory) {
         setPrevCategory(routeCategory);
         const initial = freshState(routeCategory);
-        if (typeof window !== 'undefined' && window.matchMedia('(max-width: 720px)').matches && routeCategory !== 'samurai' && CATEGORY_CONFIG[routeCategory].grids.some((size) => size === '16x16')) {
-            initial.gridSize = '16x16';
-        }
         setSt(generatePuzzle(initial));
         setReadyCategory(routeCategory);
     }
@@ -578,18 +575,21 @@ export default function Hero({ category: routeCategory }: { category: Category }
     const adPuzzleId = useRef(st.puzzleId);
 
     useEffect(() => {
-        if (adPuzzleId.current !== st.puzzleId) {
-            adPuzzleId.current = st.puzzleId;
-            setMistakeAdClaims(0);
-            setMistakeAdPromptedAt(-1);
-            setAdReason(null);
-            return;
-        }
-        const threshold = 5 + mistakeAdClaims * 3;
-        if (st.mistakes > threshold && mistakeAdPromptedAt < threshold) {
-            setMistakeAdPromptedAt(threshold);
-            setAdReason('mistakes');
-        }
+        const frame = requestAnimationFrame(() => {
+            if (adPuzzleId.current !== st.puzzleId) {
+                adPuzzleId.current = st.puzzleId;
+                setMistakeAdClaims(0);
+                setMistakeAdPromptedAt(-1);
+                setAdReason(null);
+                return;
+            }
+            const threshold = 5 + mistakeAdClaims * 3;
+            if (st.mistakes > threshold && mistakeAdPromptedAt < threshold) {
+                setMistakeAdPromptedAt(threshold);
+                setAdReason('mistakes');
+            }
+        });
+        return () => cancelAnimationFrame(frame);
     }, [st.puzzleId, st.mistakes, mistakeAdClaims, mistakeAdPromptedAt]);
     useEffect(() => {
         const openSettings = () => setSettingsOpen(true);
@@ -602,16 +602,16 @@ export default function Hero({ category: routeCategory }: { category: Category }
     const padWrapRef = useRef<HTMLDivElement>(null);
     const padRef = useRef<HTMLDivElement>(null);
 
-    // Initial hydration mount: generate puzzle in browser
+    // Generate only after hydration; category changes are handled before commit above.
     useEffect(() => {
-        const initial = freshState(routeCategory);
-        if (window.matchMedia('(max-width: 720px)').matches && routeCategory !== 'samurai' && CATEGORY_CONFIG[routeCategory].grids.some((size) => size === '16x16')) {
-            initial.gridSize = '16x16';
-        }
-        setSt(generatePuzzle(initial));
-        setReadyCategory(routeCategory);
-        setPrevCategory(routeCategory);
-    }, []);
+        if (readyCategory !== null) return;
+        const frame = requestAnimationFrame(() => {
+            setSt(generatePuzzle(freshState(routeCategory)));
+            setReadyCategory(routeCategory);
+            setPrevCategory(routeCategory);
+        });
+        return () => cancelAnimationFrame(frame);
+    }, [routeCategory, readyCategory]);
 
     useEffect(() => {
         try {
@@ -883,21 +883,18 @@ export default function Hero({ category: routeCategory }: { category: Category }
     return (
         <div className="app tw:flex tw:h-[calc(100dvh-var(--navh))] tw:gap-(--gap) tw:p-(--pad) tw:max-[720px]:grid tw:max-[720px]:h-auto tw:max-[720px]:min-h-[calc(100dvh-var(--navh))] tw:max-[720px]:auto-rows-min tw:max-[720px]:grid-cols-[repeat(12,minmax(0,1fr))] tw:max-[720px]:items-stretch tw:max-[720px]:content-start tw:max-[720px]:gap-1.5 tw:max-[720px]:p-2.5">
             <div className="mobile-selectors tw:hidden tw:max-[720px]:col-span-full tw:max-[720px]:row-[1] tw:max-[720px]:grid tw:max-[720px]:grid-cols-3 tw:max-[720px]:gap-[7px]" aria-label="Puzzle options">
-                <label className="mobile-select tw:relative tw:flex tw:h-[42px] tw:min-w-0 tw:items-center tw:gap-[5px] tw:rounded-[13px] tw:border tw:border-(--accent) tw:px-3 tw:text-white tw:bg-(--accent) tw:max-[720px]:after:absolute tw:max-[720px]:after:right-2.5 tw:max-[720px]:after:top-1/2 tw:max-[720px]:after:mt-[-4px] tw:max-[720px]:after:size-1.5 tw:max-[720px]:after:-rotate-45 tw:max-[720px]:after:border-b-2 tw:max-[720px]:after:border-r-2 tw:max-[720px]:after:border-current tw:max-[720px]:after:content-[''] tw:max-[720px]:after:pointer-events-none">
-                    <span className="tw:hidden" aria-hidden="true">▱</span>
-                    <select className="tw:h-full tw:w-full tw:appearance-none tw:bg-transparent tw:text-center tw:text-[13px] tw:font-semibold tw:leading-tight tw:text-inherit tw:[&>option]:bg-(--bg) tw:[&>option]:text-(--text)" aria-label="Category" value={st.category} onChange={(e) => { const next = e.target.value as Category; const link = document.querySelector<HTMLAnchorElement>(`.nav-cat[href=\"/${next}\"]`); if (link) link.click(); else window.location.href = next === 'classic' ? '/' : `/${next}`; }}>
+                <label className="mobile-select">
+                    <select className="mobile-select-input" aria-label="Category" value={st.category} onChange={(e) => { const next = e.target.value as Category; const link = document.querySelector<HTMLAnchorElement>(`.nav-cat[href=\"/${next}\"]`); if (link) link.click(); else window.location.href = next === 'classic' ? '/' : `/${next}`; }}>
                         {(['classic', 'killer', 'diagonal', 'alphabet', 'windoku', 'samurai'] as Category[]).map((item) => <option key={item} value={item}>{CATEGORY_CONFIG[item].name}</option>)}
                     </select>
                 </label>
-                <label className="mobile-select tw:relative tw:flex tw:h-[42px] tw:min-w-0 tw:items-center tw:gap-[5px] tw:rounded-[13px] tw:border tw:px-3 tw:text-(--text) tw:border-[color-mix(in_srgb,var(--accent)_24%,var(--panel-border))] tw:bg-[linear-gradient(180deg,color-mix(in_srgb,var(--panel-bg)_78%,var(--accent)_12%),var(--bg))] tw:max-[720px]:after:absolute tw:max-[720px]:after:right-2.5 tw:max-[720px]:after:top-1/2 tw:max-[720px]:after:mt-[-4px] tw:max-[720px]:after:size-1.5 tw:max-[720px]:after:-rotate-45 tw:max-[720px]:after:border-b-2 tw:max-[720px]:after:border-r-2 tw:max-[720px]:after:border-current tw:max-[720px]:after:content-[''] tw:max-[720px]:after:pointer-events-none">
-                    <span className="tw:hidden" aria-hidden="true">▮</span>
-                    <select className="tw:h-full tw:w-full tw:appearance-none tw:bg-transparent tw:text-center tw:text-[13px] tw:font-semibold tw:leading-tight tw:text-inherit tw:[&>option]:bg-(--bg) tw:[&>option]:text-(--text)" aria-label="Difficulty" value={st.diff} onChange={(e) => setDiff(e.target.value as Diff)}>
+                <label className="mobile-select">
+                    <select className="mobile-select-input" aria-label="Difficulty" value={st.diff} onChange={(e) => setDiff(e.target.value as Diff)}>
                         {DIFFICULTIES.map((item) => <option key={item} value={item}>{item.charAt(0).toUpperCase() + item.slice(1)}</option>)}
                     </select>
                 </label>
-                <label className="mobile-select tw:relative tw:flex tw:h-[42px] tw:min-w-0 tw:items-center tw:gap-[5px] tw:rounded-[13px] tw:border tw:px-3 tw:text-(--text) tw:border-[color-mix(in_srgb,var(--accent)_24%,var(--panel-border))] tw:bg-[linear-gradient(180deg,color-mix(in_srgb,var(--panel-bg)_78%,var(--accent)_12%),var(--bg))] tw:max-[720px]:after:absolute tw:max-[720px]:after:right-2.5 tw:max-[720px]:after:top-1/2 tw:max-[720px]:after:mt-[-4px] tw:max-[720px]:after:size-1.5 tw:max-[720px]:after:-rotate-45 tw:max-[720px]:after:border-b-2 tw:max-[720px]:after:border-r-2 tw:max-[720px]:after:border-current tw:max-[720px]:after:content-[''] tw:max-[720px]:after:pointer-events-none">
-                    <span className="tw:hidden" aria-hidden="true">▦</span>
-                    <select className="tw:h-full tw:w-full tw:appearance-none tw:bg-transparent tw:text-center tw:text-[13px] tw:font-semibold tw:leading-tight tw:text-inherit tw:[&>option]:bg-(--bg) tw:[&>option]:text-(--text)" aria-label="Grid size" value={st.gridSize} onChange={(e) => setGridSize(e.target.value as GridSize)}>
+                <label className="mobile-select">
+                    <select className="mobile-select-input" aria-label="Grid size" value={st.gridSize} onChange={(e) => setGridSize(e.target.value as GridSize)}>
                         {cfg.grids.map((item) => <option key={item} value={item}>{gridDisplayLabel(item)}</option>)}
                     </select>
                 </label>
