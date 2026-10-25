@@ -5,6 +5,7 @@ const browser = await chromium.launch();
 const page = await browser.newPage({viewport:{width:1366,height:768}});
 page.on('dialog', d=>d.accept());
 const errors=[];page.on('pageerror',e=>errors.push(e.message));
+const hydrationErrors=[];page.on('console',m=>{if(m.type()==='error'&&/hydrated|hydration/i.test(m.text()))hydrationErrors.push(m.text());});
 await page.goto('http://localhost:3000');await page.waitForSelector('.cell');
 assert.equal(await page.locator('.nav-cat[aria-current="page"]').innerText(),'Classic');
 assert.equal(await page.locator('.game-shell').getAttribute('class'),'game-shell theme-dark');
@@ -14,8 +15,16 @@ await page.getByRole('button',{name:'Light theme',exact:true}).click();await pag
 // Themes apply to the whole site now: content below the game restyles too.
 assert.notEqual(await page.locator('.page-content').evaluate(x=>getComputedStyle(x).color),contentColor);
 assert.equal(await page.evaluate(()=>document.documentElement.dataset.theme),'light');
+assert.equal(await page.locator('.game-shell').evaluate(x=>getComputedStyle(x).getPropertyValue('--cell-bg').trim()),'#fbfcfe');
+assert.equal(await page.locator('.game-shell').evaluate(x=>getComputedStyle(x).getPropertyValue('--line-hard').trim()),'#2563eb');
 await page.reload();await page.waitForSelector('.theme-light .cell');
 assert.equal(await page.locator('.theme-circle[aria-pressed="true"]').getAttribute('title'),'Light');
+await page.evaluate(()=>window.scrollTo(0,500));
+await page.getByRole('link',{name:'Killer',exact:true}).first().click();
+await page.waitForURL('**/killer');
+await page.waitForFunction(()=>window.scrollY===0);
+await page.getByRole('link',{name:'Classic',exact:true}).first().click();
+await page.waitForURL('**/classic');
 await page.getByRole('button',{name:'4×4',exact:true}).click();assert.equal(await page.locator('.cell').count(),16);
 const cells=await page.locator('.cell .val').allTextContents();
 const board=cells.map(v=>Number(v)||0);
@@ -67,5 +76,7 @@ for (const [key,sol] of Object.entries(templates)) {
  else for(const r of n===9?[1,5]:[1,6,11])for(const c of n===9?[1,5]:[1,6,11])groups.push(Array.from({length:bh},(_,dr)=>Array.from({length:bw},(_,dc)=>(r+dr)*n+c+dc)).flat());
  for(const g of groups)assert.equal(new Set(g.map(i=>sol[i])).size,n,key);
 }
-assert.deepEqual(errors,[]);console.log('PASS: routes, theme scope/persistence, notes, keyboard, history, grid sizes, new game, win, Samurai overlaps, fullscreen, responsive fit, variant constraints.');
+assert.deepEqual(errors,[]);
+assert.deepEqual(hydrationErrors,[],'no hydration mismatch console errors');
+console.log('PASS: routes, theme scope/persistence, notes, keyboard, history, grid sizes, new game, win, Samurai overlaps, fullscreen, responsive fit, variant constraints.');
 await browser.close();

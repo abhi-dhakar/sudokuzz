@@ -118,12 +118,16 @@ function makePuzzle(n: number, bw: number, bh: number, d: Diff, variant: Categor
     const clues = Math.round(total * RATIO[d]);
     const g = Array(total).fill(true);
     let remaining = total;
+    // Cache variant constraints across clue checks (and across the five
+    // Samurai boards). Rebuilding row/column/box membership for every
+    // tentative clue removal was the main source of category-switch stalls.
+    const rules = getPuzzleRules(n, bw, bh, variant);
     // Remove a clue only when the puzzle still has exactly one solution.
     // A bounded search preserves responsiveness on larger boards.
     for (const i of shuffle(range(total))) {
         if (remaining <= clues) break;
         g[i] = false;
-        if (uniqueSolution(s.map((v,k) => g[k] ? v : 0), n, bw, bh, variant)) remaining--;
+        if (uniqueSolution(s.map((v,k) => g[k] ? v : 0), rules)) remaining--;
         else g[i] = true;
     }
     const v = g.map((isG, i) => (isG ? s[i] : 0));
@@ -131,15 +135,28 @@ function makePuzzle(n: number, bw: number, bh: number, d: Diff, variant: Categor
     return { sol: s, given: g, val: v, notes: nt };
 }
 
-function uniqueSolution(values: number[], n: number, bw: number, bh: number, category: Category): boolean {
+type PuzzleRules = { size: number; groups: number[][]; membership: number[][]; full: number };
+const puzzleRulesCache = new Map<string, PuzzleRules>();
+
+function getPuzzleRules(n: number, bw: number, bh: number, category: Category): PuzzleRules {
+ const key = `${category}-${n}-${bw}-${bh}`;
+ const cached = puzzleRulesCache.get(key);
+ if (cached) return cached;
  const groups: number[][] = [];
  for (let r=0;r<n;r++) groups.push(range(n).map(c=>r*n+c));
  for (let c=0;c<n;c++) groups.push(range(n).map(r=>r*n+c));
  for (let r=0;r<n;r+=bh) for (let c=0;c<n;c+=bw) groups.push(range(bh).flatMap(dr=>range(bw).map(dc=>(r+dr)*n+c+dc)));
  groups.push(...extraGroups(category,n));
- const membership = range(n*n).map(i=>groups.flatMap((g,k)=>g.includes(i)?[k]:[]));
+ const membership = Array.from({ length: n * n }, () => [] as number[]);
+ groups.forEach((group, groupIndex) => group.forEach(cell => membership[cell].push(groupIndex)));
+ const rules = { size: n, groups, membership, full: (1 << n) - 1 };
+ puzzleRulesCache.set(key, rules);
+ return rules;
+}
+
+function uniqueSolution(values: number[], rules: PuzzleRules): boolean {
+ const { size: n, groups, membership, full } = rules;
  const masks = groups.map(g=>g.reduce((m,i)=>m | (values[i] ? 1 << (values[i]-1) : 0),0));
- const full=(1<<n)-1;
  let solutions=0,nodes=0,aborted=false;
  function search() {
   if (++nodes>2500) { aborted=true; return; }

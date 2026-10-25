@@ -1,6 +1,6 @@
 'use client';
 
-import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
+import { createContext, useContext, useSyncExternalStore, type ReactNode } from 'react';
 
 export type Theme = 'dark' | 'light';
 
@@ -23,32 +23,33 @@ type ThemeCtx = {
 };
 
 const ThemeContext = createContext<ThemeCtx | null>(null);
+const THEME_CHANGE_EVENT = 'sudokuzz:theme-change';
+
+function subscribeTheme(onStoreChange: () => void) {
+    window.addEventListener(THEME_CHANGE_EVENT, onStoreChange);
+    return () => window.removeEventListener(THEME_CHANGE_EVENT, onStoreChange);
+}
+
+function getThemeSnapshot(): Theme {
+    const applied = document.documentElement.dataset.theme as Theme | undefined;
+    return applied && THEMES.includes(applied) ? applied : 'dark';
+}
+
+// Server rendering and hydration must use the same snapshot. Once hydrated,
+// useSyncExternalStore reads the pre-paint value already applied to <html>.
+function getServerThemeSnapshot(): Theme {
+    return 'dark';
+}
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
-    // Default theme: Dark. The pre-paint script in the root layout has
-    // already put the saved theme on <html data-theme>, so read it back
-    // as the initial state (falls back to Dark on the server/first paint).
-    // Saved values from removed themes ('mono', 'midnight') are not in
-    // THEMES, so they safely fall back to Dark as well.
-    const [theme, setThemeState] = useState<Theme>(() => {
-        if (typeof document !== 'undefined') {
-            const applied = document.documentElement.dataset.theme as Theme | undefined;
-            if (applied && THEMES.includes(applied)) return applied;
-        }
-        return 'dark';
-    });
+    const theme = useSyncExternalStore(subscribeTheme, getThemeSnapshot, getServerThemeSnapshot);
 
-    // Themes apply to the WHOLE page (game, learning content and footer),
-    // so the active theme lives on <html>, where the design tokens in
-    // globals.css are defined -- not just on the game shell.
-    useEffect(() => {
-        document.documentElement.dataset.theme = theme;
-    }, [theme]);
-
+    // Themes apply to the whole page via root design tokens. Update that
+    // external store synchronously and notify all theme consumers.
     const setTheme = (t: Theme) => {
-        setThemeState(t);
         document.documentElement.dataset.theme = t;
         try { localStorage.setItem('sudoku-theme', t); } catch {}
+        window.dispatchEvent(new Event(THEME_CHANGE_EVENT));
     };
 
     return (

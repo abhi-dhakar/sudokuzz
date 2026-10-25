@@ -1,6 +1,7 @@
 'use client';
 
 import { usePathname } from 'next/navigation';
+import { useEffect, useRef } from 'react';
 import { useTheme } from './ThemeContext';
 import { Navbar, CATEGORIES } from './Navbar';
 import Hero, { type Category } from './Hero';
@@ -20,6 +21,16 @@ import Hero, { type Category } from './Hero';
 export default function GameSurface() {
     const { theme } = useTheme();
     const pathname = usePathname();
+    const previousPathname = useRef(pathname);
+
+    // The game lives in the persistent root layout, so Next.js has no new
+    // page-level element to scroll into view when a category route changes.
+    // Scroll explicitly to the top for every category navigation.
+    useEffect(() => {
+        if (previousPathname.current === pathname) return;
+        previousPathname.current = pathname;
+        window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+    }, [pathname]);
     const segment = pathname?.split('/')[1] ?? '';
     const isKnownRoute = pathname === '/' || CATEGORIES.some(c => c.id === segment);
     // Unknown routes (e.g. 404) show no game, as before.
