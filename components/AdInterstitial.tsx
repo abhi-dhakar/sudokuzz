@@ -19,8 +19,10 @@ export default function AdInterstitial({ reason, onClose, onReward }: {
     const [countdown, setCountdown] = useState(AD_DURATION_SECONDS);
     const [rewarded, setRewarded] = useState(false);
 
-    onCloseRef.current = onClose;
-    onRewardRef.current = onReward;
+    useEffect(() => {
+        onCloseRef.current = onClose;
+        onRewardRef.current = onReward;
+    }, [onClose, onReward]);
 
     useEffect(() => {
         const previousOverflow = document.body.style.overflow;

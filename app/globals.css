@@ -25,21 +25,28 @@
     }
 
     html {
-        height: 100%;
+        min-height: 100%;
+        background-color: var(--bg);
+        color-scheme: dark;
         -webkit-text-size-adjust: 100%;
         text-size-adjust: 100%;
     }
 
     body {
         min-height: 100vh;
-        font-family: Inter, "Segoe UI", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+        min-height: 100dvh;
+        padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+        font-family: var(--font-inter), Inter, "Segoe UI", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
         color: var(--text);
         background-color: var(--bg);
         background-image: var(--bg-image);
         transition: background-color .25s ease, color .25s ease;
     }
 
-    button {
+    button,
+    input,
+    select,
+    textarea {
         font: inherit;
     }
 
@@ -64,6 +71,11 @@
             transition: none !important;
         }
     }
+}
+
+/* Keep Tailwind's explicit sans utilities consistent with the body font. */
+@theme inline {
+    --font-sans: var(--font-inter), Inter, "Segoe UI", system-ui, sans-serif;
 }
 
 /* ============ DESIGN TOKENS ============ */
@@ -154,6 +166,7 @@
 }
 
 :root[data-theme='light'] {
+    color-scheme: light;
     /* Clean paper-like light theme: near-white surfaces, slate text,
        one solid blue accent (buttons are solid --accent, no gradients). */
     --accent: #2563eb;
@@ -264,7 +277,7 @@
         --navh: 58px;
         --pad: 10px;
         --gap: 8px;
-        --board: min(calc(100vw - 20px), 70dvh);
+        --board: min(calc(100vw - 20px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)), 70dvh);
         min-height: 100dvh;
         background-color: var(--bg);
         background-image: var(--bg-image);
@@ -333,5 +346,84 @@
     }
     100% {
         transform: translateX(100%);
+    }
+}
+
+/* Visible fallback before opting into clipped text (including mobile Safari). */
+.gradient-text {
+    color: var(--accent);
+}
+
+@supports ((background-clip: text) or (-webkit-background-clip: text)) {
+    .gradient-text {
+        background-image: linear-gradient(to right, var(--accent), var(--accent-2));
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+    }
+}
+
+@media (max-width: 720px) {
+    .nav-logo .gradient-text {
+        background-image: none;
+        color: var(--text);
+    }
+
+    .mobile-select {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        min-width: 0;
+        min-height: 44px;
+        border: 1px solid var(--panel-border);
+        border-radius: 12px;
+        background: var(--panel-bg);
+        color: var(--text);
+        transition: border-color .15s ease, box-shadow .15s ease;
+    }
+
+    .mobile-select:focus-within {
+        border-color: var(--accent);
+        box-shadow: 0 0 0 2px var(--sel-ring);
+    }
+
+    .mobile-select-input {
+        appearance: none;
+        -webkit-appearance: none;
+        width: 100%;
+        min-width: 0;
+        min-height: 44px;
+        padding: 10px 23px 10px 9px;
+        border: 0;
+        border-radius: 12px;
+        outline: none;
+        background: transparent;
+        color: inherit;
+        /* 16px avoids automatic viewport zoom on iOS. */
+        font-size: 16px;
+        font-weight: 600;
+        line-height: 1.25;
+        text-align: left;
+        cursor: pointer;
+    }
+
+    .mobile-select-input option {
+        background: var(--bg);
+        color: var(--text);
+    }
+
+    .mobile-select::after {
+        content: '';
+        position: absolute;
+        right: 10px;
+        top: 50%;
+        margin-top: -4px;
+        width: 6px;
+        height: 6px;
+        border-right: 1.5px solid var(--muted);
+        border-bottom: 1.5px solid var(--muted);
+        transform: rotate(45deg);
+        pointer-events: none;
     }
 }

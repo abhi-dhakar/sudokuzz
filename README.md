@@ -135,3 +135,39 @@ npm test
 ```
 
 Tests cover theme scope/persistence, keyboard/notes, history, grid sizes, retaining settings on New Game, puzzle completion, Samurai overlap consistency, fullscreen, responsive board fit, and variant solution constraints.
+
+## Mobile / production verification
+
+The UI uses a bundled, variable Inter Latin font (`app/fonts`, SIL Open Font
+License included). `next/font/local` preloads and self-hosts it: production builds
+and visitors do not need Google Fonts or another font CDN. Non-Latin characters
+and emoji use the device's fallback fonts.
+
+Mobile and desktop both start with each variant's default grid (usually 9×9).
+Larger grids remain available in the grid selector. The default theme remains
+Dark; choose Light in Settings on mobile. The root background, native-control
+color scheme, and browser theme-color follow the selected theme. Notched devices
+use safe-area padding. Browser/OS support still determines whether the browser
+actually honors theme-color; installed-app launch colors use the manifest's Dark
+default before the saved theme loads.
+
+Before deployment:
+
+```sh
+npm ci
+npm run lint
+npx tsc --noEmit
+npm run build
+npm run start -- --hostname 0.0.0.0
+# In another terminal (first install browsers on your workstation/CI):
+npx playwright install --with-deps chromium webkit
+npm test
+npm run test:mobile
+```
+
+`test:mobile` covers Android Chromium and iPhone WebKit emulation: all variants,
+local-font loading, readable digit sizing, horizontal overflow, saved light theme,
+browser chrome metadata, and rotation. Set `BASE_URL` to test a deployed preview.
+Also check real iOS Safari / Android Chrome, including landscape, opening game
+selectors, scrolling with the address bar collapsed, and relaunching an installed
+app. Browser emulation cannot fully verify device browser chrome or safe areas.

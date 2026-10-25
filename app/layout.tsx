@@ -1,12 +1,17 @@
 import type { Metadata, Viewport } from 'next';
+import localFont from 'next/font/local';
 
 import './globals.css';
 import { GameGuardProvider } from '@/components/GameGuard';
 import { ThemeProvider } from '@/components/ThemeContext';
 import GameSurface from '@/components/GameSurface';
 
-
-
+const inter = localFont({
+    src: './fonts/inter-latin-wght-normal.woff2',
+    variable: '--font-inter',
+    weight: '100 900',
+    display: 'swap',
+});
 
 export const metadata: Metadata = {
     title: 'Sudokuzz — Sudoku Variants',
@@ -31,6 +36,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
     width: 'device-width',
     initialScale: 1,
+    viewportFit: 'cover',
     themeColor: '#000000'
 };
 
@@ -38,11 +44,11 @@ export const viewport: Viewport = {
 // <html> so the whole page never flashes in the wrong palette. Only
 // 'light' is preserved from storage; anything else (including the removed
 // 'mono'/'midnight' values) resolves to Dark.
-const THEME_INIT = `try{document.documentElement.dataset.theme=localStorage.getItem('sudoku-theme')==='light'?'light':'dark'}catch(e){document.documentElement.dataset.theme='dark'}`;
+const THEME_INIT = `(()=>{let t='dark';try{if(localStorage.getItem('sudoku-theme')==='light')t='light'}catch(e){}document.documentElement.dataset.theme=t;document.querySelector('meta[name="theme-color"]')?.setAttribute('content',t==='light'?'#f6f7fb':'#000000')})();`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
     return (
-        <html lang="en" data-theme="dark" suppressHydrationWarning>
+        <html lang="en" className={inter.variable} data-theme="dark" suppressHydrationWarning>
             <head>
                 <script dangerouslySetInnerHTML={{ __html: THEME_INIT }} />
             </head>
