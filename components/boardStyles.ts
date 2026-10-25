@@ -22,15 +22,12 @@ export interface CellStyleOptions {
     samurai?: boolean;
 }
 
-const MOBILE_SOFT_R = 'tw:max-[720px]:border-r-[color-mix(in_srgb,var(--accent)_32%,var(--line-soft))]';
-const MOBILE_SOFT_B = 'tw:max-[720px]:border-b-[color-mix(in_srgb,var(--accent)_32%,var(--line-soft))]';
-
 function sideBorder(side: 'r' | 'b', kind: Border, style: BoardStyle): string {
     if (kind === 'none') return side === 'r' ? 'tw:border-r-0' : 'tw:border-b-0';
     if (kind === 'soft') {
         return side === 'r'
-            ? `tw:border-r tw:border-r-(--line-soft) ${MOBILE_SOFT_R}`
-            : `tw:border-b tw:border-b-(--line-soft) ${MOBILE_SOFT_B}`;
+            ? 'tw:border-r tw:border-r-(--line-soft)'
+            : 'tw:border-b tw:border-b-(--line-soft)';
     }
     if (side === 'r') {
         const width = style === 'minimal'
@@ -38,14 +35,14 @@ function sideBorder(side: 'r' | 'b', kind: Border, style: BoardStyle): string {
             : style === 'bold'
                 ? 'tw:border-r-[3px] tw:border-r-(--line-hard)'
                 : 'tw:border-r-2 tw:border-r-(--line-hard)';
-        return `${width} tw:max-[720px]:border-r-(--accent)`;
+        return width;
     }
     const width = style === 'minimal'
         ? 'tw:border-b tw:border-b-(--line-hard)'
         : style === 'bold'
             ? 'tw:border-b-[3px] tw:border-b-(--line-hard)'
             : 'tw:border-b-2 tw:border-b-(--line-hard)';
-    return `${width} tw:max-[720px]:border-b-(--accent)`;
+    return width;
 }
 
 function backgroundClasses(o: CellStyleOptions): string {
@@ -138,6 +135,6 @@ export function boardGridClasses(style: BoardStyle): string {
         paper: 'tw:rounded-[4px] tw:border-2 tw:border-[#a88550] tw:bg-[#f5efe0] tw:shadow-[0_10px_40px_rgba(0,0,0,0.35),inset_0_0_40px_rgba(100,70,20,0.08)]'
     };
     const themeBg = style === 'paper' ? '' : 'tw:bg-(--board-bg) tw:shadow-[0_30px_70px_rgba(0,0,0,0.55),inset_0_0_0_1px_rgba(255,255,255,0.05)]';
-    const mobile = 'tw:max-[720px]:rounded-2xl tw:max-[720px]:border-(--accent) tw:max-[720px]:shadow-[0_18px_44px_rgba(0,0,0,0.38),0_0_18px_color-mix(in_srgb,var(--accent)_24%,transparent)]';
+    const mobile = 'tw:max-[720px]:rounded-2xl tw:max-[720px]:border-(--line-hard) tw:max-[720px]:shadow-[0_18px_44px_rgba(0,0,0,0.38)]';
     return `${base} ${radius[style]} ${themeBg} ${mobile}`;
 }

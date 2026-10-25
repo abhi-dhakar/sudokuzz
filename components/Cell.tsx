@@ -74,10 +74,10 @@ export default function Cell({
                         bottom: cage.bottom ? '2.5px' : '0px',
                         left: cage.left ? '2.5px' : '0px',
                         right: cage.right ? '2.5px' : '0px',
-                        borderTop: cage.top ? '2px dashed var(--killer)' : 'none',
-                        borderBottom: cage.bottom ? '2px dashed var(--killer)' : 'none',
-                        borderLeft: cage.left ? '2px dashed var(--killer)' : 'none',
-                        borderRight: cage.right ? '2px dashed var(--killer)' : 'none',
+                        borderTop: cage.top ? '1px dashed var(--killer)' : 'none',
+                        borderBottom: cage.bottom ? '1px dashed var(--killer)' : 'none',
+                        borderLeft: cage.left ? '1px dashed var(--killer)' : 'none',
+                        borderRight: cage.right ? '1px dashed var(--killer)' : 'none',
                     }}
                     aria-hidden="true"
                 />
