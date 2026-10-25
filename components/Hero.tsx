@@ -7,6 +7,7 @@ import { usePuzzleShuffle } from './usePuzzleShuffle';
 import variantSolutions from '@/lib/variant-solutions.json';
 import SettingsModal from './SettingsModal';
 import LoadingBoard from './LoadingBoard';
+import AdInterstitial, { type AdReason } from './AdInterstitial';
 import { boardGridClasses, type BoardStyle } from './boardStyles';
 import { FOCUS_RING, ACCENT_SURFACE, GRADIENT_TEXT } from './uiClasses';
 
@@ -571,6 +572,25 @@ export default function Hero({ category: routeCategory }: { category: Category }
 
     const [boardStyle, setBoardStyle] = useState<BoardStyle>('classic');
     const [settingsOpen, setSettingsOpen] = useState(false);
+    const [adReason, setAdReason] = useState<AdReason | null>(null);
+    const [mistakeAdClaims, setMistakeAdClaims] = useState(0);
+    const [mistakeAdPromptedAt, setMistakeAdPromptedAt] = useState(-1);
+    const adPuzzleId = useRef(st.puzzleId);
+
+    useEffect(() => {
+        if (adPuzzleId.current !== st.puzzleId) {
+            adPuzzleId.current = st.puzzleId;
+            setMistakeAdClaims(0);
+            setMistakeAdPromptedAt(-1);
+            setAdReason(null);
+            return;
+        }
+        const threshold = 5 + mistakeAdClaims * 3;
+        if (st.mistakes > threshold && mistakeAdPromptedAt < threshold) {
+            setMistakeAdPromptedAt(threshold);
+            setAdReason('mistakes');
+        }
+    }, [st.puzzleId, st.mistakes, mistakeAdClaims, mistakeAdPromptedAt]);
     useEffect(() => {
         const openSettings = () => setSettingsOpen(true);
         window.addEventListener('sudokuzz:open-settings', openSettings);
@@ -613,7 +633,7 @@ export default function Hero({ category: routeCategory }: { category: Category }
     // Keyboard
     useEffect(() => {
         const handler = (e: KeyboardEvent) => {
-            if (confirmationOpen) return;
+            if (confirmationOpen || adReason) return;
             if (settingsOpen) { if (e.key === 'Escape') setSettingsOpen(false); return; }
             const s = stRef.current;
             const target = e.target as HTMLElement;
@@ -632,7 +652,7 @@ export default function Hero({ category: routeCategory }: { category: Category }
                 if ((e.ctrlKey || e.metaKey) && k === 'z' && !e.shiftKey) { setSt(undoAction); e.preventDefault(); return; }
                 if ((e.ctrlKey || e.metaKey) && (k === 'y' || (k === 'z' && e.shiftKey))) { setSt(redoAction); e.preventDefault(); return; }
                 if (k === 'n' && !s.CH.includes('N')) { setSettingsOpen(false); setSt((st2) => ({ ...st2, noteMode: !st2.noteMode })); return; }
-                if (k === 'h' && !s.CH.includes('H')) { setSt(hintSamurai); return; }
+                if (k === 'h' && !s.CH.includes('H')) { if (s.hints <= 0) setAdReason('hints'); else setSt(hintSamurai); return; }
                 if (k === 'tab') { setSt((st2) => { const d = st2.samuraiData!; return { ...st2, samuraiData: { ...d, activeG: (d.activeG + 1) % 5 } }; }); e.preventDefault(); return; }
                 const v = s.CH.indexOf(e.key.toUpperCase()) + 1;
                 if (v > 0 && v <= 9) setSt((st2) => placeSamurai(st2, v));
@@ -647,13 +667,13 @@ export default function Hero({ category: routeCategory }: { category: Category }
             if ((e.ctrlKey || e.metaKey) && k === 'z' && !e.shiftKey) { setSt(undoAction); e.preventDefault(); return; }
             if ((e.ctrlKey || e.metaKey) && (k === 'y' || (k === 'z' && e.shiftKey))) { setSt(redoAction); e.preventDefault(); return; }
             if (k === 'n' && !s.CH.includes('N')) { setSt((st2) => ({ ...st2, noteMode: !st2.noteMode })); return; }
-            if (k === 'h' && !s.CH.includes('H')) { setSt(hintAction); return; }
+            if (k === 'h' && !s.CH.includes('H')) { if (s.hints <= 0) setAdReason('hints'); else setSt(hintAction); return; }
             const v = s.CH.indexOf(e.key.toUpperCase()) + 1;
             if (v > 0 && v <= s.N) setSt((st2) => placeAction(st2, v));
         };
         document.addEventListener('keydown', handler);
         return () => document.removeEventListener('keydown', handler);
-    }, [settingsOpen, skipShuffle, confirmationOpen]);
+    }, [settingsOpen, skipShuffle, confirmationOpen, adReason]);
 
     // Board font-size fit
     useEffect(() => {
@@ -705,7 +725,17 @@ export default function Hero({ category: routeCategory }: { category: Category }
     const selectCell = (i: number) => setSt((s) => ({ ...s, sel: i }));
     const place = (v: number) => setSt((s) => placeAction(s, v));
     const erase = () => setSt(eraseAction);
-    const hint = () => setSt(hintAction);
+    const hint = () => {
+        if (stRef.current.hints <= 0) { setAdReason('hints'); return; }
+        setSt(hintAction);
+    };
+    const completeAdReward = () => {
+        if (adReason === 'mistakes') {
+            setMistakeAdClaims((count) => count + 1);
+        } else if (adReason === 'hints') {
+            setSt((current) => hintAction({ ...current, hints: 1 }));
+        }
+    };
     const undo = () => setSt(undoAction);
     const redo = () => setSt(redoAction);
     const toggleNotes = () => setSt((s) => ({ ...s, noteMode: !s.noteMode }));
@@ -876,7 +906,15 @@ export default function Hero({ category: routeCategory }: { category: Category }
             <div className="lbar tw:flex tw:min-h-0 tw:basis-(--leftw) tw:flex-col tw:gap-2 tw:max-[720px]:contents">
                 <div className="lcard tw:flex tw:min-h-0 tw:flex-1 tw:flex-col tw:gap-1.5 tw:overflow-hidden tw:rounded-2xl tw:border tw:border-(--panel-border) tw:bg-(--panel-bg) tw:px-[7px] tw:py-[9px] tw:shadow-[0_24px_55px_rgba(0,0,0,0.45)] tw:backdrop-blur-[10px] tw:max-[720px]:contents">
                     <div className={`${TILE} tw:max-[720px]:col-[1/5] tw:max-[720px]:row-[2]`}><b className={TILE_B}>{fmtTime(st.t)}</b><span className={TILE_SPAN}>Time</span></div>
-                    <div className={`${TILE} tw:max-[720px]:col-[5/9] tw:max-[720px]:row-[2]`} id="mistTile"><b id="mist" className={`${TILE_B}${st.mistakes > 0 ? ' tw:text-(--warn)' : ''}`}>{st.mistakes}/5</b><span className={TILE_SPAN}>Mistakes</span></div>
+                   <div className={`${TILE} tw:max-[720px]:col-[5/9] tw:max-[720px]:row-[2]`} id="mistTile">
+    <b
+        id="mist"
+        className={`${TILE_B}${st.mistakes > 5 + mistakeAdClaims * 3 ? ' tw:!text-red-500' : ' tw:text-(--text)'}`}
+    >
+        {st.mistakes}/{5 + mistakeAdClaims * 3}
+    </b>
+    <span className={TILE_SPAN}>Mistakes</span>
+</div>
                     <div className={`${TILE} tw:max-[720px]:hidden`}><b id="left" className={TILE_B}>{emptyLeft}</b><span className={TILE_SPAN}>Empty</span></div>
                     <div className="lgroup tw:mt-auto tw:flex tw:flex-col tw:gap-1.5 tw:max-[720px]:contents">
                         <div className="sep tw:my-px tw:h-px tw:bg-white/[.08] tw:max-[720px]:hidden"></div>
@@ -895,9 +933,11 @@ export default function Hero({ category: routeCategory }: { category: Category }
                             <svg className="tw:size-[15px] tw:max-[720px]:size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 20h9" /><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z" /></svg>Notes
                             <em className="badge tw:absolute tw:-top-[5px] tw:-right-[3px] tw:rounded-[7px] tw:bg-(--text) tw:px-1 tw:text-[8px] tw:font-extrabold tw:text-(--bg) tw:max-[720px]:right-[-2px] tw:max-[720px]:text-[7px]" style={{ display: st.noteMode ? 'block' : 'none' }}>ON</em>
                         </button>
-                        <button className={`${LBTN} tw:max-[720px]:col-[9/13] tw:max-[720px]:row-[2] tw:max-[720px]:min-h-11 tw:max-[720px]:w-auto tw:max-[720px]:flex-col tw:max-[720px]:gap-0.5 tw:max-[720px]:rounded-xl tw:max-[720px]:py-[3px] tw:max-[720px]:text-[12px] tw:max-[720px]:font-semibold tw:max-[720px]:normal-case tw:max-[720px]:tracking-normal`} id="hintBtn" title="Hint (H)" onClick={hint} disabled={st.hints <= 0 || st.done}>
+                        <button className={`${LBTN} tw:max-[720px]:col-[9/13] tw:max-[720px]:row-[2] tw:max-[720px]:min-h-11 tw:max-[720px]:w-auto tw:max-[720px]:flex-col tw:max-[720px]:gap-0.5 tw:max-[720px]:rounded-xl tw:max-[720px]:py-[3px] tw:max-[720px]:text-[12px] tw:max-[720px]:font-semibold tw:max-[720px]:normal-case tw:max-[720px]:tracking-normal`} id="hintBtn" title={st.hints > 0 ? 'Hint (H)' : 'Visit sponsor'} onClick={hint} disabled={st.done}>
                             <svg className="tw:size-[15px] tw:max-[720px]:size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M9 18h6" /><path d="M10 22h4" /><path d="M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z" /></svg>Hint
-                            <em className="badge tw:absolute tw:-top-[5px] tw:-right-[3px] tw:rounded-[7px] tw:bg-(--text) tw:px-1 tw:text-[8px] tw:font-extrabold tw:text-(--bg) tw:max-[720px]:top-0 tw:max-[720px]:right-0 tw:max-[720px]:text-[8px]">{st.hints}</em>
+                           <em className="badge tw:absolute tw:-top-[5px] tw:-right-[3px] tw:rounded-[10px] tw:bg-green-500 tw:px-1.5 tw:py-0.5 tw:text-[12px] tw:font-extrabold tw:text-white tw:max-[720px]:top-0 tw:max-[720px]:right-0 tw:max-[720px]:text-[8px]">
+    {st.hints > 0 ? st.hints : 'Ad'}
+</em>
                         </button>
                         <button className={`${LBTN} tw:max-[720px]:hidden`} id="settingsBtn" title="Settings" onClick={() => setSettingsOpen(true)}>
                             <svg className="tw:size-[15px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="3" /><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" /></svg>Settings
@@ -1013,18 +1053,42 @@ export default function Hero({ category: routeCategory }: { category: Category }
 </aside>
 
 
-                <div className="adwrap tw:relative tw:h-(--adh) tw:flex-none tw:overflow-hidden tw:rounded-2xl tw:border tw:border-white/[.1] tw:bg-(--ad-bg) tw:shadow-[0_18px_40px_rgba(0,0,0,0.4)] tw:max-[720px]:col-span-full tw:max-[720px]:row-[7] tw:max-[720px]:h-[62px] tw:max-[720px]:w-full tw:max-[720px]:rounded-xl" id="adBox">
-                    <span className="adtag tw:absolute tw:left-[9px] tw:top-[5px] tw:z-[3] tw:rounded-[5px] tw:bg-(--ad-tag-bg) tw:px-1.5 tw:py-0.5 tw:text-[8px] tw:uppercase tw:tracking-[1.3px] tw:text-(--ad-tag-color)">Advertisement</span>
-                    <button className={`adx ${FOCUS_RING} tw:absolute tw:right-1.5 tw:top-[5px] tw:z-[3] tw:grid tw:size-[18px] tw:place-items-center tw:rounded-full tw:border tw:border-white/[.14] tw:bg-black/35 tw:text-[10px] tw:leading-none tw:text-(--muted) tw:hover:border-transparent tw:hover:bg-(--text) tw:hover:text-(--bg)`} onClick={() => { document.getElementById('adBox')!.style.display = 'none'; }}>✕</button>
-                    <a className="ad group tw:relative tw:flex tw:h-full tw:cursor-pointer tw:items-center tw:gap-3 tw:px-[15px] tw:py-2.5 tw:no-underline tw:text-inherit tw:max-[720px]:gap-2 tw:max-[720px]:px-3 tw:max-[720px]:py-2 tw:bg-[linear-gradient(120deg,color-mix(in_srgb,var(--accent)_20%,transparent),color-mix(in_srgb,var(--accent-2)_15%,transparent)_55%,color-mix(in_srgb,var(--accent)_15%,transparent))] tw:after:absolute tw:after:inset-0 tw:after:bg-[linear-gradient(110deg,transparent_35%,rgba(255,255,255,0.13)_50%,transparent_65%)] tw:after:content-[''] tw:after:animate-[sheen_4.5s_infinite]" href="#" onClick={(e) => e.preventDefault()}>
-                        <div className="adimg tw:grid tw:size-11 tw:shrink-0 tw:place-items-center tw:rounded-xl tw:bg-(--accent) tw:text-xl tw:shadow-[0_8px_18px_color-mix(in_srgb,var(--accent)_40%,transparent)] tw:max-[720px]:size-[34px] tw:max-[720px]:rounded-[9px] tw:max-[720px]:text-base">🧩</div>
-                        <div className="adtxt">
-                            <b className="tw:mb-0.5 tw:block tw:text-[13px] tw:max-[720px]:text-[11px]">Go Premium — Play Ad Free</b>
-                            <span className="tw:block tw:text-[10px] tw:leading-[1.4] tw:text-(--muted) tw:max-[720px]:text-[9px]">Unlimited hints, 16×16 packs &amp; daily challenges.</span>
-                        </div>
-                        <div className="adcta tw:ml-auto tw:whitespace-nowrap tw:rounded-[10px] tw:bg-white tw:px-3.5 tw:py-[7px] tw:text-[11px] tw:font-bold tw:text-[#1b2140] tw:group-hover:bg-(--text) tw:group-hover:text-(--bg) tw:max-[720px]:px-[9px] tw:max-[720px]:py-1.5 tw:max-[720px]:text-[9px]">Try Free</div>
-                    </a>
-                </div>
+                 
+
+<div
+  className="adwrap tw:relative tw:h-(--adh) tw:flex-none tw:overflow-hidden tw:rounded-2xl tw:border tw:border-(--panel-border) tw:bg-(--ad-bg) tw:shadow-[0_18px_40px_rgba(0,0,0,0.12)] tw:max-[720px]:col-span-full tw:max-[720px]:row-[7] tw:max-[720px]:h-[62px] tw:max-[720px]:w-full tw:max-[720px]:rounded-xl"
+  id="adBox"
+>
+  <span className="adtag tw:absolute tw:left-[9px] tw:top-[0px] tw:z-[3] tw:rounded-[5px] tw:px-1.5 tw:py-0.5 tw:text-[8px] tw:uppercase tw:tracking-[1.3px] tw:text-(--ad-tag-color)">
+    Sponsored By
+  </span>
+
+  <a
+    className="ad group tw:relative tw:flex tw:h-full tw:cursor-pointer tw:items-center tw:gap-3 tw:px-[15px] tw:py-2.5 tw:no-underline tw:text-(--text) tw:max-[720px]:gap-2 tw:max-[720px]:px-3 tw:max-[720px]:py-2 tw:bg-[linear-gradient(120deg,color-mix(in_srgb,var(--accent)_16%,transparent),color-mix(in_srgb,var(--accent-2)_12%,transparent)_55%,color-mix(in_srgb,var(--accent)_8%,transparent))]"
+    href="https://swipepost-platform.vercel.app/"
+    target="_blank"
+    rel="noopener noreferrer"
+  >
+    <div className="adimg tw:grid tw:size-11 tw:shrink-0 tw:place-items-center tw:rounded-xl tw:bg-(--accent) tw:text-xl tw:shadow-none tw:max-[720px]:size-[34px] tw:max-[720px]:rounded-[9px] tw:max-[720px]:text-base">
+      🖼️
+    </div>
+
+    <div className="adtxt tw:min-w-0">
+      <b className="tw:mb-0.5 tw:block tw:text-[13px] tw:font-bold tw:max-[720px]:text-[11px]">
+        SwipePost — Create Stunning Carousels
+      </b>
+      <span className="tw:block tw:text-[10px] tw:leading-[1.4] tw:text-(--muted) tw:max-[720px]:text-[9px]">
+        Create beautiful Instagram carousel posts with ease.
+      </span>
+    </div>
+
+    <div className="adcta tw:ml-auto tw:whitespace-nowrap tw:rounded-[10px] tw:bg-(--text) tw:px-3.5 tw:py-[7px] tw:text-[11px] tw:font-bold tw:text-(--bg) tw:max-[720px]:px-[9px] tw:max-[720px]:py-1.5 tw:max-[720px]:text-[9px]">
+      Try Now ↗
+    </div>
+  </a>
+</div>
+
+
             </div>
 
             <SettingsModal
@@ -1033,6 +1097,13 @@ export default function Hero({ category: routeCategory }: { category: Category }
                 boardStyle={boardStyle}
                 onBoardStyle={(style) => { setBoardStyle(style); try { localStorage.setItem('sudoku-board', style); } catch {} }}
             />
+            {adReason && (
+                <AdInterstitial
+                    reason={adReason}
+                    onClose={() => setAdReason(null)}
+                    onReward={completeAdReward}
+                />
+            )}
         </div>
     );
 }
