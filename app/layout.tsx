@@ -30,6 +30,11 @@ export const metadata: Metadata = {
     },
 
     manifest: '/site.webmanifest',
+    appleWebApp: {
+        capable: true,
+        title: 'Sudokuzz',
+        statusBarStyle: 'default',
+    },
 };
 
 
@@ -37,14 +42,15 @@ export const viewport: Viewport = {
     width: 'device-width',
     initialScale: 1,
     viewportFit: 'cover',
-    themeColor: '#000000'
+    // Keep browser/status-bar chrome light even when the puzzle uses Dark.
+    themeColor: '#f6f7fb'
 };
 
 // Runs before first paint: puts the saved theme (or the Dark default) on
 // <html> so the whole page never flashes in the wrong palette. Only
 // 'light' is preserved from storage; anything else (including the removed
 // 'mono'/'midnight' values) resolves to Dark.
-const THEME_INIT = `(()=>{let t='dark';try{if(localStorage.getItem('sudoku-theme')==='light')t='light'}catch(e){}document.documentElement.dataset.theme=t;document.querySelector('meta[name="theme-color"]')?.setAttribute('content',t==='light'?'#f6f7fb':'#000000')})();`;
+const THEME_INIT = `(()=>{let t='dark';try{if(localStorage.getItem('sudoku-theme')==='light')t='light'}catch(e){}document.documentElement.dataset.theme=t})();`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
     return (

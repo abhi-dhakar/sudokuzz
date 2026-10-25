@@ -145,11 +145,12 @@ and emoji use the device's fallback fonts.
 
 Mobile and desktop both start with each variant's default grid (usually 9×9).
 Larger grids remain available in the grid selector. The default theme remains
-Dark; choose Light in Settings on mobile. The root background, native-control
-color scheme, and browser theme-color follow the selected theme. Notched devices
-use safe-area padding. Browser/OS support still determines whether the browser
-actually honors theme-color; installed-app launch colors use the manifest's Dark
-default before the saved theme loads.
+Dark; choose Light in Settings on mobile. The game and native-control color scheme follow the selected theme. Browser
+chrome and the canvas behind notch/safe-area padding stay light in both themes
+so dark battery and notification icons remain readable. iOS installed apps use
+the default status-bar style rather than a black/translucent overlay. Browser/OS
+support determines whether theme-color is honored; icon colors cannot be forced
+by a website. Installed-app splash backgrounds retain the Dark default.
 
 Before deployment:
 

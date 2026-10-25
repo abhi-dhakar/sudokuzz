@@ -30,7 +30,9 @@ for (const [engine, device] of [[chromium, devices['Pixel 7']], [webkit, devices
             assert.ok(metrics.loadedFont, `${route}: bundled font loaded`);
             assert.ok(metrics.digitSize >= 7, `${route}: digits have usable size`);
             assert.equal(metrics.overflow, false, `${route}: no horizontal overflow`);
-            assert.equal(metrics.themeColor, '#000000');
+            assert.equal(metrics.themeColor, '#f6f7fb');
+            assert.equal(await page.locator('html').evaluate(el => getComputedStyle(el).backgroundColor), 'rgb(246, 247, 251)');
+            assert.equal(await page.locator('meta[name="apple-mobile-web-app-status-bar-style"]').getAttribute('content'), 'default');
             assert.equal(metrics.colorScheme, 'dark');
         }
         await page.getByRole('button', { name: 'Open settings', exact: true }).click();
