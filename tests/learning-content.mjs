@@ -21,8 +21,12 @@ for(const path of ['/', '/classic','/killer','/diagonal','/alphabet','/windoku',
  assert.equal(await page.locator('h1').evaluate(e=>getComputedStyle(e).fontSize),'45px','heading styles are present');
 
  assert.ok((await page.locator('meta[name="description"]').getAttribute('content')).length>80);
- const structuredData=JSON.parse(await page.locator('script[type="application/ld+json"]').textContent());
- assert.equal(structuredData['@type'],'FAQPage');assert.equal(structuredData.mainEntity.length,3);
+ // Pages carry several JSON-LD blocks (FAQPage plus WebSite/BreadcrumbList).
+ const blocks=await page.locator('script[type="application/ld+json"]').allTextContents();
+ const parsed=blocks.map(raw=>JSON.parse(raw));
+ const structuredData=parsed.find(block=>block['@type']==='FAQPage');
+ assert.ok(structuredData,'FAQPage structured data is present');
+ assert.equal(structuredData.mainEntity.length,3);
  const firstCopy=await page.locator('.lesson-copy').nth(0).boundingBox(),firstBoard=await page.locator('.lesson-figure').nth(0).boundingBox();
  assert.ok(firstCopy.x<firstBoard.x,'first lesson text on left');
  const secondCopy=await page.locator('.lesson-copy').nth(1).boundingBox(),secondBoard=await page.locator('.lesson-figure').nth(1).boundingBox();

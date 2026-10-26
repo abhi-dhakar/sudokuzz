@@ -1,3 +1,6 @@
+import { useI18n } from './I18nProvider';
+import { format } from '@/lib/i18n/format';
+
 /**
  * First-load animation: a mini 9×9 Sudoku board whose digits pop in along a
  * diagonal wave while a highlight sweeps across the grid — CSS-only (the
@@ -14,9 +17,11 @@ const SOLUTION = Array.from({ length: 81 }, (_, i) => {
 // Deterministic, puzzle-like spread of givens (~60% of cells filled).
 const isGiven = (i: number) => ((i * 37 + 11) % 10) < 6;
 
-export default function LoadingBoard({ label }: { label: string }) {
+export default function LoadingBoard({ name }: { name: string }) {
+    const { t } = useI18n();
+    const label = format(t.loading.preparing, { name });
     return (
-        <div className="loading-board tw:flex tw:flex-col tw:items-center tw:gap-6" role="status" aria-label={`Preparing your ${label} puzzle`}>
+        <div className="loading-board tw:flex tw:flex-col tw:items-center tw:gap-6" role="status" aria-label={label}>
             <div className="tw:relative tw:w-[min(66vw,280px)] tw:overflow-hidden tw:rounded-[14px] tw:border-[3px] tw:border-(--line-hard) tw:bg-(--board-bg) tw:shadow-[0_30px_70px_rgba(0,0,0,0.45)] tw:sm:w-[300px]" aria-hidden="true">
                 <div className="tw:grid tw:grid-cols-9">
                     {SOLUTION.map((digit, i) => {
@@ -46,7 +51,7 @@ export default function LoadingBoard({ label }: { label: string }) {
                 <div className="tw:pointer-events-none tw:absolute tw:inset-y-0 tw:w-1/2 tw:bg-[linear-gradient(100deg,transparent,rgba(255,255,255,0.09),transparent)] tw:animate-[loaderSweep_1.9s_ease-in-out_infinite]" />
             </div>
             <p className="tw:flex tw:items-baseline tw:gap-1 tw:text-sm tw:font-medium tw:tracking-[.3px] tw:text-(--val-color)" aria-hidden="true">
-                Preparing your {label} puzzle
+                {label}
                 {[0, 1, 2].map((d) => (
                     <span key={d} className="tw:animate-[loaderDot_1.2s_ease-in-out_infinite]" style={{ animationDelay: `${d * 160}ms` }}>.</span>
                 ))}

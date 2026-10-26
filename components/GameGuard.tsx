@@ -3,6 +3,7 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { useRouter } from 'next/navigation';
+import { useI18n } from './I18nProvider';
 
 const HISTORY_INDEX = '__sudokuzzHistoryIndex';
 type Action = () => void;
@@ -25,6 +26,8 @@ function indexedState(state: unknown, index: number) {
 /** Shared across routes so links and browser history use the same discard guard. */
 export function GameGuardProvider({ children }: { children: ReactNode }) {
     const router = useRouter();
+    const { t } = useI18n();
+    const leaveStrings = t.guard;
     const startedRef = useRef(false);
     const pendingRef = useRef<Action | null>(null);
     const historyIndexRef = useRef(0);
@@ -174,12 +177,12 @@ export function GameGuardProvider({ children }: { children: ReactNode }) {
                     <div className="leave-icon tw:mb-6 tw:grid tw:size-[52px] tw:place-items-center tw:rounded-2xl tw:border tw:border-[color-mix(in_srgb,var(--accent)_30%,transparent)] tw:bg-[color-mix(in_srgb,var(--accent)_12%,transparent)] tw:text-(--accent)" aria-hidden="true">
                         <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v6m0 4h.01"/></svg>
                     </div>
-                    <span className="leave-eyebrow tw:mb-2.5 tw:block tw:text-[10px] tw:font-bold tw:tracking-[1.8px] tw:text-(--accent)">GAME IN PROGRESS</span>
-                    <h2 id="leave-title" className="tw:mb-3 tw:text-[23px] tw:leading-[1.3] tw:tracking-[-.5px] tw:max-[480px]:text-[21px]">Leave your current game?</h2>
-                    <p id="leave-description" className="tw:text-sm tw:leading-[1.8] tw:text-(--text) tw:opacity-65">You’ve already started this puzzle. If you leave now, your progress will be lost.</p>
+                    <span className="leave-eyebrow tw:mb-2.5 tw:block tw:text-[10px] tw:font-bold tw:tracking-[1.8px] tw:text-(--accent)">{leaveStrings.eyebrow}</span>
+                    <h2 id="leave-title" className="tw:mb-3 tw:text-[23px] tw:leading-[1.3] tw:tracking-[-.5px] tw:max-[480px]:text-[21px]">{leaveStrings.title}</h2>
+                    <p id="leave-description" className="tw:text-sm tw:leading-[1.8] tw:text-(--text) tw:opacity-65">{leaveStrings.body}</p>
                     <div className="leave-actions tw:mt-[26px] tw:flex tw:gap-2.5">
-                        <button ref={keepPlayingRef} className="leave-stay tw:flex-1 tw:cursor-pointer tw:rounded-[11px] tw:border tw:border-(--stroke) tw:bg-(--glass) tw:px-2.5 tw:py-3 tw:text-[13px] tw:font-semibold tw:text-(--text) tw:transition-[filter_.15s] tw:hover:brightness-110 tw:focus-visible:outline-2 tw:focus-visible:outline-(--accent) tw:focus-visible:outline-offset-[3px]" onClick={cancel}>Keep playing</button>
-                        <button className="leave-confirm tw:flex-1 tw:cursor-pointer tw:rounded-[11px] tw:border tw:border-transparent tw:bg-(--accent) tw:px-2.5 tw:py-3 tw:text-[13px] tw:font-semibold tw:text-white tw:transition-[filter_.15s] tw:hover:brightness-115 tw:focus-visible:outline-2 tw:focus-visible:outline-(--accent) tw:focus-visible:outline-offset-[3px]" onClick={leave}>Leave game</button>
+                        <button ref={keepPlayingRef} className="leave-stay tw:flex-1 tw:cursor-pointer tw:rounded-[11px] tw:border tw:border-(--stroke) tw:bg-(--glass) tw:px-2.5 tw:py-3 tw:text-[13px] tw:font-semibold tw:text-(--text) tw:transition-[filter_.15s] tw:hover:brightness-110 tw:focus-visible:outline-2 tw:focus-visible:outline-(--accent) tw:focus-visible:outline-offset-[3px]" onClick={cancel}>{leaveStrings.keepPlaying}</button>
+                        <button className="leave-confirm tw:flex-1 tw:cursor-pointer tw:rounded-[11px] tw:border tw:border-transparent tw:bg-(--accent) tw:px-2.5 tw:py-3 tw:text-[13px] tw:font-semibold tw:text-white tw:transition-[filter_.15s] tw:hover:brightness-115 tw:focus-visible:outline-2 tw:focus-visible:outline-(--accent) tw:focus-visible:outline-offset-[3px]" onClick={leave}>{leaveStrings.leaveGame}</button>
                     </div>
                 </div>
             </div>,

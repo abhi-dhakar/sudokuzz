@@ -1,10 +1,12 @@
 'use client';
 
 import { useTheme } from './ThemeContext';
+import { useI18n } from './I18nProvider';
 import { FOCUS_RING } from './uiClasses';
 
 export default function ThemeToggle() {
     const { theme, setTheme } = useTheme();
+    const { t } = useI18n();
     const isLight = theme === 'light';
     const nextTheme = isLight ? 'dark' : 'light';
 
@@ -12,8 +14,8 @@ export default function ThemeToggle() {
         <button
             type="button"
             aria-pressed={isLight}
-            aria-label={`${nextTheme === 'light' ? 'Light' : 'Dark'} theme`}
-            title={isLight ? 'Light' : 'Dark'}
+            aria-label={nextTheme === 'light' ? t.themeToggle.lightTheme : t.themeToggle.darkTheme}
+            title={isLight ? t.themeToggle.light : t.themeToggle.dark}
             onClick={() => setTheme(nextTheme)}
             className={`theme-toggle ${FOCUS_RING} tw:flex tw:h-[32px] tw:w-[54px] tw:shrink-0 tw:cursor-pointer tw:items-center tw:rounded-full tw:border tw:border-(--stroke) tw:p-[3px] tw:transition-colors tw:duration-200 ${isLight ? 'tw:justify-end tw:bg-[#dbe6ff]' : 'tw:justify-start tw:bg-[#292929]'}`}
         >

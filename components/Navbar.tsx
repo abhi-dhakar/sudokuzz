@@ -4,14 +4,16 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { FOCUS_RING, ACCENT_SURFACE, GRADIENT_TEXT } from './uiClasses';
 import ThemeToggle from './ThemeToggle';
-export type Category = 'classic' | 'killer' | 'diagonal' | 'alphabet' | 'windoku' | 'samurai';
-export const CATEGORIES: { id: Category; label: string }[] = [
- { id: 'classic', label: 'Classic' }, { id: 'killer', label: 'Killer' },
- { id: 'diagonal', label: 'Diagonal' }, { id: 'alphabet', label: 'Alphabet' },
- { id: 'windoku', label: 'Windoku' }, { id: 'samurai', label: 'Samurai' }
-];
+import LocaleSwitcher from './LocaleSwitcher';
+import { useI18n } from './I18nProvider';
+import { CATEGORIES, type Category } from '@/lib/i18n/config';
+
+export { CATEGORIES };
+export type { Category };
+
 export function Navbar({ category, onSelectCategory }: { category: Category; onSelectCategory?: (category: Category) => void }) {
  const router = useRouter();
+ const { t, href } = useI18n();
  const [expanded, setExpanded] = useState(false);
  const [full, setFull] = useState(false);
  useEffect(() => { const update = () => setFull(!!document.fullscreenElement); document.addEventListener('fullscreenchange', update); return () => document.removeEventListener('fullscreenchange', update); }, []);
@@ -25,10 +27,10 @@ export function Navbar({ category, onSelectCategory }: { category: Category; onS
 
  useEffect(() => {
    CATEGORIES.forEach(c => {
-     try { router.prefetch(`/${c.id}`); } catch {}
+     try { router.prefetch(href(`/${c}`)); } catch {}
    });
-   try { router.prefetch('/'); } catch {}
- }, [router]);
+   try { router.prefetch(href('/')); } catch {}
+ }, [router, href]);
 
  const iconBtn = 'btn-icon tw:grid tw:size-8 tw:place-items-center tw:rounded-lg tw:border tw:border-(--stroke) tw:bg-(--glass) tw:text-(--text) tw:leading-none tw:transition-[.15s] tw:hover:border-(--accent) tw:hover:bg-white/[.12] tw:max-[720px]:hidden';
  const navCat = (on: boolean) => `nav-cat ${FOCUS_RING} tw:cursor-pointer tw:whitespace-nowrap tw:rounded-lg tw:border tw:border-transparent tw:px-[13px] tw:py-1.5 tw:text-[15px] tw:font-semibold tw:tracking-[.8px] tw:text-(--text) tw:no-underline tw:transition-[.15s] tw:min-[721px]:max-[1080px]:px-[7px] tw:min-[721px]:max-[1080px]:text-xs tw:min-[721px]:max-[1080px]:tracking-normal tw:max-[720px]:px-2.5 tw:max-[720px]:text-[11px] ${on ? `on ${ACCENT_SURFACE} tw:text-white tw:opacity-100` : 'tw:opacity-70 tw:hover:bg-white/[.06] tw:hover:opacity-100'}`;
@@ -38,31 +40,32 @@ export function Navbar({ category, onSelectCategory }: { category: Category; onS
    window.dispatchEvent(new CustomEvent('sudokuzz:select-category', { detail: cat }));
  };
 
- return <nav className="navbar tw:sticky tw:top-0 tw:z-30 tw:flex tw:h-(--navh) tw:items-center tw:gap-[18px] tw:border-b tw:border-(--panel-border) tw:bg-(--panel-bg) tw:px-4 tw:backdrop-blur-[10px] tw:min-[721px]:max-[1080px]:gap-2.5 tw:min-[721px]:max-[1080px]:px-2.5 tw:max-[720px]:gap-3 tw:max-[720px]:border tw:max-[720px]:px-3.5" aria-label="Main navigation">
-   <Link href="/" scroll={false} prefetch={true} onClick={() => handleCatClick('classic')} className={`nav-logo group tw:group ${FOCUS_RING} tw:flex tw:items-center tw:gap-[9px] tw:no-underline tw:max-[720px]:gap-2.5`} aria-label="Sudokuzz home">
+ return <nav className="navbar tw:sticky tw:top-0 tw:z-30 tw:flex tw:h-(--navh) tw:items-center tw:gap-[18px] tw:border-b tw:border-(--panel-border) tw:bg-(--panel-bg) tw:px-4 tw:backdrop-blur-[10px] tw:min-[721px]:max-[1080px]:gap-2.5 tw:min-[721px]:max-[1080px]:px-2.5 tw:max-[720px]:gap-3 tw:max-[720px]:border tw:max-[720px]:px-3.5" aria-label={t.nav.main}>
+   <Link href={href('/')} scroll={false} prefetch={true} onClick={() => handleCatClick('classic')} className={`nav-logo group tw:group ${FOCUS_RING} tw:flex tw:min-w-0 tw:items-center tw:gap-[9px] tw:no-underline tw:max-[720px]:gap-2.5`} aria-label={t.nav.home}>
      <img className="logo-mini tw:size-[26px] tw:rounded-lg tw:object-contain tw:transition-transform tw:duration-300 tw:ease-out tw:group-hover:rotate-90 tw:group-focus-visible:rotate-90 tw:max-[720px]:size-[34px]" src="/logo.png" alt="" />
-     <b className={`${GRADIENT_TEXT} tw:text-xl tw:tracking-[.4px] tw:max-[720px]:bg-none tw:max-[720px]:text-(--text) tw:max-[720px]:text-xl tw:max-[720px]:tracking-[-.3px]`}>Sudokuzz</b>
+     <b className={`${GRADIENT_TEXT} tw:text-xl tw:tracking-[.4px] tw:max-[720px]:bg-none tw:max-[720px]:text-(--text) tw:max-[720px]:text-xl tw:max-[720px]:tracking-[-.3px] tw:max-[360px]:truncate`}>Sudokuzz</b>
    </Link>
    <div className="nav-cats tw:flex tw:flex-1 tw:justify-center tw:gap-1 tw:max-[720px]:hidden">
      {CATEGORIES.map(c => (
        <Link
-         key={c.id}
-         href={`/${c.id}`}
+         key={c}
+         href={href(`/${c}`)}
          scroll={false}
          prefetch={true}
-         className={navCat(category === c.id)}
-         aria-current={category === c.id ? 'page' : undefined}
-         onClick={() => handleCatClick(c.id)}
+         className={navCat(category === c)}
+         aria-current={category === c ? 'page' : undefined}
+         onClick={() => handleCatClick(c)}
        >
-         {c.label}
+         {t.nav.categories[c]}
        </Link>
      ))}
    </div>
    <div className="nav-right tw:ml-auto tw:flex tw:flex-none tw:items-center tw:gap-2.5 tw:max-[720px]:gap-2">
-     <button className={`${iconBtn} ${FOCUS_RING}`} title={full || expanded ? 'Exit fullscreen' : 'Fullscreen'} aria-label="Toggle fullscreen" onClick={toggleFullscreen}>
+     <button className={`${iconBtn} ${FOCUS_RING}`} title={full || expanded ? t.nav.exitFullscreen : t.nav.fullscreen} aria-label={t.nav.fullscreen} onClick={toggleFullscreen}>
        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d={full || expanded ? 'M3 8h5V3m8 0v5h5M3 16h5v5m8 0v-5h5' : 'M8 3H3v5m13-5h5v5M3 16v5h5m8 0h5v-5'} /></svg>
      </button>
-     <button className={`btn-icon mobile-settings ${FOCUS_RING} tw:grid tw:size-8 tw:place-items-center tw:rounded-lg tw:border tw:border-(--stroke) tw:bg-(--glass) tw:text-(--text) tw:leading-none tw:transition-[.15s] tw:hover:border-(--accent) tw:hover:bg-white/[.12] tw:max-[720px]:size-[38px] tw:max-[720px]:rounded-xl`} title="Settings" aria-label="Open settings" onClick={() => window.dispatchEvent(new Event('sudokuzz:open-settings'))}>
+     <LocaleSwitcher />
+     <button className={`btn-icon mobile-settings ${FOCUS_RING} tw:grid tw:size-8 tw:place-items-center tw:rounded-lg tw:border tw:border-(--stroke) tw:bg-(--glass) tw:text-(--text) tw:leading-none tw:transition-[.15s] tw:hover:border-(--accent) tw:hover:bg-white/[.12] tw:max-[720px]:size-[38px] tw:max-[720px]:rounded-xl`} title={t.nav.settings} aria-label={t.nav.openSettings} onClick={() => window.dispatchEvent(new Event('sudokuzz:open-settings'))}>
        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
      </button>
      <ThemeToggle />
