@@ -1,6 +1,8 @@
 'use client';
 
 import type { ShuffleGlyph } from './usePuzzleShuffle';
+import { useI18n } from './I18nProvider';
+import { format } from '@/lib/i18n/format';
 import {
     cellClasses,
     valClasses,
@@ -56,12 +58,13 @@ export default function Cell({
     shuffleGlyph,
     onClick
 }: CellProps) {
+    const { t } = useI18n();
     const hasNotes = !v && notes.some(Boolean);
     return (
         <div
             className={cellClasses({ style, right, bottom, given, wrong, sel, peer, same, diag, windoku, cage, samurai })}
             role="gridcell"
-            aria-label={`Row and column cell ${i + 1}${valChar ? `, ${valChar}` : ', empty'}`}
+            aria-label={`${format(t.game.cellLabel, { index: i + 1 })}${valChar ? format(t.game.cellValue, { value: valChar }) : t.game.cellEmpty}`}
             aria-selected={sel}
             onClick={onClick}
             title={given ? 'Given' : 'Cell'}

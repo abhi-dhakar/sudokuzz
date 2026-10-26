@@ -10,8 +10,13 @@ import LoadingBoard from './LoadingBoard';
 import AdInterstitial, { type AdReason } from './AdInterstitial';
 import { boardGridClasses, type BoardStyle } from './boardStyles';
 import { FOCUS_RING, ACCENT_SURFACE, GRADIENT_TEXT } from './uiClasses';
+import { useI18n } from './I18nProvider';
+import { format } from '@/lib/i18n/format';
+import { GAME_SNAPSHOT_EVENT, readGameSnapshot, writeGameSnapshot } from '@/lib/gameSnapshot';
+import type { Dictionary } from '@/lib/i18n/types';
 
-export type Category = 'classic' | 'killer' | 'diagonal' | 'alphabet' | 'windoku' | 'samurai';
+import { CATEGORIES, type Category } from '@/lib/i18n/config';
+export type { Category };
 export type GridSize = '4x4' | '6x6' | '9x9' | '12x12' | '16x16' | '5-grid';
 export type Diff = 'easy' | 'medium' | 'hard' | 'expert';
 export type { BoardStyle } from './boardStyles';
@@ -95,8 +100,8 @@ function getCharset(category: Category, n: number): string {
     return '123456789'.slice(0, n);
 }
 
-function gridDisplayLabel(gs: GridSize): string {
-    if (gs === '5-grid') return '5-Grid';
+function gridDisplayLabel(gs: GridSize, t: Dictionary): string {
+    if (gs === '5-grid') return t.game.fiveGrid;
     return gs.replace('x', '×');
 }
 
@@ -225,6 +230,19 @@ function getDiagonalCells(n: number): Set<number> {
         cells.add(i * n + (n - 1 - i));
     }
     return cells;
+}
+
+/**
+ * A snapshot is only restored when it still matches the route and has the
+ * shape this build expects (guards against stale/foreign session data).
+ */
+function isRestorable(value: unknown, category: Category): value is GameState {
+    if (!value || typeof value !== 'object') return false;
+    const s = value as GameState;
+    if (s.category !== category) return false;
+    if (!Array.isArray(s.val) || !Array.isArray(s.sol) || !Array.isArray(s.given)) return false;
+    if (s.category === 'samurai') return !!s.samuraiData && Array.isArray(s.samuraiData.grids) && s.samuraiData.grids.length === 5;
+    return s.val.length > 0 && s.val.length === s.sol.length && s.val.length === s.given.length;
 }
 
 function freshState(category: Category): GameState {
@@ -542,6 +560,7 @@ const SEG_BTN = `seg-button ${FOCUS_RING} tw:h-[34px] tw:min-w-0 tw:cursor-point
 const SEG_ON = `on tw:border-transparent tw:font-bold tw:text-white ${ACCENT_SURFACE} tw:shadow-[0_4px_14px_color-mix(in_srgb,var(--accent)_30%,transparent)] tw:hover:border-transparent tw:hover:bg-(--accent) tw:hover:text-white`;
 
 export default function Hero({ category: routeCategory }: { category: Category }) {
+    const { t, href } = useI18n();
     const [st, setSt] = useState<GameState>(() => freshState(routeCategory));
     const [readyCategory, setReadyCategory] = useState<Category | null>(null);
     const [prevCategory, setPrevCategory] = useState<Category>(routeCategory);
@@ -597,6 +616,14 @@ export default function Hero({ category: routeCategory }: { category: Category }
         return () => window.removeEventListener('sudokuzz:open-settings', openSettings);
     }, []);
 
+    // Hand the current puzzle to the next document when the player switches
+    // language, so an untouched board is not replaced by a new puzzle.
+    useEffect(() => {
+        const save = () => writeGameSnapshot(stRef.current);
+        window.addEventListener(GAME_SNAPSHOT_EVENT, save);
+        return () => window.removeEventListener(GAME_SNAPSHOT_EVENT, save);
+    }, []);
+
     const boardRef = useRef<HTMLDivElement>(null);
     const boardShellRef = useRef<HTMLDivElement>(null);
     const padWrapRef = useRef<HTMLDivElement>(null);
@@ -606,7 +633,12 @@ export default function Hero({ category: routeCategory }: { category: Category }
     useEffect(() => {
         if (readyCategory !== null) return;
         const frame = requestAnimationFrame(() => {
-            setSt(generatePuzzle(freshState(routeCategory)));
+            const saved = readGameSnapshot<GameState>();
+            if (isRestorable(saved, routeCategory)) {
+                setSt(saved);
+            } else {
+                setSt(generatePuzzle(freshState(routeCategory)));
+            }
             setReadyCategory(routeCategory);
             setPrevCategory(routeCategory);
         });
@@ -753,15 +785,15 @@ export default function Hero({ category: routeCategory }: { category: Category }
     // On category changes we fall through and keep rendering the whole
     // hero with the previous board; the board shell shows a small
     // overlay until the new puzzle is ready (see boardSwitching below).
-    if (initialLoading) return <div className="app loading-game tw:flex tw:h-[calc(100dvh-var(--navh))] tw:min-h-[calc(100dvh-var(--navh))] tw:items-center tw:justify-center" aria-live="polite" aria-busy="true"><LoadingBoard label={CATEGORY_CONFIG[routeCategory].name} /></div>;
+    if (initialLoading) return <div className="app loading-game tw:flex tw:h-[calc(100dvh-var(--navh))] tw:min-h-[calc(100dvh-var(--navh))] tw:items-center tw:justify-center" aria-live="polite" aria-busy="true"><LoadingBoard name={t.nav.categories[routeCategory]} /></div>;
 
     const cfg = CATEGORY_CONFIG[st.category];
     const isSam = st.category === 'samurai';
     const count = isSam ? 9 : st.N;
     const diagSet = st.category === 'diagonal' ? getDiagonalCells(st.N) : new Set<number>();
     const windSet = st.category === 'windoku' ? getWindokuCells(st.N) : new Set<number>();
-    const modeLbl = `${gridDisplayLabel(st.gridSize)} · ${st.diff.charAt(0).toUpperCase() + st.diff.slice(1)} · ${cfg.name}`;
-    const padLbl = st.category === 'alphabet' ? 'Alphabet' : isSam ? 'Numbers' : cfg.name;
+    const modeLbl = [gridDisplayLabel(st.gridSize, t), t.difficulty[st.diff], t.nav.categories[st.category]].join(' · ');
+    const padLbl = st.category === 'alphabet' ? t.game.padAlphabet : isSam ? t.game.padNumbers : t.nav.categories[st.category];
 
     const emptyLeft = isSam
         ? st.samuraiData!.grids.reduce((acc, gd) => acc + gd.val.filter((v) => !v).length, 0)
@@ -882,20 +914,20 @@ export default function Hero({ category: routeCategory }: { category: Category }
     /* ---------- render ---------- */
     return (
         <div className="app tw:flex tw:h-[calc(100dvh-var(--navh))] tw:gap-(--gap) tw:p-(--pad) tw:max-[720px]:grid tw:max-[720px]:h-auto tw:max-[720px]:min-h-[calc(100dvh-var(--navh))] tw:max-[720px]:auto-rows-min tw:max-[720px]:grid-cols-[repeat(12,minmax(0,1fr))] tw:max-[720px]:items-stretch tw:max-[720px]:content-start tw:max-[720px]:gap-1.5 tw:max-[720px]:p-2.5">
-            <div className="mobile-selectors tw:hidden tw:max-[720px]:col-span-full tw:max-[720px]:row-[1] tw:max-[720px]:grid tw:max-[720px]:grid-cols-3 tw:max-[720px]:gap-[7px]" aria-label="Puzzle options">
+            <div className="mobile-selectors tw:hidden tw:max-[720px]:col-span-full tw:max-[720px]:row-[1] tw:max-[720px]:grid tw:max-[720px]:grid-cols-3 tw:max-[720px]:gap-[7px]" aria-label={t.game.puzzleOptions}>
                 <label className="mobile-select">
-                    <select className="mobile-select-input" aria-label="Category" value={st.category} onChange={(e) => { const next = e.target.value as Category; const link = document.querySelector<HTMLAnchorElement>(`.nav-cat[href=\"/${next}\"]`); if (link) link.click(); else window.location.href = next === 'classic' ? '/' : `/${next}`; }}>
-                        {(['classic', 'killer', 'diagonal', 'alphabet', 'windoku', 'samurai'] as Category[]).map((item) => <option key={item} value={item}>{CATEGORY_CONFIG[item].name}</option>)}
+                    <select className="mobile-select-input" aria-label={t.game.categoryLabel} value={st.category} onChange={(e) => { const next = e.target.value as Category; const link = document.querySelector<HTMLAnchorElement>(`.nav-cat[href="${href(`/${next}`)}"]`); if (link) link.click(); else window.location.href = href(`/${next}`); }}>
+                        {CATEGORIES.map((item) => <option key={item} value={item}>{t.nav.categories[item]}</option>)}
                     </select>
                 </label>
                 <label className="mobile-select">
-                    <select className="mobile-select-input" aria-label="Difficulty" value={st.diff} onChange={(e) => setDiff(e.target.value as Diff)}>
-                        {DIFFICULTIES.map((item) => <option key={item} value={item}>{item.charAt(0).toUpperCase() + item.slice(1)}</option>)}
+                    <select className="mobile-select-input" aria-label={t.game.difficultyLabel} value={st.diff} onChange={(e) => setDiff(e.target.value as Diff)}>
+                        {DIFFICULTIES.map((item) => <option key={item} value={item}>{t.difficulty[item]}</option>)}
                     </select>
                 </label>
                 <label className="mobile-select">
-                    <select className="mobile-select-input" aria-label="Grid size" value={st.gridSize} onChange={(e) => setGridSize(e.target.value as GridSize)}>
-                        {cfg.grids.map((item) => <option key={item} value={item}>{gridDisplayLabel(item)}</option>)}
+                    <select className="mobile-select-input" aria-label={t.game.gridSizeLabel} value={st.gridSize} onChange={(e) => setGridSize(e.target.value as GridSize)}>
+                        {cfg.grids.map((item) => <option key={item} value={item}>{gridDisplayLabel(item, t)}</option>)}
                     </select>
                 </label>
             </div>
@@ -907,7 +939,7 @@ export default function Hero({ category: routeCategory }: { category: Category }
         {/* Time */}
         <div className={`${TILE} tw:max-[720px]:col-[1/5] tw:max-[720px]:row-[2]`}>
             <b className={TILE_B}>{fmtTime(st.t)}</b>
-            <span className={TILE_SPAN}>Time</span>
+            <span className={TILE_SPAN}>{t.game.time}</span>
         </div>
 
         {/* Mistakes */}
@@ -918,13 +950,13 @@ export default function Hero({ category: routeCategory }: { category: Category }
             >
                 {st.mistakes}/{5 + mistakeAdClaims * 3}
             </b>
-            <span className={TILE_SPAN}>Mistakes</span>
+            <span className={TILE_SPAN}>{t.game.mistakes}</span>
         </div>
 
         {/* Empty */}
         <div className={`${TILE} tw:max-[720px]:hidden`}>
             <b id="left" className={TILE_B}>{emptyLeft}</b>
-            <span className={TILE_SPAN}>Empty</span>
+            <span className={TILE_SPAN}>{t.game.empty}</span>
         </div>
 
         <div className="lgroup tw:mt-auto tw:flex tw:flex-col tw:gap-1.5 tw:max-[720px]:contents">
@@ -935,7 +967,7 @@ export default function Hero({ category: routeCategory }: { category: Category }
                 <button
                     className={`${LBTN} ${MOBILE_ACTION} tw:max-[720px]:col-[1/4] tw:max-[720px]:!flex-row tw:max-[720px]:!items-center tw:max-[720px]:!justify-center tw:max-[720px]:!gap-1 tw:max-[720px]:!h-9 tw:max-[720px]:!min-h-0 tw:max-[720px]:!px-1 tw:max-[720px]:!py-1 tw:max-[720px]:!text-center tw:max-[720px]:whitespace-nowrap`}
                     id="undoBtn"
-                    title="Undo (Ctrl+Z)"
+                    title={t.game.undoTitle}
                     disabled={st.undoStack.length === 0}
                     onClick={undo}
                 >
@@ -943,13 +975,13 @@ export default function Hero({ category: routeCategory }: { category: Category }
                         <path d="M3 7v6h6" />
                         <path d="M21 17a9 9 0 0 0-15-6.7L3 13" />
                     </svg>
-                    <span>Undo</span>
+                    <span>{t.game.undo}</span>
                 </button>
 
                 <button
                     className={`${LBTN} ${MOBILE_ACTION} tw:max-[720px]:col-[4/7] tw:max-[720px]:!flex-row tw:max-[720px]:!items-center tw:max-[720px]:!justify-center tw:max-[720px]:!gap-1 tw:max-[720px]:!h-9 tw:max-[720px]:!min-h-0 tw:max-[720px]:!px-1 tw:max-[720px]:!py-1 tw:max-[720px]:!text-center tw:max-[720px]:whitespace-nowrap`}
                     id="redoBtn"
-                    title="Redo (Ctrl+Y)"
+                    title={t.game.redoTitle}
                     disabled={st.redoStack.length === 0}
                     onClick={redo}
                 >
@@ -957,7 +989,7 @@ export default function Hero({ category: routeCategory }: { category: Category }
                         <path d="M21 7v6h-6" />
                         <path d="M3 17a9 9 0 0 1 15-6.7L21 13" />
                     </svg>
-                    <span>Redo</span>
+                    <span>{t.game.redo}</span>
                 </button>
             </div>
 
@@ -965,33 +997,33 @@ export default function Hero({ category: routeCategory }: { category: Category }
             <button
                 className={`${LBTN} ${MOBILE_ACTION} tw:max-[720px]:col-[10/13] tw:max-[720px]:!flex-row tw:max-[720px]:!items-center tw:max-[720px]:!justify-center tw:max-[720px]:!gap-1 tw:max-[720px]:!h-9 tw:max-[720px]:!min-h-0 tw:max-[720px]:!px-1 tw:max-[720px]:!py-1 tw:max-[720px]:!text-center tw:max-[720px]:whitespace-nowrap`}
                 id="eraseBtn"
-                title="Erase (Del)"
+                title={t.game.eraseTitle}
                 onClick={erase}
             >
                 <svg className="tw:size-[15px] tw:shrink-0 tw:max-[720px]:!size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                     <path d="M4 16 14 6a2 2 0 0 1 3 0l4 4a2 2 0 0 1 0 3l-7 7H8z" />
                     <path d="M6 20h14" />
                 </svg>
-                <span>Erase</span>
+                <span>{t.game.erase}</span>
             </button>
 
             {/* Notes */}
             <button
                 className={`${LBTN}${st.noteMode ? ` ${LBTN_ON}` : ''} ${MOBILE_ACTION} tw:max-[720px]:col-[7/10] tw:max-[720px]:!flex-row tw:max-[720px]:!items-center tw:max-[720px]:!justify-center tw:max-[720px]:!gap-1 tw:max-[720px]:!h-9 tw:max-[720px]:!min-h-0 tw:max-[720px]:!px-1 tw:max-[720px]:!py-1 tw:max-[720px]:!text-center tw:max-[720px]:whitespace-nowrap`}
                 id="noteBtn"
-                title="Notes (N)"
+                title={t.game.notesTitle}
                 onClick={toggleNotes}
             >
                 <svg className="tw:size-[15px] tw:shrink-0 tw:max-[720px]:!size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                     <path d="M12 20h9" />
                     <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z" />
                 </svg>
-                <span>Notes</span>
+                <span>{t.game.notes}</span>
                 <em
                     className="badge tw:absolute tw:-top-[5px] tw:-right-[3px] tw:rounded-[7px] tw:bg-(--text) tw:px-1 tw:text-[8px] tw:font-extrabold tw:text-(--bg) tw:max-[720px]:right-[-2px] tw:max-[720px]:text-[9px]"
                     style={{ display: st.noteMode ? 'block' : 'none' }}
                 >
-                    ON
+                    {t.game.noteOn}
                 </em>
             </button>
 
@@ -999,7 +1031,7 @@ export default function Hero({ category: routeCategory }: { category: Category }
             <button
                 className={`${LBTN} tw:max-[720px]:col-[9/13] tw:max-[720px]:row-[2] tw:max-[720px]:min-h-11 tw:max-[720px]:w-auto tw:max-[720px]:flex-col tw:max-[720px]:gap-0.5 tw:max-[720px]:rounded-xl tw:max-[720px]:py-[3px] tw:max-[720px]:text-[12px] tw:max-[720px]:font-semibold tw:max-[720px]:normal-case tw:max-[720px]:tracking-normal`}
                 id="hintBtn"
-                title={st.hints > 0 ? 'Hint (H)' : 'Visit sponsor'}
+                title={st.hints > 0 ? t.game.hintTitle : t.game.hintSponsorTitle}
                 onClick={hint}
                 disabled={st.done}
             >
@@ -1008,9 +1040,9 @@ export default function Hero({ category: routeCategory }: { category: Category }
                     <path d="M10 22h4" />
                     <path d="M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z" />
                 </svg>
-                Hint
+                {t.game.hint}
                 <em className="badge tw:absolute tw:-top-[5px] tw:-right-[3px] tw:rounded-[10px] tw:bg-green-500 tw:px-1.5 tw:py-0.5 tw:text-[12px] tw:font-extrabold tw:text-white tw:max-[720px]:top-0 tw:max-[720px]:right-0 tw:max-[720px]:text-[10px]">
-                    {st.hints > 0 ? st.hints : 'Ad'}
+                    {st.hints > 0 ? st.hints : t.game.ad}
                 </em>
             </button>
 
@@ -1018,14 +1050,14 @@ export default function Hero({ category: routeCategory }: { category: Category }
             <button
                 className={`${LBTN} tw:max-[720px]:hidden`}
                 id="settingsBtn"
-                title="Settings"
+                title={t.game.settings}
                 onClick={() => setSettingsOpen(true)}
             >
                 <svg className="tw:size-[15px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                     <circle cx="12" cy="12" r="3" />
                     <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
                 </svg>
-                Settings
+                {t.game.settings}
             </button>
         </div>
     </div>
@@ -1034,7 +1066,7 @@ export default function Hero({ category: routeCategory }: { category: Category }
 
             {/* Board (hero gameplay) */}
             <div className="mid tw:flex tw:basis-(--board) tw:items-start tw:justify-center tw:max-[720px]:col-span-full tw:max-[720px]:row-[3] tw:max-[720px]:h-(--board) tw:max-[720px]:w-(--board) tw:max-[720px]:flex-none tw:max-[720px]:items-stretch tw:max-[720px]:justify-self-center">
-                <div className={`board-shell${shuffle.active ? ' is-shuffling' : ''} tw:relative tw:h-(--board) tw:w-(--board) tw:max-h-full tw:max-w-full`} ref={boardShellRef} aria-busy={shuffle.active || boardSwitching} aria-label="Sudoku puzzle" onPointerDownCapture={shuffle.skip}>
+                <div className={`board-shell${shuffle.active ? ' is-shuffling' : ''} tw:relative tw:h-(--board) tw:w-(--board) tw:max-h-full tw:max-w-full`} ref={boardShellRef} aria-busy={shuffle.active || boardSwitching} aria-label={t.game.sudokuPuzzle} onPointerDownCapture={shuffle.skip}>
                     {isSam ? (
                         <>
                             <div className="board tw:hidden" ref={boardRef} />
@@ -1051,18 +1083,23 @@ export default function Hero({ category: routeCategory }: { category: Category }
                         </div>
                     )}
                     {boardSwitching && (
-                        <div className="board-switching tw:absolute tw:inset-0 tw:z-[5] tw:grid tw:place-items-center tw:rounded-xl tw:bg-(--win-bg) tw:text-sm tw:text-(--val-color) tw:backdrop-blur-[3px]" aria-live="polite">Preparing your puzzle…</div>
+                        <div className="board-switching tw:absolute tw:inset-0 tw:z-[5] tw:grid tw:place-items-center tw:rounded-xl tw:bg-(--win-bg) tw:text-sm tw:text-(--val-color) tw:backdrop-blur-[3px]" aria-live="polite">{t.game.preparingPuzzle}</div>
                     )}
                     {st.done && (
                         <div className="win show tw:absolute tw:inset-0 tw:z-[5] tw:grid tw:place-items-center tw:rounded-xl tw:bg-(--win-bg) tw:text-center tw:backdrop-blur-[6px] tw:animate-[pop_.35s_ease]">
                             <div>
-                                <h2 className={`tw:text-[30px] ${GRADIENT_TEXT}`}>Puzzle Solved!</h2>
+                                <h2 className={`tw:text-[30px] ${GRADIENT_TEXT}`}>{t.game.solved}</h2>
                                 <p id="winTxt" className="tw:mx-0 tw:my-2 tw:mb-4 tw:text-(--muted)">
-                                    {isSam
-                                        ? `Samurai 5-Grid · ${st.diff} · solved in ${fmtTime(st.t)} with ${st.mistakes} mistakes.`
-                                        : `${gridDisplayLabel(st.gridSize)} · ${st.diff} · solved in ${fmtTime(st.t)} with ${st.mistakes} mistakes.`}
+                                    {format(t.game.solvedSummary, {
+                                        size: isSam
+                                            ? `${t.nav.categories.samurai} ${t.game.fiveGrid}`
+                                            : gridDisplayLabel(st.gridSize, t),
+                                        difficulty: t.difficulty[st.diff],
+                                        time: fmtTime(st.t),
+                                        mistakes: st.mistakes,
+                                    })}
                                 </p>
-                                <button className={`newgame ${FOCUS_RING} tw:cursor-pointer tw:rounded-xl tw:border-0 tw:bg-(--accent) tw:px-[26px] tw:py-2.5 tw:text-[13px] tw:font-bold tw:text-white tw:shadow-[0_12px_26px_color-mix(in_srgb,var(--accent)_32%,transparent)] tw:transition-[.15s] tw:hover:-translate-y-0.5 tw:hover:brightness-110`} onClick={newGame}>Play Again</button>
+                                <button className={`newgame ${FOCUS_RING} tw:cursor-pointer tw:rounded-xl tw:border-0 tw:bg-(--accent) tw:px-[26px] tw:py-2.5 tw:text-[13px] tw:font-bold tw:text-white tw:shadow-[0_12px_26px_color-mix(in_srgb,var(--accent)_32%,transparent)] tw:transition-[.15s] tw:hover:-translate-y-0.5 tw:hover:brightness-110`} onClick={newGame}>{t.game.playAgain}</button>
                             </div>
                         </div>
                     )}
@@ -1078,7 +1115,7 @@ export default function Hero({ category: routeCategory }: { category: Category }
 
     <section className="card tw:flex tw:flex-none tw:flex-col tw:gap-3.5 tw:rounded-[14px] tw:border tw:border-(--stroke) tw:bg-(--glass) tw:p-3 tw:max-[720px]:hidden">
         <div className="tw:flex tw:flex-col tw:gap-1.5">
-            <div className="lbl tw:text-[10.5px] tw:font-semibold tw:uppercase tw:tracking-[1.3px] tw:text-(--muted)">Grid Size</div>
+            <div className="lbl tw:text-[10.5px] tw:font-semibold tw:uppercase tw:tracking-[1.3px] tw:text-(--muted)">{t.game.gridSize}</div>
             <div className="seg tw:grid tw:gap-1.5" id="sizeSeg" style={{ gridTemplateColumns: `repeat(${cfg.grids.length}, minmax(0, 1fr))` }}>
                 {cfg.grids.map((g) => (
                     <button
@@ -1088,14 +1125,14 @@ export default function Hero({ category: routeCategory }: { category: Category }
                         className={`${SEG_BTN}${st.gridSize === g ? ` ${SEG_ON} tw:!border-(--accent) tw:!shadow-none tw:!text-[16px] tw:!border-2` : ''}`}
                         onClick={() => setGridSize(g)}
                     >
-                        {gridDisplayLabel(g)}
+                        {gridDisplayLabel(g, t)}
                     </button>
                 ))}
             </div>
         </div>
 
         <div className="tw:flex tw:flex-col tw:gap-1.5">
-            <div className="lbl tw:text-[10.5px] tw:font-semibold tw:uppercase tw:tracking-[1.3px] tw:text-(--muted)">Difficulty</div>
+            <div className="lbl tw:text-[10.5px] tw:font-semibold tw:uppercase tw:tracking-[1.3px] tw:text-(--muted)">{t.game.difficulty}</div>
             <div className="seg tw:grid tw:gap-1.5" id="diffSeg" style={{ gridTemplateColumns: 'repeat(4, minmax(0, 1fr))' }}>
                 {DIFFICULTIES.map((d) => (
                     <button
@@ -1105,7 +1142,7 @@ export default function Hero({ category: routeCategory }: { category: Category }
                         className={`${SEG_BTN}${st.diff === d ? ` ${SEG_ON} tw:!border-(--accent) tw:!shadow-none tw:!text-[16px] tw:!border-2` : ''}`}
                         onClick={() => setDiff(d)}
                     >
-                        {d.charAt(0).toUpperCase() + d.slice(1)}
+                        {t.difficulty[d]}
                     </button>
                 ))}
             </div>
@@ -1184,7 +1221,7 @@ style={{
 
 
 
-    {/* <button className={`newgame ${FOCUS_RING} tw:cursor-pointer tw:rounded-xl tw:border-0 tw:bg-(--accent) tw:px-2.5 tw:py-2.5 tw:text-[13px] tw:font-bold tw:text-white tw:shadow-[0_12px_26px_color-mix(in_srgb,var(--accent)_32%,transparent)] tw:transition-[.15s] tw:max-[720px]:col-span-full tw:max-[720px]:row-[6] tw:max-[720px]:rounded-xl tw:max-[720px]:px-[9px] tw:max-[720px]:py-[9px] tw:hover:-translate-y-0.5 tw:hover:brightness-110`} onClick={newGame}>＋ New Game</button> */}
+    {/* <button className={`newgame ${FOCUS_RING} tw:cursor-pointer tw:rounded-xl tw:border-0 tw:bg-(--accent) tw:px-2.5 tw:py-2.5 tw:text-[13px] tw:font-bold tw:text-white tw:shadow-[0_12px_26px_color-mix(in_srgb,var(--accent)_32%,transparent)] tw:transition-[.15s] tw:max-[720px]:col-span-full tw:max-[720px]:row-[6] tw:max-[720px]:rounded-xl tw:max-[720px]:px-[9px] tw:max-[720px]:py-[9px] tw:hover:-translate-y-0.5 tw:hover:brightness-110`} onClick={newGame}>{t.game.newGame}</button> */}
     
 <button
     className={`newgame ${FOCUS_RING} tw:cursor-pointer tw:rounded-xl tw:border-0 tw:bg-(--accent) tw:px-2.5 tw:py-2.5 tw:text-[13px] tw:font-bold tw:text-white tw:shadow-[0_12px_26px_color-mix(in_srgb,var(--accent)_32%,transparent)] tw:transition-[.15s] tw:hover:-translate-y-0.5 tw:hover:brightness-110 tw:max-[720px]:hidden`}
@@ -1194,7 +1231,7 @@ style={{
 </button>
 
 
-    <p className="hintline tw:flex-none tw:text-center tw:text-[10px] tw:leading-[1.5] tw:text-(--muted-2) tw:max-[720px]:hidden"><kbd className="tw:rounded-[5px] tw:border tw:border-white/[.12] tw:bg-white/[.08] tw:px-1 tw:py-px tw:text-[9px]">↑↓←→</kbd> move · <kbd className="tw:rounded-[5px] tw:border tw:border-white/[.12] tw:bg-white/[.08] tw:px-1 tw:py-px tw:text-[9px]">1-9 / A-P</kbd> fill · <kbd className="tw:rounded-[5px] tw:border tw:border-white/[.12] tw:bg-white/[.08] tw:px-1 tw:py-px tw:text-[9px]">Del</kbd> erase · <kbd className="tw:rounded-[5px] tw:border tw:border-white/[.12] tw:bg-white/[.08] tw:px-1 tw:py-px tw:text-[9px]">N</kbd> notes · <kbd className="tw:rounded-[5px] tw:border tw:border-white/[.12] tw:bg-white/[.08] tw:px-1 tw:py-px tw:text-[9px]">H</kbd> hint</p>
+    <p className="hintline tw:flex-none tw:text-center tw:text-[10px] tw:leading-[1.5] tw:text-(--muted-2) tw:max-[720px]:hidden"><kbd className="tw:rounded-[5px] tw:border tw:border-white/[.12] tw:bg-white/[.08] tw:px-1 tw:py-px tw:text-[9px]">↑↓←→</kbd> {t.game.hintLine.move} · <kbd className="tw:rounded-[5px] tw:border tw:border-white/[.12] tw:bg-white/[.08] tw:px-1 tw:py-px tw:text-[9px]">1-9 / A-P</kbd> {t.game.hintLine.fill} · <kbd className="tw:rounded-[5px] tw:border tw:border-white/[.12] tw:bg-white/[.08] tw:px-1 tw:py-px tw:text-[9px]">Del</kbd> {t.game.hintLine.erase} · <kbd className="tw:rounded-[5px] tw:border tw:border-white/[.12] tw:bg-white/[.08] tw:px-1 tw:py-px tw:text-[9px]">N</kbd> {t.game.hintLine.notes} · <kbd className="tw:rounded-[5px] tw:border tw:border-white/[.12] tw:bg-white/[.08] tw:px-1 tw:py-px tw:text-[9px]">H</kbd> {t.game.hintLine.hint}</p>
 </aside>
 
 
@@ -1205,7 +1242,7 @@ style={{
   id="adBox"
 >
   <span className="adtag tw:absolute tw:left-[9px] tw:top-[0px] tw:z-[3] tw:rounded-[5px] tw:px-1.5 tw:py-0.5 tw:text-[8px] tw:uppercase tw:tracking-[1.3px] tw:text-(--ad-tag-color) tw:max-[720px]:text-[9px]">
-    Ad
+    {t.game.ad}
   </span>
 
   <a
@@ -1220,15 +1257,15 @@ style={{
 
     <div className="adtxt tw:min-w-0">
       <b className="tw:mb-0.5 tw:block tw:text-[13px] tw:font-bold tw:max-[720px]:text-[12px]">
-        SwipePost — Create Stunning Carousels
+        {t.ad.swipePostTitle}
       </b>
       <span className="tw:block tw:text-[10px] tw:leading-[1.4] tw:text-(--muted) tw:max-[720px]:text-[10px]">
-        Create beautiful Instagram carousel posts with ease.
+        {t.ad.swipePostBody}
       </span>
     </div>
 
     <div className="adcta tw:ml-auto tw:whitespace-nowrap tw:rounded-[10px] tw:bg-(--text) tw:px-3.5 tw:py-[7px] tw:text-[11px] tw:font-bold tw:text-(--bg) tw:max-[720px]:px-[9px] tw:max-[720px]:py-1.5 tw:max-[720px]:text-[10px]">
-      Try Now ↗
+      {t.ad.tryNow}
     </div>
   </a>
 </div>

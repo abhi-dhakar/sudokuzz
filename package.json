@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "node tests/functional.mjs && node tests/shuffle.mjs && node tests/game-guard.mjs && node tests/learning-content.mjs",
+    "test": "node tests/i18n-seo.mjs && node tests/functional.mjs && node tests/shuffle.mjs && node tests/game-guard.mjs && node tests/learning-content.mjs",
+    "test:i18n": "node tests/i18n-seo.mjs",
     "test:mobile": "node tests/mobile.mjs"
   },
   "dependencies": {

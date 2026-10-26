@@ -3,32 +3,29 @@
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { useTheme } from './ThemeContext';
-import { Navbar, CATEGORIES } from './Navbar';
+import { Navbar } from './Navbar';
 import Hero, { type Category } from './Hero';
+import { CATEGORIES, categoryFromPath, parsePath } from '@/lib/i18n/config';
 
 /**
- * Navbar + live game, rendered ONCE from the root layout (not per page).
- * Because the root layout never remounts on navigation, this surface —
- * navbar, sidebars, keypad, timer shell — stays mounted when the category
- * changes; only the route segment read here changes. Hero reacts to that
- * by regenerating just its board, instead of the whole hero being torn
- * down and rebuilt (previously each category page rendered its own
- * GameSurface, and `key={category}` forced a full remount).
- *
- * The theme itself is applied site-wide via <html data-theme>
- * (see ThemeContext/globals.css); the theme-* class is kept as a hook.
+ * Navbar + live game, rendered ONCE from the shell (not per page) so the
+ * puzzle survives navigation between categories and language variants that
+ * share a document. The URL prefix picks the locale (`/de/killer`) and the
+ * remaining path picks the puzzle variant; nothing is reset just because the
+ * locale prefix changes within the same layout.
  */
 export default function GameSurface() {
     const { theme } = useTheme();
     const pathname = usePathname();
     const previousPathname = useRef(pathname);
 
-    const segment = pathname?.split('/')[1] ?? '';
-    const isKnownRoute = pathname === '/' || CATEGORIES.some(c => c.id === segment);
-    const routeCategory: Category = segment === '' ? 'classic' : (segment as Category);
+    const { path } = parsePath(pathname ?? '/');
+    const parsedCategory = categoryFromPath(path);
+    const isKnownRoute = parsedCategory !== null;
+    const routeCategory: Category = parsedCategory ?? 'classic';
     const [selectedCategory, setSelectedCategory] = useState<Category>(routeCategory);
 
-    // The game lives in the persistent root layout, so Next.js has no new
+    // The game lives in the persistent shell, so Next.js has no new
     // page-level element to scroll into view when a category route changes.
     // Scroll explicitly to the top for every category navigation.
     useEffect(() => {
@@ -42,7 +39,7 @@ export default function GameSurface() {
     useEffect(() => {
         const onSelect = (e: Event) => {
             const cat = (e as CustomEvent<Category>).detail;
-            if (cat && CATEGORIES.some(c => c.id === cat)) {
+            if (cat && CATEGORIES.includes(cat)) {
                 setSelectedCategory(cat);
                 window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
             }

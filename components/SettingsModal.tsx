@@ -1,7 +1,8 @@
 'use client';
 
-import { useTheme, THEMES, THEME_LABELS, THEME_PREVIEWS } from './ThemeContext';
+import { useTheme, THEMES, THEME_PREVIEWS } from './ThemeContext';
 import { BOARD_STYLES, type BoardStyle } from './boardStyles';
+import { useI18n } from './I18nProvider';
 import { FOCUS_RING, GRADIENT_TEXT } from './uiClasses';
 
 interface SettingsModalProps {
@@ -23,38 +24,40 @@ const MINI_VARIANT: Record<BoardStyle, string> = {
 
 export default function SettingsModal({ open, onClose, boardStyle, onBoardStyle }: SettingsModalProps) {
     const { theme, setTheme } = useTheme();
+    const { t } = useI18n();
+    const s = t.settings;
 
     return (
         <div
             className={`modal-overlay${open ? ' show' : ''} tw:fixed tw:inset-0 tw:z-[100] tw:p-5 tw:bg-black/65 tw:backdrop-blur-[8px] ${open ? 'tw:flex tw:animate-[fadeIn_.25s_ease]' : 'tw:hidden'}`}
             onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
         >
-            <div className="modal tw:max-h-[90vh] tw:w-full tw:max-w-[560px] tw:animate-[popIn_.3s_ease] tw:overflow-y-auto tw:rounded-[22px] tw:border tw:border-(--panel-border) tw:bg-(--panel-bg) tw:p-6 tw:shadow-[0_30px_80px_rgba(0,0,0,0.6)] tw:backdrop-blur-[20px]" role="dialog" aria-modal="true" aria-label="Game settings" onClick={(e) => e.stopPropagation()}>
+            <div className="modal tw:max-h-[90vh] tw:w-full tw:max-w-[560px] tw:animate-[popIn_.3s_ease] tw:overflow-y-auto tw:rounded-[22px] tw:border tw:border-(--panel-border) tw:bg-(--panel-bg) tw:p-6 tw:shadow-[0_30px_80px_rgba(0,0,0,0.6)] tw:backdrop-blur-[20px]" role="dialog" aria-modal="true" aria-label={s.dialogLabel} onClick={(e) => e.stopPropagation()}>
                 <div className="modal-head tw:mb-5 tw:flex tw:items-center tw:justify-between">
-                    <h2 className={`tw:text-[22px] ${GRADIENT_TEXT}`}>⚙ Settings</h2>
-                    <button className={`modal-close ${FOCUS_RING} tw:grid tw:size-8 tw:place-items-center tw:rounded-full tw:border tw:border-(--stroke) tw:bg-(--glass) tw:text-(--text) tw:hover:border-transparent tw:hover:bg-(--text) tw:hover:text-(--bg)`} aria-label="Close settings" onClick={onClose}>✕</button>
+                    <h2 className={`tw:text-[22px] ${GRADIENT_TEXT}`}>⚙ {s.title}</h2>
+                    <button className={`modal-close ${FOCUS_RING} tw:grid tw:size-8 tw:place-items-center tw:rounded-full tw:border tw:border-(--stroke) tw:bg-(--glass) tw:text-(--text) tw:hover:border-transparent tw:hover:bg-(--text) tw:hover:text-(--bg)`} aria-label={s.close} onClick={onClose}>✕</button>
                 </div>
 
                 <div className="modal-section tw:mb-[22px]">
-                    <span className="lbl tw:mb-2.5 tw:block tw:text-[9.5px] tw:uppercase tw:tracking-[1.3px] tw:text-(--muted)">Theme</span>
+                    <span className="lbl tw:mb-2.5 tw:block tw:text-[9.5px] tw:uppercase tw:tracking-[1.3px] tw:text-(--muted)">{s.theme}</span>
                     <div className="theme-grid tw:grid tw:grid-cols-[repeat(auto-fill,minmax(140px,1fr))] tw:gap-2.5 tw:max-[720px]:grid-cols-3">
-                        {THEMES.map((t) => (
+                        {THEMES.map((item) => (
                             <button
-                                key={t}
-                                className={`theme-opt ${FOCUS_RING} tw:cursor-pointer tw:rounded-xl tw:border-2 tw:bg-(--glass) tw:p-2.5 tw:text-center tw:transition-[.18s] tw:hover:-translate-y-0.5 tw:hover:border-(--accent) ${theme === t ? ' on tw:border-(--accent) tw:shadow-[0_0_0_2px_color-mix(in_srgb,var(--accent)_30%,transparent)]' : ' tw:border-(--stroke)'}`}
-                                onClick={() => setTheme(t)}
+                                key={item}
+                                className={`theme-opt ${FOCUS_RING} tw:cursor-pointer tw:rounded-xl tw:border-2 tw:bg-(--glass) tw:p-2.5 tw:text-center tw:transition-[.18s] tw:hover:-translate-y-0.5 tw:hover:border-(--accent) ${theme === item ? ' on tw:border-(--accent) tw:shadow-[0_0_0_2px_color-mix(in_srgb,var(--accent)_30%,transparent)]' : ' tw:border-(--stroke)'}`}
+                                onClick={() => setTheme(item)}
                             >
                                 <div className="theme-preview tw:mb-2 tw:flex tw:h-[46px] tw:overflow-hidden tw:rounded-lg">
-                                    {THEME_PREVIEWS[t].split(', ').map((c, k) => <div key={k} className="tw:flex-1" style={{ background: c }} />)}
+                                    {THEME_PREVIEWS[item].split(', ').map((c, k) => <div key={k} className="tw:flex-1" style={{ background: c }} />)}
                                 </div>
-                                <span className="tw:text-xs tw:font-semibold tw:text-(--text)">{THEME_LABELS[t]}</span>
+                                <span className="tw:text-xs tw:font-semibold tw:text-(--text)">{s.themes[item]}</span>
                             </button>
                         ))}
                     </div>
                 </div>
 
                 <div className="modal-section">
-                    <span className="lbl tw:mb-2.5 tw:block tw:text-[9.5px] tw:uppercase tw:tracking-[1.3px] tw:text-(--muted)">Board Style</span>
+                    <span className="lbl tw:mb-2.5 tw:block tw:text-[9.5px] tw:uppercase tw:tracking-[1.3px] tw:text-(--muted)">{s.boardStyle}</span>
                     <div className="board-grid tw:grid tw:grid-cols-[repeat(auto-fill,minmax(130px,1fr))] tw:gap-2.5 tw:max-[720px]:grid-cols-3">
                         {BOARD_STYLES.map((bs) => (
                             <button
@@ -65,7 +68,7 @@ export default function SettingsModal({ open, onClose, boardStyle, onBoardStyle 
                                 <div className={`${MINI_BASE} ${MINI_VARIANT[bs]}`}>
                                     {[0, 1, 2, 3, 4, 5, 6, 7, 8].map((_, k) => <div key={k} />)}
                                 </div>
-                                <span className="tw:text-xs tw:font-semibold tw:text-(--text)">{bs.charAt(0).toUpperCase() + bs.slice(1)}</span>
+                                <span className="tw:text-xs tw:font-semibold tw:text-(--text)">{s.styles[bs]}</span>
                             </button>
                         ))}
                     </div>

@@ -22,6 +22,8 @@ npm start
 
 ## Pages
 
+English (default, unprefixed URLs):
+
 - `/` — Classic selected by default, with home content
 - `/classic`
 - `/killer`
@@ -30,26 +32,45 @@ npm start
 - `/windoku`
 - `/samurai`
 
-Invalid category paths return Next.js's 404 page. Category pages are statically generated and have their own titles.
+Localized (same seven pages in each language):
+
+- `/de`, `/de/classic`, `/de/killer`, … (German)
+- `/fr`, `/fr/classic`, … (French)
+- `/es`, `/es/classic`, … (Spanish)
+- `/ja`, `/ja/classic`, … (Japanese)
+
+`/en` and `/en/<variant>` also answer, but they canonicalise to the unprefixed English URLs so exactly one English URL stays indexable. Invalid category paths return Next.js's 404 page. Every page is statically generated with its own metadata.
+
+See [Internationalization and SEO](#internationalization-and-seo) for the URL policy, hreflang rules and production setup.
 
 ## Structure
 
-- `app/layout.tsx` — root layout; persistent ThemeProvider and GameSurface (rendered once here, so the hero never remounts on category changes)
-- `app/page.tsx` — homepage
-- `app/[category]/page.tsx` — all category routes
+- `app/(en)/layout.tsx`, `app/(de)/layout.tsx`, … — one root layout per locale (App Router route groups); each renders the shared shell with the correct `<html lang>`
+- `app/(en)/page.tsx`, `app/(en)/[category]/page.tsx` — English home and category routes
+- `app/(de)/de/…`, `app/(fr)/fr/…`, `app/(es)/es/…`, `app/(ja)/ja/…` — localized home and category routes
+- `app/(en)/en/…` — `/en` aliases that canonicalise to the unprefixed English URLs
+- `app/sitemap.xml/route.ts`, `app/robots.txt/route.ts` — sitemap with hreflang alternates and robots file
+- `components/SiteShell.tsx` — shared `<html>`/`<body>` shell, providers and the persistent game surface
+- `components/I18nProvider.tsx` — locale + typed dictionary context for client components
+- `components/LocaleSwitcher.tsx` — accessible language menu in the navbar (real links, works without JS)
+- `lib/i18n/config.ts` — locales, categories, URL helpers, hreflang and site-origin resolution
+- `lib/i18n/dictionaries/*.ts` — typed UI dictionary per language (English is the source of truth)
+- `lib/i18n/content/*.ts` — translated ruler/lesson/fact/FAQ copy per variant
+- `lib/i18n/metadata.ts`, `lib/i18n/jsonld.ts` — metadata, canonical/hreflang and JSON-LD builders
+- `lib/gameSnapshot.ts` — hands an untouched puzzle over when the language changes
 - `app/globals.css` — Tailwind v4 imports, a minimal base reset, design-token variables for the three themes, game-shell/fullscreen scope rules, and keyframes
 - `postcss.config.mjs` — Tailwind v4 PostCSS compilation
 - `components/CategoryLayout.tsx` — server-rendered page composition (learning content + footer; the game lives in the root layout)
 - `components/GameSurface.tsx` — themed client-side navbar and gameplay surface; reads the category from the pathname, so switching categories only regenerates the board in the already-mounted hero
-- `components/Navbar.tsx` — category links, fullscreen, theme circles
+- `components/Navbar.tsx` — localized category links, language menu, fullscreen, settings, theme
 - `components/Hero.tsx` — shared dynamic Sudoku gameplay and puzzle engine
 - `components/Cell.tsx` — reusable cell
 - `components/boardStyles.ts` — Tailwind class builders for board styles and every cell state/variant
 - `components/uiClasses.ts` — shared Tailwind utility strings (focus ring, gradients)
 - `components/SettingsModal.tsx` — theme and board-style settings
-- `components/PageContent.tsx` — server-rendered category guides, facts, FAQs, and FAQPage structured data
+- `components/PageContent.tsx` — server-rendered localized guides, strategies, facts, FAQs and structured data
 - `components/TeachingBoard.tsx` — static, accessible rule illustrations with highlighted cells and regions
-- `lib/learning-content.ts` — original instructional copy and page-specific SEO metadata
+- `lib/learning-content.ts` — original English instructional copy (imported by `lib/i18n/content/en.ts`)
 - `components/Footer.tsx` — shared footer
 - `lib/variant-solutions.json` — validated diagonal and Windoku solution seeds
 
@@ -172,3 +193,67 @@ browser chrome metadata, and rotation. Set `BASE_URL` to test a deployed preview
 Also check real iOS Safari / Android Chrome, including landscape, opening game
 selectors, scrolling with the address bar collapsed, and relaunching an installed
 app. Browser emulation cannot fully verify device browser chrome or safe areas.
+
+## Internationalization and SEO
+
+### Languages and URL policy
+
+| Language | URL prefix | Canonical example |
+| --- | --- | --- |
+| English (default) | none | `/classic` |
+| German | `/de` | `/de/classic` |
+| French | `/fr` | `/fr/classic` |
+| Spanish | `/es` | `/es/classic` |
+| Japanese | `/ja` | `/ja/classic` |
+
+- English keeps the unprefixed URLs that already existed, so indexed URLs and inbound links do not change.
+- `/en` and `/en/<variant>` are aliases: they render in English and point their canonical tag at the unprefixed URL. They are excluded from the sitemap and from hreflang so there is one English URL per page.
+- Every localized page declares a self-referencing canonical, and every equivalent page links to the other four languages plus `x-default` (the English page).
+- Each locale lives in its own App Router route group, which is what makes the server-rendered `<html lang>` correct for crawlers and screen readers.
+- URL translation is intentionally not localised (no `/de/killer-sudoku`): one stable, language-independent path per puzzle keeps redirects and canonical handling simple.
+
+### Translations
+
+- UI strings live in `lib/i18n/dictionaries/{en,de,fr,es,ja}.ts` and are typed by `lib/i18n/types.ts`; a missing key is a TypeScript error.
+- Guide copy (intro, rule, three illustrated lessons, three facts, three FAQs per variant) lives in `lib/i18n/content/*.ts`.
+- Components never hard-code user-facing text. Client components read the dictionary through `useI18n()`; server components call `getDictionary(locale)`.
+- Brand names (`Sudokuzz`, `SwipePost`), puzzle symbols/digits, grid values and internal identifiers are not translated.
+- English remains the fallback if a locale is ever missing from the registry, and `format()` leaves unknown `{tokens}` untouched.
+
+### Metadata, structured data and crawl files
+
+- Unique title, meta description, canonical, Open Graph (`og:locale`, `og:url`, alternates) and Twitter `summary` card per page and language.
+- `WebSite` + `WebApplication` JSON-LD on the homepages; `FAQPage` on every guide (mirrors the visible FAQ); `BreadcrumbList` on variant pages (mirrors the visible breadcrumb).
+- `/sitemap.xml` lists the 35 canonical URLs (7 pages × 5 languages) with `xhtml:link` alternates and `x-default`, and matches the `<head>` annotations exactly.
+- `/robots.txt` allows crawling of every public path (including the JS/CSS needed to render the game) and advertises the sitemap.
+- Pages are server-rendered, so headings, lessons, facts and FAQs are crawlable without JavaScript.
+
+### Production setup (required)
+
+1. Set `NEXT_PUBLIC_SITE_URL` to the production origin, e.g. `NEXT_PUBLIC_SITE_URL=https://www.example.com` (see `.env.example`). Nothing is hard-coded.
+   - Canonical and hreflang URLs become fully qualified.
+   - Open Graph/Twitter image URLs (and `metadataBase`) are emitted.
+   - `/sitemap.xml` and `/robots.txt` use this origin instead of the request host.
+2. `npm run build && npm start`, then confirm `/robots.txt`, `/sitemap.xml`, `/`, `/de`, `/fr`, `/es`, `/ja` and `/en` all return 200.
+3. In Google Search Console, add the domain property (or the URL-prefix property for the exact origin), verify it with the provider's own verification method, then submit `https://<origin>/sitemap.xml`.
+4. Use the "International targeting" / hreflang report after Google has crawled the pages to confirm the reciprocal annotations. Search Console needs a few days of data before country/language impressions appear.
+5. No verification token, analytics ID or property is invented in this repository: verification and any analytics property must be created by the site owner. When analytics is added, keep the existing event names (`sudokuzz:*` custom events, `sudokuzz:theme-change`) and add locale/landing-page parameters so impressions, clicks, queries, country, landing page, language, puzzle starts and puzzle completions can be compared per market.
+
+### Verification
+
+```bash
+npm run build && npm start     # production build + server
+node tests/i18n-seo.mjs        # 35 localized pages: lang, title/description, canonical,
+                               # hreflang reciprocity, JSON-LD, sitemap, robots, 404s
+npx tsc --noEmit               # type check
+npx eslint .                   # lint
+npm test                       # SEO checks + the Playwright gameplay suites
+```
+
+`npm test` (and `npm run test:mobile`) need the Playwright browser binaries (`npx playwright install`). The SEO/i18n suite uses plain `fetch` and needs only the running server.
+
+### Known limitations
+
+- No production domain exists in the repository, so absolute URLs require `NEXT_PUBLIC_SITE_URL` as described above.
+- A language switch between locales is a document navigation (each locale has its own root layout). An untouched puzzle is handed over through `sessionStorage`; a puzzle that already has entries triggers the existing "Leave your current game?" guard first.
+- Google's FAQ rich results are limited to authoritative government/health sites; the FAQPage markup is still valid and useful for understanding the page, but no rich result is promised.

@@ -1,27 +1,23 @@
 import Link from 'next/link';
 import { FOCUS_RING, ACCENT_SURFACE, GRADIENT_TEXT } from './uiClasses';
-
-const PLAY_LINKS: [string, string][] = [
-    ['/classic', 'Classic'],
-    ['/killer', 'Killer'],
-    ['/diagonal', 'Diagonal'],
-    ['/alphabet', 'Alphabet'],
-    ['/windoku', 'Windoku'],
-    ['/samurai', 'Samurai']
-];
-
-const LEARN_LINKS: [string, string][] = [
-    ['#how-to-play', 'How to play'],
-    ['#facts', 'Variant facts'],
-    ['#controls', 'Controls & shortcuts'],
-    ['#faq', 'FAQ'],
-    ['#explore', 'Explore variants']
-];
+import { CATEGORIES, LOCALES, LOCALE_LABELS, localePath, type Locale } from '@/lib/i18n/config';
+import { format, getDictionary } from '@/lib/i18n';
 
 const linkClass = `${FOCUS_RING} tw:group/link tw:inline-flex tw:items-center tw:gap-1.5 tw:rounded-md tw:py-1 tw:text-sm tw:text-(--muted) tw:no-underline tw:transition-[color_.2s,transform_.2s] tw:hover:translate-x-0.5 tw:hover:text-(--text)`;
 const headingClass = 'tw:mb-3.5 tw:block tw:text-[11px] tw:font-bold tw:tracking-[1.8px] tw:text-(--muted-2) tw:uppercase';
+const languageLink = `${FOCUS_RING} tw:inline-flex tw:min-h-8 tw:items-center tw:rounded-md tw:px-1.5 tw:py-0.5 tw:text-sm tw:text-(--muted) tw:no-underline tw:hover:text-(--text)`;
 
-export default function Footer() {
+export default function Footer({ locale, path = '/' }: { locale: Locale; path?: string }) {
+    const t = getDictionary(locale).footer;
+    const playLinks = CATEGORIES.map((category) => [localePath(locale, `/${category}`), t.links[category]] as const);
+    const learnLinks: [string, string][] = [
+        ['#how-to-play', t.links.howToPlay],
+        ['#facts', t.links.facts],
+        ['#controls', t.links.controls],
+        ['#faq', t.links.faq],
+        ['#explore', t.links.explore],
+    ];
+
     return (
         <footer className="site-footer tw:mt-auto tw:bg-(--panel-bg) tw:backdrop-blur-[6px]">
             {/* accent hairline */}
@@ -30,25 +26,25 @@ export default function Footer() {
                 <div className="tw:grid tw:grid-cols-1 tw:gap-10 tw:min-[640px]:grid-cols-[1.4fr_1fr_1fr] tw:min-[640px]:gap-8 tw:lg:gap-14">
                     {/* Brand */}
                     <div className="footer-brand-block">
-                        <Link href="/" className={`nav-logo group tw:group ${FOCUS_RING} tw:inline-flex tw:items-center tw:gap-2.5 tw:rounded-lg tw:no-underline`} aria-label="Sudokuzz home">
+                        <Link href={localePath(locale, '/')} className={`nav-logo group tw:group ${FOCUS_RING} tw:inline-flex tw:items-center tw:gap-2.5 tw:rounded-lg tw:no-underline`} aria-label={getDictionary(locale).nav.home}>
                             <img className="logo-mini tw:size-[34px] tw:rounded-[10px] tw:object-contain tw:transition-transform tw:duration-300 tw:ease-out tw:group-hover:rotate-90 tw:group-focus-visible:rotate-90" src="/logo.png" alt="" />
                             <b className={`${GRADIENT_TEXT} tw:text-[22px] tw:font-extrabold tw:tracking-[.4px]`}>Sudokuzz</b>
                         </Link>
                         <p className="tw:mt-4 tw:max-w-[340px] tw:text-sm tw:leading-[1.75] tw:text-(--muted)">
-                            Six ways to play Sudoku — Classic, Killer, Diagonal, Alphabet, Windoku and Samurai. A little focus. A fresh perspective.
+                            {t.blurb}
                         </p>
-                        <div className="tw:mt-5 tw:flex tw:flex-wrap tw:gap-2" aria-label="At a glance">
-                            {['6 variants', '4 difficulties', 'Grids 4×4 – 16×16', '2 themes'].map((chip) => (
+                        <div className="tw:mt-5 tw:flex tw:flex-wrap tw:gap-2" aria-label={t.atAGlance}>
+                            {t.chips.map((chip) => (
                                 <span key={chip} className="tw:rounded-full tw:border tw:border-(--panel-border) tw:bg-(--glass) tw:px-2.5 tw:py-1 tw:text-[11px] tw:font-semibold tw:tracking-[.3px] tw:text-(--muted)">{chip}</span>
                             ))}
                         </div>
                     </div>
 
                     {/* Play */}
-                    <nav aria-label="Play a variant">
-                        <span className={headingClass}>Play</span>
+                    <nav aria-label={t.playAria}>
+                        <span className={headingClass}>{t.play}</span>
                         <ul className="tw:flex tw:flex-col tw:gap-1.5">
-                            {PLAY_LINKS.map(([href, label]) => (
+                            {playLinks.map(([href, label]) => (
                                 <li key={href}>
                                     <Link href={href} className={linkClass}>
                                         {label}
@@ -60,10 +56,10 @@ export default function Footer() {
                     </nav>
 
                     {/* Learn */}
-                    <nav aria-label="Learn Sudoku">
-                        <span className={headingClass}>Learn</span>
+                    <nav aria-label={t.learnAria}>
+                        <span className={headingClass}>{t.learn}</span>
                         <ul className="tw:flex tw:flex-col tw:gap-1.5">
-                            {LEARN_LINKS.map(([href, label]) => (
+                            {learnLinks.map(([href, label]) => (
                                 <li key={href}>
                                     <a href={href} className={linkClass}>
                                         {label}
@@ -75,13 +71,30 @@ export default function Footer() {
                     </nav>
                 </div>
 
+                {/* Language links: one crawlable link per locale for the current page */}
+                <nav aria-label={t.languages} className="footer-languages tw:mt-9 tw:flex tw:flex-wrap tw:items-center tw:gap-x-1 tw:gap-y-1 tw:border-t tw:border-(--panel-border) tw:pt-5">
+                    <span className={`${headingClass} tw:mb-0 tw:mr-2`}>{t.languages}</span>
+                    {LOCALES.map((item) => (
+                        <Link
+                            key={item}
+                            href={localePath(item, path)}
+                            hrefLang={item}
+                            lang={item}
+                            aria-current={item === locale ? 'true' : undefined}
+                            className={`${languageLink} ${item === locale ? 'tw:font-semibold tw:text-(--text)' : ''}`}
+                        >
+                            {LOCALE_LABELS[item]}
+                        </Link>
+                    ))}
+                </nav>
+
                 {/* Bottom bar */}
-                <div className="footer-bottom tw:mt-11 tw:flex tw:flex-wrap tw:items-center tw:justify-between tw:gap-4 tw:border-t tw:border-(--panel-border) tw:pt-6">
+                <div className="footer-bottom tw:mt-8 tw:flex tw:flex-wrap tw:items-center tw:justify-between tw:gap-4 tw:border-t tw:border-(--panel-border) tw:pt-6">
                     <div className="footer-note tw:text-xs tw:leading-relaxed tw:tracking-[.4px] tw:text-(--muted-2)">
-                        Sudokuzz &middot; &copy; {new Date().getFullYear()} &middot; Play, learn, and look at the board a little differently.
+                        {format(t.copyright, { year: new Date().getFullYear() })}
                     </div>
                     <a href="#gameplay" className={`${FOCUS_RING} ${ACCENT_SURFACE} tw:inline-flex tw:items-center tw:gap-2 tw:rounded-[10px] tw:px-4 tw:py-2.5 tw:text-[13px] tw:font-bold tw:text-white tw:no-underline tw:shadow-[0_10px_24px_color-mix(in_srgb,var(--accent)_28%,transparent)] tw:transition-[transform_.15s,filter_.15s] tw:hover:-translate-y-0.5 tw:hover:brightness-110`}>
-                        Back to the puzzle <span aria-hidden="true">↑</span>
+                        {t.backToPuzzle} <span aria-hidden="true">↑</span>
                     </a>
                 </div>
             </div>

@@ -65,6 +65,33 @@
         border-style: solid;
     }
 
+    /* Script-aware fallbacks: the bundled face is Latin-only, so Japanese
+       (and any other non-Latin text) resolves to fonts that ship with the
+       operating system instead of the browser's default serif. */
+    html[lang="ja"] body {
+        font-family: var(--font-inter), "Hiragino Sans", "Hiragino Kaku Gothic ProN",
+            "Noto Sans JP", "Yu Gothic", YuGothic, Meiryo, system-ui, sans-serif;
+    }
+
+    /* Long translated labels (German, French, Spanish, Japanese) must not
+       overflow the compact navigation between the mobile toolbar and the wide
+       desktop layout. */
+    @media (min-width: 721px) and (max-width: 1180px) {
+        html:not([lang="en"]) .nav-cat {
+            letter-spacing: 0;
+            padding-left: 6px;
+            padding-right: 6px;
+        }
+    }
+
+    /* Sidebar action labels: keep translated words on one line by tightening
+       tracking rather than clipping them. */
+    html:not([lang="en"]) .lbtn span {
+        letter-spacing: 0;
+        line-height: 1.15;
+        text-wrap: balance;
+    }
+
     @media (prefers-reduced-motion: reduce) {
         *,
         *::before,
