@@ -55,8 +55,10 @@ function backgroundClasses(o: CellStyleOptions): string {
         if (o.windoku) return 'tw:bg-[rgba(60,110,210,0.12)]';
         return 'tw:bg-transparent';
     }
-    if (o.wrong) return 'tw:bg-(--cell-wrong)';
-    if (o.sel) return 'tw:bg-(--cell-sel) tw:shadow-[inset_0_0_0_2px_var(--sel-ring)] tw:max-[720px]:shadow-[inset_0_0_0_2px_var(--accent)]';
+    if (o.wrong) return o.sel
+        ? 'tw:bg-(--cell-wrong) tw:shadow-[inset_0_0_0_2px_var(--sel-ring)]'
+        : 'tw:bg-(--cell-wrong)';
+    if (o.sel) return 'tw:bg-(--cell-sel) tw:shadow-[inset_0_0_0_2px_var(--sel-ring)]';
     if (o.same) return 'tw:bg-(--cell-same)';
     if (o.windoku && o.peer) return 'tw:bg-(--cell-windoku-peer)';
     if (o.peer) return 'tw:bg-(--cell-peer)';

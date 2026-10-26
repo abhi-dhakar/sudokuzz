@@ -39,7 +39,7 @@ export function Navbar({ category, onSelectCategory }: { category: Category; onS
    window.dispatchEvent(new CustomEvent('sudokuzz:select-category', { detail: cat }));
  };
 
- return <nav className="navbar tw:sticky tw:top-0 tw:z-30 tw:flex tw:h-(--navh) tw:items-center tw:gap-[18px] tw:border-b tw:border-(--panel-border) tw:bg-(--panel-bg) tw:px-4 tw:shadow-[0_4px_20px_rgba(0,0,0,0.3)] tw:backdrop-blur-[10px] tw:min-[721px]:max-[1080px]:gap-2.5 tw:min-[721px]:max-[1080px]:px-2.5 tw:max-[720px]:gap-3 tw:max-[720px]:rounded-t-[18px] tw:max-[720px]:border tw:max-[720px]:px-3.5" aria-label="Main navigation">
+ return <nav className="navbar tw:sticky tw:top-0 tw:z-30 tw:flex tw:h-(--navh) tw:items-center tw:gap-[18px] tw:border-b tw:border-(--panel-border) tw:bg-(--panel-bg) tw:px-4 tw:backdrop-blur-[10px] tw:min-[721px]:max-[1080px]:gap-2.5 tw:min-[721px]:max-[1080px]:px-2.5 tw:max-[720px]:gap-3 tw:max-[720px]:border tw:max-[720px]:px-3.5" aria-label="Main navigation">
    <Link href="/" scroll={false} prefetch={true} onClick={() => handleCatClick('classic')} className={`nav-logo group tw:group ${FOCUS_RING} tw:flex tw:items-center tw:gap-[9px] tw:no-underline tw:max-[720px]:gap-2.5`} aria-label="Sudokuzz home">
      <img className="logo-mini tw:size-[26px] tw:rounded-lg tw:object-contain tw:transition-transform tw:duration-300 tw:ease-out tw:group-hover:rotate-90 tw:group-focus-visible:rotate-90 tw:max-[720px]:size-[34px]" src="/logo.png" alt="" />
      <b className={`${GRADIENT_TEXT} tw:text-xl tw:tracking-[.4px] tw:max-[720px]:bg-none tw:max-[720px]:text-(--text) tw:max-[720px]:text-xl tw:max-[720px]:tracking-[-.3px]`}>Sudokuzz</b>
