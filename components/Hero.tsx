@@ -900,48 +900,137 @@ export default function Hero({ category: routeCategory }: { category: Category }
                 </label>
             </div>
             {/* Left sidebar */}
-            <div className="lbar tw:flex tw:min-h-0 tw:basis-(--leftw) tw:flex-col tw:gap-2 tw:max-[720px]:contents">
-                <div className="lcard tw:flex tw:min-h-0 tw:flex-1 tw:flex-col tw:gap-1.5 tw:overflow-hidden tw:rounded-2xl tw:border tw:border-(--panel-border) tw:bg-(--panel-bg) tw:px-[7px] tw:py-[9px] tw:shadow-[0_24px_55px_rgba(0,0,0,0.45)] tw:backdrop-blur-[10px] tw:max-[720px]:contents">
-                    <div className={`${TILE} tw:max-[720px]:col-[1/5] tw:max-[720px]:row-[2]`}><b className={TILE_B}>{fmtTime(st.t)}</b><span className={TILE_SPAN}>Time</span></div>
-                   <div className={`${TILE} tw:max-[720px]:col-[5/9] tw:max-[720px]:row-[2]`} id="mistTile">
-    <b
-        id="mist"
-        className={`${TILE_B}${st.mistakes > 5 + mistakeAdClaims * 3 ? ' tw:!text-red-500' : ' tw:text-(--text)'}`}
-    >
-        {st.mistakes}/{5 + mistakeAdClaims * 3}
-    </b>
-    <span className={TILE_SPAN}>Mistakes</span>
-</div>
-                    <div className={`${TILE} tw:max-[720px]:hidden`}><b id="left" className={TILE_B}>{emptyLeft}</b><span className={TILE_SPAN}>Empty</span></div>
-                    <div className="lgroup tw:mt-auto tw:flex tw:flex-col tw:gap-1.5 tw:max-[720px]:contents">
-                        <div className="sep tw:my-px tw:h-px tw:bg-white/[.08] tw:max-[720px]:hidden"></div>
-                        <div className="row2 tw:grid tw:grid-cols-2 tw:gap-1.5 tw:max-[720px]:contents">
-                            <button className={`${LBTN} ${MOBILE_ACTION} tw:max-[720px]:col-[1/4]`} id="undoBtn" title="Undo (Ctrl+Z)" disabled={st.undoStack.length === 0} onClick={undo}>
-                                <svg className="tw:size-[15px] tw:max-[720px]:size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 7v6h6" /><path d="M21 17a9 9 0 0 0-15-6.7L3 13" /></svg>Undo
-                            </button>
-                            <button className={`${LBTN} ${MOBILE_ACTION} tw:max-[720px]:col-[4/7]`} id="redoBtn" title="Redo (Ctrl+Y)" disabled={st.redoStack.length === 0} onClick={redo}>
-                                <svg className="tw:size-[15px] tw:max-[720px]:size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 7v6h-6" /><path d="M3 17a9 9 0 0 1 15-6.7L21 13" /></svg>Redo
-                            </button>
-                        </div>
-                        <button className={`${LBTN} ${MOBILE_ACTION} tw:max-[720px]:col-[10/13]`} id="eraseBtn" title="Erase (Del)" onClick={erase}>
-                            <svg className="tw:size-[15px] tw:max-[720px]:size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 16 14 6a2 2 0 0 1 3 0l4 4a2 2 0 0 1 0 3l-7 7H8z" /><path d="M6 20h14" /></svg>Erase
-                        </button>
-                        <button className={`${LBTN}${st.noteMode ? ` ${LBTN_ON}` : ''} ${MOBILE_ACTION} tw:max-[720px]:col-[7/10]`} id="noteBtn" title="Notes (N)" onClick={toggleNotes}>
-                            <svg className="tw:size-[15px] tw:max-[720px]:size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 20h9" /><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z" /></svg>Notes
-                            <em className="badge tw:absolute tw:-top-[5px] tw:-right-[3px] tw:rounded-[7px] tw:bg-(--text) tw:px-1 tw:text-[8px] tw:font-extrabold tw:text-(--bg) tw:max-[720px]:right-[-2px] tw:max-[720px]:text-[9px]" style={{ display: st.noteMode ? 'block' : 'none' }}>ON</em>
-                        </button>
-                        <button className={`${LBTN} tw:max-[720px]:col-[9/13] tw:max-[720px]:row-[2] tw:max-[720px]:min-h-11 tw:max-[720px]:w-auto tw:max-[720px]:flex-col tw:max-[720px]:gap-0.5 tw:max-[720px]:rounded-xl tw:max-[720px]:py-[3px] tw:max-[720px]:text-[12px] tw:max-[720px]:font-semibold tw:max-[720px]:normal-case tw:max-[720px]:tracking-normal`} id="hintBtn" title={st.hints > 0 ? 'Hint (H)' : 'Visit sponsor'} onClick={hint} disabled={st.done}>
-                            <svg className="tw:size-[15px] tw:max-[720px]:size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M9 18h6" /><path d="M10 22h4" /><path d="M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z" /></svg>Hint
-                           <em className="badge tw:absolute tw:-top-[5px] tw:-right-[3px] tw:rounded-[10px] tw:bg-green-500 tw:px-1.5 tw:py-0.5 tw:text-[12px] tw:font-extrabold tw:text-white tw:max-[720px]:top-0 tw:max-[720px]:right-0 tw:max-[720px]:text-[10px]">
-    {st.hints > 0 ? st.hints : 'Ad'}
-</em>
-                        </button>
-                        <button className={`${LBTN} tw:max-[720px]:hidden`} id="settingsBtn" title="Settings" onClick={() => setSettingsOpen(true)}>
-                            <svg className="tw:size-[15px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="3" /><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" /></svg>Settings
-                        </button>
-                    </div>
-                </div>
+          
+<div className="lbar tw:flex tw:min-h-0 tw:basis-(--leftw) tw:flex-col tw:gap-2 tw:max-[720px]:contents">
+    <div className="lcard tw:flex tw:min-h-0 tw:flex-1 tw:flex-col tw:gap-1.5 tw:overflow-hidden tw:rounded-2xl tw:border tw:border-(--panel-border) tw:bg-(--panel-bg) tw:px-[7px] tw:py-[9px] tw:shadow-[0_24px_55px_rgba(0,0,0,0.45)] tw:backdrop-blur-[10px] tw:max-[720px]:contents">
+
+        {/* Time */}
+        <div className={`${TILE} tw:max-[720px]:col-[1/5] tw:max-[720px]:row-[2]`}>
+            <b className={TILE_B}>{fmtTime(st.t)}</b>
+            <span className={TILE_SPAN}>Time</span>
+        </div>
+
+        {/* Mistakes */}
+        <div className={`${TILE} tw:max-[720px]:col-[5/9] tw:max-[720px]:row-[2]`} id="mistTile">
+            <b
+                id="mist"
+                className={`${TILE_B}${st.mistakes > 5 + mistakeAdClaims * 3 ? ' tw:!text-red-500' : ' tw:text-(--text)'}`}
+            >
+                {st.mistakes}/{5 + mistakeAdClaims * 3}
+            </b>
+            <span className={TILE_SPAN}>Mistakes</span>
+        </div>
+
+        {/* Empty */}
+        <div className={`${TILE} tw:max-[720px]:hidden`}>
+            <b id="left" className={TILE_B}>{emptyLeft}</b>
+            <span className={TILE_SPAN}>Empty</span>
+        </div>
+
+        <div className="lgroup tw:mt-auto tw:flex tw:flex-col tw:gap-1.5 tw:max-[720px]:contents">
+            <div className="sep tw:my-px tw:h-px tw:bg-white/[.08] tw:max-[720px]:hidden" />
+
+            {/* Undo and Redo */}
+            <div className="row2 tw:grid tw:grid-cols-2 tw:gap-1.5 tw:max-[720px]:contents">
+                <button
+                    className={`${LBTN} ${MOBILE_ACTION} tw:max-[720px]:col-[1/4] tw:max-[720px]:!flex-row tw:max-[720px]:!items-center tw:max-[720px]:!justify-start tw:max-[720px]:!gap-1.5 tw:max-[720px]:!h-9 tw:max-[720px]:!min-h-0 tw:max-[720px]:!px-2 tw:max-[720px]:!py-1 tw:max-[720px]:!text-left`}
+                    id="undoBtn"
+                    title="Undo (Ctrl+Z)"
+                    disabled={st.undoStack.length === 0}
+                    onClick={undo}
+                >
+                    <svg className="tw:size-[15px] tw:shrink-0 tw:max-[720px]:!size-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                        <path d="M3 7v6h6" />
+                        <path d="M21 17a9 9 0 0 0-15-6.7L3 13" />
+                    </svg>
+                    <span>Undo</span>
+                </button>
+
+                <button
+                    className={`${LBTN} ${MOBILE_ACTION} tw:max-[720px]:col-[4/7] tw:max-[720px]:!flex-row tw:max-[720px]:!items-center tw:max-[720px]:!justify-start tw:max-[720px]:!gap-1.5 tw:max-[720px]:!h-9 tw:max-[720px]:!min-h-0 tw:max-[720px]:!px-2 tw:max-[720px]:!py-1 tw:max-[720px]:!text-left`}
+                    id="redoBtn"
+                    title="Redo (Ctrl+Y)"
+                    disabled={st.redoStack.length === 0}
+                    onClick={redo}
+                >
+                    <svg className="tw:size-[15px] tw:shrink-0 tw:max-[720px]:!size-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                        <path d="M21 7v6h-6" />
+                        <path d="M3 17a9 9 0 0 1 15-6.7L21 13" />
+                    </svg>
+                    <span>Redo</span>
+                </button>
             </div>
+
+            {/* Erase */}
+            <button
+                className={`${LBTN} ${MOBILE_ACTION} tw:max-[720px]:col-[10/13] tw:max-[720px]:!flex-row tw:max-[720px]:!items-center tw:max-[720px]:!justify-start tw:max-[720px]:!gap-1.5 tw:max-[720px]:!h-9 tw:max-[720px]:!min-h-0 tw:max-[720px]:!px-2 tw:max-[720px]:!py-1 tw:max-[720px]:!text-left`}
+                id="eraseBtn"
+                title="Erase (Del)"
+                onClick={erase}
+            >
+                <svg className="tw:size-[15px] tw:shrink-0 tw:max-[720px]:!size-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M4 16 14 6a2 2 0 0 1 3 0l4 4a2 2 0 0 1 0 3l-7 7H8z" />
+                    <path d="M6 20h14" />
+                </svg>
+                <span>Erase</span>
+            </button>
+
+            {/* Notes */}
+            <button
+                className={`${LBTN}${st.noteMode ? ` ${LBTN_ON}` : ''} ${MOBILE_ACTION} tw:max-[720px]:col-[7/10] tw:max-[720px]:!flex-row tw:max-[720px]:!items-center tw:max-[720px]:!justify-start tw:max-[720px]:!gap-1.5 tw:max-[720px]:!h-9 tw:max-[720px]:!min-h-0 tw:max-[720px]:!px-2 tw:max-[720px]:!py-1 tw:max-[720px]:!text-left`}
+                id="noteBtn"
+                title="Notes (N)"
+                onClick={toggleNotes}
+            >
+                <svg className="tw:size-[15px] tw:shrink-0 tw:max-[720px]:!size-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M12 20h9" />
+                    <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z" />
+                </svg>
+                <span>Notes</span>
+                <em
+                    className="badge tw:absolute tw:-top-[5px] tw:-right-[3px] tw:rounded-[7px] tw:bg-(--text) tw:px-1 tw:text-[8px] tw:font-extrabold tw:text-(--bg) tw:max-[720px]:right-[-2px] tw:max-[720px]:text-[9px]"
+                    style={{ display: st.noteMode ? 'block' : 'none' }}
+                >
+                    ON
+                </em>
+            </button>
+
+            {/* Hint */}
+            <button
+                className={`${LBTN} tw:max-[720px]:col-[9/13] tw:max-[720px]:row-[2] tw:max-[720px]:min-h-11 tw:max-[720px]:w-auto tw:max-[720px]:flex-col tw:max-[720px]:gap-0.5 tw:max-[720px]:rounded-xl tw:max-[720px]:py-[3px] tw:max-[720px]:text-[12px] tw:max-[720px]:font-semibold tw:max-[720px]:normal-case tw:max-[720px]:tracking-normal`}
+                id="hintBtn"
+                title={st.hints > 0 ? 'Hint (H)' : 'Visit sponsor'}
+                onClick={hint}
+                disabled={st.done}
+            >
+                <svg className="tw:size-[15px] tw:max-[720px]:size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M9 18h6" />
+                    <path d="M10 22h4" />
+                    <path d="M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z" />
+                </svg>
+                Hint
+                <em className="badge tw:absolute tw:-top-[5px] tw:-right-[3px] tw:rounded-[10px] tw:bg-green-500 tw:px-1.5 tw:py-0.5 tw:text-[12px] tw:font-extrabold tw:text-white tw:max-[720px]:top-0 tw:max-[720px]:right-0 tw:max-[720px]:text-[10px]">
+                    {st.hints > 0 ? st.hints : 'Ad'}
+                </em>
+            </button>
+
+            {/* Settings */}
+            <button
+                className={`${LBTN} tw:max-[720px]:hidden`}
+                id="settingsBtn"
+                title="Settings"
+                onClick={() => setSettingsOpen(true)}
+            >
+                <svg className="tw:size-[15px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <circle cx="12" cy="12" r="3" />
+                    <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+                </svg>
+                Settings
+            </button>
+        </div>
+    </div>
+</div>
+
 
             {/* Board (hero gameplay) */}
             <div className="mid tw:flex tw:basis-(--board) tw:items-start tw:justify-center tw:max-[720px]:col-span-full tw:max-[720px]:row-[3] tw:max-[720px]:h-(--board) tw:max-[720px]:w-(--board) tw:max-[720px]:flex-none tw:max-[720px]:items-stretch tw:max-[720px]:justify-self-center">
@@ -1023,28 +1112,86 @@ export default function Hero({ category: routeCategory }: { category: Category }
         </div>
     </section>
 
-    <section className="card grow tw:flex tw:min-h-0 tw:flex-1 tw:flex-col tw:gap-[7px] tw:rounded-[14px] tw:border tw:border-(--stroke) tw:bg-(--glass) tw:p-2.5 tw:max-[720px]:col-span-full tw:max-[720px]:row-[5] tw:max-[720px]:border-0 tw:max-[720px]:bg-transparent tw:max-[720px]:p-0">
-        <div className="lbl tw:text-[9.5px] tw:uppercase tw:tracking-[1.3px] tw:text-(--muted) tw:max-[720px]:hidden" id="padLbl">{padLbl}</div>
-        <div className="padwrap tw:flex tw:min-h-0 tw:flex-1 tw:items-center tw:justify-center tw:max-[720px]:block" id="padWrap" ref={padWrapRef}>
-            <div className="pad tw:grid tw:justify-center tw:gap-1.5 tw:content-center tw:max-[720px]:w-full tw:max-[720px]:grid-cols-8! tw:max-[720px]:gap-[7px]" id="pad" ref={padRef}>
-                {range(count).map((v) => {
-                    const n = v + 1;
-                    const placed = isSam
-                        ? st.samuraiData!.grids.reduce((acc, gd) => acc + gd.val.filter((x, i) => x === n && x === gd.sol[i]).length, 0)
-                        : st.val.filter((x, idx) => x === n && x === st.sol[idx]).length;
-                    const total = isSam ? 45 : count;
-                    const done = placed >= total;
-                    return (
-                        <button key={n} className={`key ${FOCUS_RING} tw:relative tw:grid tw:h-(--ks) tw:w-(--ks) tw:place-items-center tw:rounded-[11px] tw:border tw:border-white/[.09] tw:[background:var(--key-bg)] tw:font-bold tw:text-(--text) tw:text-[calc(var(--ks)*0.42)] tw:transition-[.13s] tw:active:translate-y-0 tw:hover:-translate-y-0.5 tw:hover:border-(--accent) tw:hover:shadow-[0_8px_18px_rgba(0,0,0,0.35)] tw:max-[720px]:aspect-[1/0.88] tw:max-[720px]:h-auto tw:max-[720px]:w-full tw:max-[720px]:rounded-xl tw:max-[720px]:border-[color-mix(in_srgb,var(--accent)_24%,var(--panel-border))] tw:max-[720px]:bg-[linear-gradient(180deg,color-mix(in_srgb,var(--panel-bg)_78%,var(--accent)_12%),var(--bg))] tw:max-[720px]:text-[clamp(16px,5vw,23px)] ${done ? ' done tw:pointer-events-none tw:opacity-[.26]' : ''}`} data-v={n} onClick={() => place(n)}>
-                            {st.CH[n - 1]}<i className="tw:absolute tw:bottom-px tw:right-1 tw:not-italic tw:text-[8px] tw:text-(--muted-2) tw:max-[720px]:hidden">{total - placed > 0 ? total - placed : '✓'}</i>
-                        </button>
-                    );
-                })}
-            </div>
-        </div>
-    </section>
+    
 
-    <button className={`newgame ${FOCUS_RING} tw:cursor-pointer tw:rounded-xl tw:border-0 tw:bg-(--accent) tw:px-2.5 tw:py-2.5 tw:text-[13px] tw:font-bold tw:text-white tw:shadow-[0_12px_26px_color-mix(in_srgb,var(--accent)_32%,transparent)] tw:transition-[.15s] tw:max-[720px]:col-span-full tw:max-[720px]:row-[6] tw:max-[720px]:rounded-xl tw:max-[720px]:px-[9px] tw:max-[720px]:py-[9px] tw:hover:-translate-y-0.5 tw:hover:brightness-110`} onClick={newGame}>＋ New Game</button>
+
+<section className="card grow tw:flex tw:min-h-0 tw:flex-1 tw:flex-col tw:gap-[7px] tw:rounded-[14px] tw:border tw:border-(--stroke) tw:bg-(--glass) tw:p-2.5 tw:max-[720px]:col-span-full tw:max-[720px]:row-[5] tw:max-[720px]:border-0 tw:max-[720px]:bg-transparent tw:max-[720px]:p-0">
+    <div
+        className="lbl tw:text-[9.5px] tw:uppercase tw:tracking-[1.3px] tw:text-(--muted) tw:max-[720px]:hidden"
+        id="padLbl"
+    >
+        {padLbl}
+    </div>
+
+    <div
+        className="padwrap tw:flex tw:min-h-0 tw:flex-1 tw:items-center tw:justify-center tw:max-[720px]:block"
+        id="padWrap"
+        ref={padWrapRef}
+    >
+        <div
+            className="pad tw:grid tw:justify-center tw:gap-1.5 tw:content-center tw:max-[720px]:w-full tw:max-[720px]:gap-[7px]"
+           
+style={{
+    gridTemplateColumns: `repeat(${
+        count === 16 ? 8 : count === 12 ? 6 : count
+    }, minmax(0, 1fr))`,
+}}
+
+            id="pad"
+            ref={padRef}
+        >
+            {range(count).map((v) => {
+                const n = v + 1;
+
+                const placed = isSam
+                    ? st.samuraiData!.grids.reduce(
+                          (acc, gd) =>
+                              acc +
+                              gd.val.filter(
+                                  (x, i) => x === n && x === gd.sol[i]
+                              ).length,
+                          0
+                      )
+                    : st.val.filter(
+                          (x, idx) => x === n && x === st.sol[idx]
+                      ).length;
+
+                const total = isSam ? 45 : count;
+                const done = placed >= total;
+
+                return (
+                    <button
+                        key={n}
+                        className={`key ${FOCUS_RING} tw:relative tw:grid tw:h-(--ks) tw:w-(--ks) tw:place-items-center tw:rounded-[11px] tw:border tw:border-white/[.09] tw:[background:var(--key-bg)] tw:font-bold tw:text-(--text) tw:text-[calc(var(--ks)*0.42)] tw:transition-[.13s] tw:active:translate-y-0 tw:hover:-translate-y-0.5 tw:hover:border-(--accent) tw:hover:shadow-[0_8px_18px_rgba(0,0,0,0.35)] tw:max-[720px]:aspect-square tw:max-[720px]:h-auto tw:max-[720px]:w-full tw:max-[720px]:min-w-0 tw:max-[720px]:rounded-lg tw:max-[720px]:border-[color-mix(in_srgb,var(--accent)_24%,var(--panel-border))] tw:max-[720px]:bg-[linear-gradient(180deg,color-mix(in_srgb,var(--panel-bg)_78%,var(--accent)_12%),var(--bg))] tw:max-[720px]:text-[clamp(20px,2vw,20px)] ${
+                            done ? 'done tw:pointer-events-none tw:opacity-[.26]' : ''
+                        }`}
+                        data-v={n}
+                        onClick={() => place(n)}
+                    >
+                        {st.CH[n - 1]}
+
+                        <i className="tw:absolute tw:bottom-px tw:right-1 tw:not-italic tw:text-[8px] tw:text-(--muted-2) tw:max-[720px]:hidden">
+                            {total - placed > 0 ? total - placed : '✓'}
+                        </i>
+                    </button>
+                );
+            })}
+        </div>
+    </div>
+</section>
+
+
+
+
+    {/* <button className={`newgame ${FOCUS_RING} tw:cursor-pointer tw:rounded-xl tw:border-0 tw:bg-(--accent) tw:px-2.5 tw:py-2.5 tw:text-[13px] tw:font-bold tw:text-white tw:shadow-[0_12px_26px_color-mix(in_srgb,var(--accent)_32%,transparent)] tw:transition-[.15s] tw:max-[720px]:col-span-full tw:max-[720px]:row-[6] tw:max-[720px]:rounded-xl tw:max-[720px]:px-[9px] tw:max-[720px]:py-[9px] tw:hover:-translate-y-0.5 tw:hover:brightness-110`} onClick={newGame}>＋ New Game</button> */}
+    
+<button
+    className={`newgame ${FOCUS_RING} tw:cursor-pointer tw:rounded-xl tw:border-0 tw:bg-(--accent) tw:px-2.5 tw:py-2.5 tw:text-[13px] tw:font-bold tw:text-white tw:shadow-[0_12px_26px_color-mix(in_srgb,var(--accent)_32%,transparent)] tw:transition-[.15s] tw:hover:-translate-y-0.5 tw:hover:brightness-110 tw:max-[720px]:hidden`}
+    onClick={newGame}
+>
+    ＋ New Game
+</button>
+
 
     <p className="hintline tw:flex-none tw:text-center tw:text-[10px] tw:leading-[1.5] tw:text-(--muted-2) tw:max-[720px]:hidden"><kbd className="tw:rounded-[5px] tw:border tw:border-white/[.12] tw:bg-white/[.08] tw:px-1 tw:py-px tw:text-[9px]">↑↓←→</kbd> move · <kbd className="tw:rounded-[5px] tw:border tw:border-white/[.12] tw:bg-white/[.08] tw:px-1 tw:py-px tw:text-[9px]">1-9 / A-P</kbd> fill · <kbd className="tw:rounded-[5px] tw:border tw:border-white/[.12] tw:bg-white/[.08] tw:px-1 tw:py-px tw:text-[9px]">Del</kbd> erase · <kbd className="tw:rounded-[5px] tw:border tw:border-white/[.12] tw:bg-white/[.08] tw:px-1 tw:py-px tw:text-[9px]">N</kbd> notes · <kbd className="tw:rounded-[5px] tw:border tw:border-white/[.12] tw:bg-white/[.08] tw:px-1 tw:py-px tw:text-[9px]">H</kbd> hint</p>
 </aside>
@@ -1057,7 +1204,7 @@ export default function Hero({ category: routeCategory }: { category: Category }
   id="adBox"
 >
   <span className="adtag tw:absolute tw:left-[9px] tw:top-[0px] tw:z-[3] tw:rounded-[5px] tw:px-1.5 tw:py-0.5 tw:text-[8px] tw:uppercase tw:tracking-[1.3px] tw:text-(--ad-tag-color) tw:max-[720px]:text-[9px]">
-    Sponsored By
+    Ad
   </span>
 
   <a
