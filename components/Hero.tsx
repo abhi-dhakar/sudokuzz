@@ -537,7 +537,7 @@ const TILE_B = 'tw:block tw:text-[15px] tw:tabular-nums tw:max-[720px]:text-[19p
 const TILE_SPAN = 'tw:mt-px tw:block tw:text-[10px] tw:uppercase tw:tracking-[.9px] tw:text-(--muted) tw:max-[720px]:text-[11px] tw:max-[720px]:tracking-[.4px]';
 const LBTN = `lbtn ${FOCUS_RING} tw:relative tw:grid tw:w-full tw:place-items-center tw:gap-0.5 tw:rounded-[11px] tw:border-[1.5px] tw:border-(--stroke) tw:bg-white/[.05] tw:px-[3px] tw:pb-[5px] tw:pt-[7px] tw:text-[10px] tw:uppercase tw:tracking-[.8px] tw:text-(--text) tw:opacity-85 tw:transition-[.15s] tw:enabled:hover:-translate-y-0.5 tw:hover:border-(--accent) tw:hover:bg-[color-mix(in_srgb,var(--accent)_20%,transparent)] tw:hover:opacity-100 tw:disabled:cursor-not-allowed tw:disabled:opacity-[.28] tw:max-[720px]:min-w-0 tw:max-[720px]:rounded-[13px]`;
 const LBTN_ON = `on tw:border-transparent tw:text-white tw:opacity-100 ${ACCENT_SURFACE} tw:shadow-[0_8px_18px_color-mix(in_srgb,var(--accent)_35%,transparent)]`;
-const MOBILE_ACTION = 'tw:max-[720px]:row-[4] tw:max-[720px]:min-h-[58px] tw:max-[720px]:flex-col tw:max-[720px]:justify-center tw:max-[720px]:gap-[3px] tw:max-[720px]:py-[7px] tw:max-[720px]:text-[11px] tw:max-[720px]:normal-case tw:max-[720px]:tracking-normal';
+const MOBILE_ACTION = 'tw:max-[720px]:row-[4] tw:max-[720px]:min-h-[58px] tw:max-[720px]:!flex tw:max-[720px]:flex-col tw:max-[720px]:justify-center tw:max-[720px]:gap-[3px] tw:max-[720px]:py-[7px] tw:max-[720px]:text-[11px] tw:max-[720px]:normal-case tw:max-[720px]:tracking-normal';
 const SEG_BTN = `seg-button ${FOCUS_RING} tw:h-[34px] tw:min-w-0 tw:cursor-pointer tw:rounded-[9px] tw:border tw:border-(--stroke) tw:bg-(--glass) tw:px-1 tw:text-[12.5px] tw:font-semibold tw:text-(--muted) tw:transition-all tw:duration-150 tw:hover:-translate-y-px tw:hover:border-(--accent) tw:hover:bg-(--cell-peer) tw:hover:text-(--text) tw:active:scale-[.97]`;
 const SEG_ON = `on tw:border-transparent tw:font-bold tw:text-white ${ACCENT_SURFACE} tw:shadow-[0_4px_14px_color-mix(in_srgb,var(--accent)_30%,transparent)] tw:hover:border-transparent tw:hover:bg-(--accent) tw:hover:text-white`;
 
@@ -933,13 +933,13 @@ export default function Hero({ category: routeCategory }: { category: Category }
             {/* Undo and Redo */}
             <div className="row2 tw:grid tw:grid-cols-2 tw:gap-1.5 tw:max-[720px]:contents">
                 <button
-                    className={`${LBTN} ${MOBILE_ACTION} tw:max-[720px]:col-[1/4] tw:max-[720px]:!flex-row tw:max-[720px]:!items-center tw:max-[720px]:!justify-start tw:max-[720px]:!gap-1.5 tw:max-[720px]:!h-9 tw:max-[720px]:!min-h-0 tw:max-[720px]:!px-2 tw:max-[720px]:!py-1 tw:max-[720px]:!text-left`}
+                    className={`${LBTN} ${MOBILE_ACTION} tw:max-[720px]:col-[1/4] tw:max-[720px]:!flex-row tw:max-[720px]:!items-center tw:max-[720px]:!justify-center tw:max-[720px]:!gap-1 tw:max-[720px]:!h-9 tw:max-[720px]:!min-h-0 tw:max-[720px]:!px-1 tw:max-[720px]:!py-1 tw:max-[720px]:!text-center tw:max-[720px]:whitespace-nowrap`}
                     id="undoBtn"
                     title="Undo (Ctrl+Z)"
                     disabled={st.undoStack.length === 0}
                     onClick={undo}
                 >
-                    <svg className="tw:size-[15px] tw:shrink-0 tw:max-[720px]:!size-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <svg className="tw:size-[15px] tw:shrink-0 tw:max-[720px]:!size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                         <path d="M3 7v6h6" />
                         <path d="M21 17a9 9 0 0 0-15-6.7L3 13" />
                     </svg>
@@ -947,13 +947,13 @@ export default function Hero({ category: routeCategory }: { category: Category }
                 </button>
 
                 <button
-                    className={`${LBTN} ${MOBILE_ACTION} tw:max-[720px]:col-[4/7] tw:max-[720px]:!flex-row tw:max-[720px]:!items-center tw:max-[720px]:!justify-start tw:max-[720px]:!gap-1.5 tw:max-[720px]:!h-9 tw:max-[720px]:!min-h-0 tw:max-[720px]:!px-2 tw:max-[720px]:!py-1 tw:max-[720px]:!text-left`}
+                    className={`${LBTN} ${MOBILE_ACTION} tw:max-[720px]:col-[4/7] tw:max-[720px]:!flex-row tw:max-[720px]:!items-center tw:max-[720px]:!justify-center tw:max-[720px]:!gap-1 tw:max-[720px]:!h-9 tw:max-[720px]:!min-h-0 tw:max-[720px]:!px-1 tw:max-[720px]:!py-1 tw:max-[720px]:!text-center tw:max-[720px]:whitespace-nowrap`}
                     id="redoBtn"
                     title="Redo (Ctrl+Y)"
                     disabled={st.redoStack.length === 0}
                     onClick={redo}
                 >
-                    <svg className="tw:size-[15px] tw:shrink-0 tw:max-[720px]:!size-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <svg className="tw:size-[15px] tw:shrink-0 tw:max-[720px]:!size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                         <path d="M21 7v6h-6" />
                         <path d="M3 17a9 9 0 0 1 15-6.7L21 13" />
                     </svg>
@@ -963,12 +963,12 @@ export default function Hero({ category: routeCategory }: { category: Category }
 
             {/* Erase */}
             <button
-                className={`${LBTN} ${MOBILE_ACTION} tw:max-[720px]:col-[10/13] tw:max-[720px]:!flex-row tw:max-[720px]:!items-center tw:max-[720px]:!justify-start tw:max-[720px]:!gap-1.5 tw:max-[720px]:!h-9 tw:max-[720px]:!min-h-0 tw:max-[720px]:!px-2 tw:max-[720px]:!py-1 tw:max-[720px]:!text-left`}
+                className={`${LBTN} ${MOBILE_ACTION} tw:max-[720px]:col-[10/13] tw:max-[720px]:!flex-row tw:max-[720px]:!items-center tw:max-[720px]:!justify-center tw:max-[720px]:!gap-1 tw:max-[720px]:!h-9 tw:max-[720px]:!min-h-0 tw:max-[720px]:!px-1 tw:max-[720px]:!py-1 tw:max-[720px]:!text-center tw:max-[720px]:whitespace-nowrap`}
                 id="eraseBtn"
                 title="Erase (Del)"
                 onClick={erase}
             >
-                <svg className="tw:size-[15px] tw:shrink-0 tw:max-[720px]:!size-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <svg className="tw:size-[15px] tw:shrink-0 tw:max-[720px]:!size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                     <path d="M4 16 14 6a2 2 0 0 1 3 0l4 4a2 2 0 0 1 0 3l-7 7H8z" />
                     <path d="M6 20h14" />
                 </svg>
@@ -977,12 +977,12 @@ export default function Hero({ category: routeCategory }: { category: Category }
 
             {/* Notes */}
             <button
-                className={`${LBTN}${st.noteMode ? ` ${LBTN_ON}` : ''} ${MOBILE_ACTION} tw:max-[720px]:col-[7/10] tw:max-[720px]:!flex-row tw:max-[720px]:!items-center tw:max-[720px]:!justify-start tw:max-[720px]:!gap-1.5 tw:max-[720px]:!h-9 tw:max-[720px]:!min-h-0 tw:max-[720px]:!px-2 tw:max-[720px]:!py-1 tw:max-[720px]:!text-left`}
+                className={`${LBTN}${st.noteMode ? ` ${LBTN_ON}` : ''} ${MOBILE_ACTION} tw:max-[720px]:col-[7/10] tw:max-[720px]:!flex-row tw:max-[720px]:!items-center tw:max-[720px]:!justify-center tw:max-[720px]:!gap-1 tw:max-[720px]:!h-9 tw:max-[720px]:!min-h-0 tw:max-[720px]:!px-1 tw:max-[720px]:!py-1 tw:max-[720px]:!text-center tw:max-[720px]:whitespace-nowrap`}
                 id="noteBtn"
                 title="Notes (N)"
                 onClick={toggleNotes}
             >
-                <svg className="tw:size-[15px] tw:shrink-0 tw:max-[720px]:!size-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <svg className="tw:size-[15px] tw:shrink-0 tw:max-[720px]:!size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                     <path d="M12 20h9" />
                     <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z" />
                 </svg>
@@ -1138,6 +1138,7 @@ style={{
 }}
 
             id="pad"
+            data-symbol-count={count}
             ref={padRef}
         >
             {range(count).map((v) => {

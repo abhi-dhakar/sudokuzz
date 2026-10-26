@@ -89,7 +89,8 @@
     --leftw: 100px;
     --rightmin: 320px;
     --adh: 78px;
-    --board: min(calc(100dvh - var(--navh) - 2 * var(--pad)),
+    --board: min(920px, 90dvh,
+            calc(100dvh - var(--navh) - 2 * var(--pad)),
             calc(100vw - 2 * var(--pad) - 2 * var(--gap) - var(--leftw) - var(--rightmin)));
 
     /* Dark palette: also the :root fallback before any theme is applied. */
@@ -269,74 +270,6 @@
 
 
 
-@media (max-width: 720px) {
-  /* Mobile action buttons: icon left, title right */
-  #undoBtn,
-  #redoBtn,
-  #noteBtn,
-  #eraseBtn {
-    display: flex !important;
-    flex-direction: row !important;
-    align-items: center !important;
-    justify-content: flex-start !important;
-    gap: 6px !important;
-    text-align: left !important;
-    padding: 4px 8px !important;
-    height: 36px !important;
-    min-height: 0 !important;
-    min-width: 0 !important;
-    box-sizing: border-box !important;
-  }
-
-  #undoBtn svg,
-  #redoBtn svg,
-  #noteBtn svg,
-  #eraseBtn svg {
-    width: 18px !important;
-    height: 18px !important;
-    flex-shrink: 0 !important;
-  }
-
-  /* Base keypad layout */
-  #pad {
-    display: grid !important;
-    grid-auto-flow: row !important;
-    width: 100% !important;
-    gap: 7px !important;
-  }
-
-  /* 9 characters: 1 row of 9 */
-  #pad:has(> button:nth-child(9):last-child) {
-    grid-template-columns: repeat(9, minmax(0, 1fr)) !important;
-    grid-template-rows: auto !important;
-  }
-
-  /* 12 characters: 2 rows of 6 */
-  #pad:has(> button:nth-child(12):last-child) {
-    grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
-    grid-template-rows: repeat(2, auto) !important;
-  }
-
-  /* 16 characters: 2 rows of 8 */
-  #pad:has(> button:nth-child(16):last-child) {
-    grid-template-columns: repeat(8, minmax(0, 1fr)) !important;
-    grid-template-rows: repeat(2, auto) !important;
-  }
-
-  /* Keep keypad buttons inside their grid cells */
-  #pad > button {
-    width: 100% !important;
-    min-width: 0 !important;
-    height: auto !important;
-    aspect-ratio: 1 / 1 !important;
-    box-sizing: border-box !important;
-  }
-}
-
-
-
-
-
 @media (max-width: 1080px) and (min-width: 721px) {
     .game-shell {
         --leftw: 84px;
@@ -345,15 +278,69 @@
     }
 }
 
+@media (min-width: 721px) {
+    .app {
+        justify-content: center;
+    }
+
+    .rbar {
+        max-width: 700px;
+    }
+}
+
 @media (max-width: 720px) {
     .game-shell {
         --navh: 58px;
-        --pad: 10px;
+        --pad: 8px;
         --gap: 8px;
-        --board: min(calc(100vw - 20px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)), 70dvh);
+        --board: min(calc(100vw - 2 * var(--pad) - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)), 70dvh);
         min-height: 100dvh;
         background-color: var(--bg);
         background-image: var(--bg-image);
+    }
+
+    .app {
+        width: 100%;
+        min-width: 0;
+        grid-template-rows: auto auto var(--board) auto auto minmax(0, 1fr) auto;
+        padding-inline: max(8px, env(safe-area-inset-left, 0px)) max(8px, env(safe-area-inset-right, 0px));
+    }
+
+    #pad {
+        display: grid;
+        grid-auto-flow: row;
+        width: 100%;
+        gap: clamp(4px, 1.6vw, 7px);
+    }
+
+    #pad[data-symbol-count="9"] {
+        grid-template-columns: repeat(9, minmax(0, 1fr)) !important;
+    }
+
+    #pad[data-symbol-count="12"] {
+        grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
+    }
+
+    #pad[data-symbol-count="16"] {
+        grid-template-columns: repeat(8, minmax(0, 1fr)) !important;
+    }
+
+    #pad > button {
+        width: 100%;
+        min-width: 0;
+        height: auto;
+        aspect-ratio: 1;
+    }
+
+    .adwrap {
+        height: auto;
+        min-height: 70px;
+        overflow: visible;
+    }
+
+    .ad {
+        min-height: 70px;
+        height: auto;
     }
 }
 
@@ -449,8 +436,8 @@
         flex-direction: column;
         justify-content: center;
         min-width: 0;
-        min-height: 34px;
-        height: 34px;
+        min-height: 36px;
+        height: 36px;
         border: 1px solid var(--panel-border);
         border-radius: 9px;
         background: var(--panel-bg);
@@ -470,17 +457,18 @@
         width: 100%;
         min-width: 0;
         min-height: 0;
-        height: 32px;
-        padding: 4px 23px 4px 8px;
+        height: 34px;
+        padding: 4px 22px 4px 8px;
         border: 0;
         border-radius: 9px;
         outline: none;
         background: transparent;
         color: inherit;
-        font-size: 16px;
+        font-size: clamp(12px, 4vw, 15px);
         font-weight: 600;
         line-height: 1.2;
         text-align: left;
+        text-overflow: ellipsis;
         cursor: pointer;
         box-sizing: border-box;
     }
