@@ -533,7 +533,7 @@ function fmtTime(t: number): string {
 
 /* ---------- shared Tailwind class strings ---------- */
 const TILE = 'tile tw:rounded-[11px] tw:border-[1.5px] tw:border-(--stroke) tw:bg-(--glass) tw:px-[3px] tw:py-1.5 tw:text-center tw:max-[720px]:min-h-11 tw:max-[720px]:rounded-xl tw:max-[720px]:border-(--panel-border) tw:max-[720px]:bg-(--panel-bg) tw:max-[720px]:p-1';
-const TILE_B = 'tw:block tw:text-[15px] tw:tabular-nums tw:max-[720px]:text-[19px]';
+const TILE_B = 'tw:block tw:text-[15px] tw:tabular-nums tw:max-[720px]:text-[16px]';
 const TILE_SPAN = 'tw:mt-px tw:block tw:text-[10px] tw:uppercase tw:tracking-[.9px] tw:text-(--muted) tw:max-[720px]:text-[11px] tw:max-[720px]:tracking-[.4px]';
 const LBTN = `lbtn ${FOCUS_RING} tw:relative tw:grid tw:w-full tw:place-items-center tw:gap-0.5 tw:rounded-[11px] tw:border-[1.5px] tw:border-(--stroke) tw:bg-white/[.05] tw:px-[3px] tw:pb-[5px] tw:pt-[7px] tw:text-[10px] tw:uppercase tw:tracking-[.8px] tw:text-(--text) tw:opacity-85 tw:transition-[.15s] tw:enabled:hover:-translate-y-0.5 tw:hover:border-(--accent) tw:hover:bg-[color-mix(in_srgb,var(--accent)_20%,transparent)] tw:hover:opacity-100 tw:disabled:cursor-not-allowed tw:disabled:opacity-[.28] tw:max-[720px]:min-w-0 tw:max-[720px]:rounded-[13px]`;
 const LBTN_ON = `on tw:border-transparent tw:text-white tw:opacity-100 ${ACCENT_SURFACE} tw:shadow-[0_8px_18px_color-mix(in_srgb,var(--accent)_35%,transparent)]`;
