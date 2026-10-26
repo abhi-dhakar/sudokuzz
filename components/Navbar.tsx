@@ -2,8 +2,8 @@
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useTheme, THEMES, THEME_PREVIEWS, THEME_LABELS } from './ThemeContext';
 import { FOCUS_RING, ACCENT_SURFACE, GRADIENT_TEXT } from './uiClasses';
+import ThemeToggle from './ThemeToggle';
 export type Category = 'classic' | 'killer' | 'diagonal' | 'alphabet' | 'windoku' | 'samurai';
 export const CATEGORIES: { id: Category; label: string }[] = [
  { id: 'classic', label: 'Classic' }, { id: 'killer', label: 'Killer' },
@@ -12,7 +12,6 @@ export const CATEGORIES: { id: Category; label: string }[] = [
 ];
 export function Navbar({ category, onSelectCategory }: { category: Category; onSelectCategory?: (category: Category) => void }) {
  const router = useRouter();
- const { theme, setTheme } = useTheme();
  const [expanded, setExpanded] = useState(false);
  const [full, setFull] = useState(false);
  useEffect(() => { const update = () => setFull(!!document.fullscreenElement); document.addEventListener('fullscreenchange', update); return () => document.removeEventListener('fullscreenchange', update); }, []);
@@ -66,7 +65,7 @@ export function Navbar({ category, onSelectCategory }: { category: Category; onS
      <button className={`btn-icon mobile-settings ${FOCUS_RING} tw:grid tw:size-8 tw:place-items-center tw:rounded-lg tw:border tw:border-(--stroke) tw:bg-(--glass) tw:text-(--text) tw:leading-none tw:transition-[.15s] tw:hover:border-(--accent) tw:hover:bg-white/[.12] tw:max-[720px]:size-[38px] tw:max-[720px]:rounded-xl`} title="Settings" aria-label="Open settings" onClick={() => window.dispatchEvent(new Event('sudokuzz:open-settings'))}>
        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
      </button>
-     <div className="theme-circles tw:flex tw:gap-[7px] tw:min-[721px]:max-[1080px]:gap-[5px] tw:max-[720px]:hidden" role="group" aria-label="Choose game theme">{THEMES.map(t => <button key={t} className={`theme-circle ${FOCUS_RING} tw:size-[22px] tw:cursor-pointer tw:rounded-full tw:border-0 tw:shadow-[0_2px_8px_rgba(0,0,0,0.5)] tw:transition-[.15s] tw:min-[721px]:max-[1080px]:size-[18px] tw:max-[720px]:size-[19px] ${theme === t ? 'active tw:scale-[1.08] tw:outline tw:outline-2 tw:outline-(--text)' : ''}`} title={THEME_LABELS[t]} aria-label={`${THEME_LABELS[t]} theme`} aria-pressed={theme === t} style={{ background: `linear-gradient(135deg, ${THEME_PREVIEWS[t]})` }} onClick={() => setTheme(t)} />)}</div>
+     <ThemeToggle />
    </div>
  </nav>;
 }

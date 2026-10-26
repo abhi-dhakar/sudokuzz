@@ -18,7 +18,7 @@ assert.equal(await page.evaluate(()=>document.documentElement.dataset.theme),'li
 assert.equal(await page.locator('.game-shell').evaluate(x=>getComputedStyle(x).getPropertyValue('--cell-bg').trim()),'#fbfcfe');
 assert.equal(await page.locator('.game-shell').evaluate(x=>getComputedStyle(x).getPropertyValue('--line-hard').trim()),'#2563eb');
 await page.reload();await page.waitForSelector('.theme-light .cell');
-assert.equal(await page.locator('.theme-circle[aria-pressed="true"]').getAttribute('title'),'Light');
+assert.equal(await page.locator('.theme-toggle[aria-pressed="true"]').getAttribute('title'),'Light');
 await page.evaluate(()=>window.scrollTo(0,500));
 await page.getByRole('link',{name:'Killer',exact:true}).first().click();
 await page.waitForURL('**/killer');

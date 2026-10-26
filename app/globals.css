@@ -176,8 +176,7 @@
     --accent-2: #1e40af;
     --text: #172033;
     --bg: #f6f7fb;
-    --bg-image: radial-gradient(1100px 700px at 6% -10%, #e2eafc 0%, transparent 60%),
-        radial-gradient(1000px 650px at 102% 110%, #e9edf5 0%, transparent 55%);
+    --bg-image: none;
     --panel-bg: rgba(255, 255, 255, .94);
     --panel-border: rgba(23, 32, 51, .11);
     --board-bg: #ffffff;
@@ -246,6 +245,15 @@
     background-image: var(--bg-image);
 }
 
+:root[data-theme] .game-shell,
+:root[data-theme] .game-shell *,
+:root[data-theme] .game-shell *::before,
+:root[data-theme] .game-shell *::after {
+    transition-property: background-color, color, border-color, box-shadow, outline-color, border-radius, border-width, transform, opacity, filter;
+    transition-duration: 220ms;
+    transition-timing-function: ease;
+}
+
 .game-shell:fullscreen,
 .game-shell.expanded {
     width: 100%;
@@ -257,6 +265,10 @@
     position: fixed;
     inset: 0;
     z-index: 200;
+}
+
+:root[data-theme='light'] .game-shell :is(.board, .samurai-grid, .lcard, .panel, #adBox, .newgame, .key:hover) {
+    box-shadow: none !important;
 }
 
 /* Selected Grid Size and Difficulty text in light mode */
