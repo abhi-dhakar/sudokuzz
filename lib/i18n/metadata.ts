@@ -1,9 +1,9 @@
 import type { Metadata, Viewport } from 'next';
+import { IS_SITE_URL_CONFIGURED, SITE_URL } from '@/lib/site';
 import {
     LOCALES,
     OG_LOCALE,
     absoluteUrl,
-    getSiteUrl,
     languageAlternates,
     localePath,
     type Category,
@@ -32,9 +32,8 @@ export const ROOT_VIEWPORT: Viewport = {
 /** Document-level metadata shared by all pages of a locale. */
 export function buildRootMetadata(locale: Locale): Metadata {
     const dict = getDictionary(locale);
-    const site = getSiteUrl();
     return {
-        ...(site ? { metadataBase: new URL(site) } : {}),
+        ...(IS_SITE_URL_CONFIGURED ? { metadataBase: new URL(SITE_URL) } : {}),
         applicationName: 'Sudokuzz',
         description: dict.meta.siteDescription,
         icons: ICONS,
@@ -66,9 +65,9 @@ function pageMetadata({ locale, path, title, description, alias = false }: PageM
     const canonical = absoluteUrl(alias ? path : localePath(locale, path));
     const languages = languageAlternates(path);
     // Social images need an absolute URL. Only emit them once the production
-    // origin is configured, so a missing NEXT_PUBLIC_SITE_URL can never ship
-    // a localhost image URL.
-    const image = getSiteUrl()
+    // origin is configured (`SITE_URL` in lib/site.ts), so the localhost
+    // development fallback can never ship as an image URL.
+    const image = IS_SITE_URL_CONFIGURED
         ? { url: absoluteUrl('/logo.png'), width: 1254, height: 1254, alt: dict.meta.ogImageAlt }
         : null;
 

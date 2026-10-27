@@ -4,6 +4,8 @@
  * server components, client components, route handlers and scripts.
  */
 
+import { IS_SITE_URL_CONFIGURED, SITE_URL } from '../site';
+
 export const LOCALES = ['en', 'de', 'fr', 'es', 'ja'] as const;
 export type Locale = (typeof LOCALES)[number];
 export const DEFAULT_LOCALE: Locale = 'en';
@@ -107,13 +109,13 @@ export function categoryFromPath(path: string): Category | null {
 }
 
 /**
- * Production site origin. Deliberately not hard-coded: the deployment must set
- * `NEXT_PUBLIC_SITE_URL` (see README). When it is missing, canonical/hreflang
- * URLs are emitted as root-relative paths and the sitemap/robots routes fall
- * back to the origin of the incoming request.
+ * Production site origin, re-exported from the single `SITE_URL` declaration
+ * in `lib/site.ts`. When no origin is configured this returns an empty string,
+ * so canonical/hreflang URLs are emitted as root-relative paths and the
+ * sitemap/robots routes fall back to the origin of the incoming request.
  */
 export function getSiteUrl(): string {
-    return (process.env.NEXT_PUBLIC_SITE_URL ?? '').trim().replace(/\/+$/, '');
+    return IS_SITE_URL_CONFIGURED ? SITE_URL : '';
 }
 
 /** Absolute URL when the production origin is configured, otherwise the path. */
@@ -125,8 +127,7 @@ export function absoluteUrl(path: string): string {
 
 /** Resolve the origin of an incoming request (used by sitemap.xml/robots.txt). */
 export function requestOrigin(request: Request): string {
-    const override = getSiteUrl();
-    if (override) return override;
+    if (IS_SITE_URL_CONFIGURED) return SITE_URL;
     const forwardedHost = request.headers.get('x-forwarded-host');
     const host = forwardedHost || request.headers.get('host') || new URL(request.url).host;
     const forwardedProto = request.headers.get('x-forwarded-proto');

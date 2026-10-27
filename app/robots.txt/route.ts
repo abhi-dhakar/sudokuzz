@@ -6,7 +6,7 @@ export const dynamic = 'force-dynamic';
  * Everything a player can open is crawlable, including the CSS/JS bundles
  * Next.js needs to render the game, so nothing public is disallowed. The
  * sitemap is advertised with an absolute URL derived from the deployment
- * origin (NEXT_PUBLIC_SITE_URL, or the request host as a fallback).
+ * origin (`SITE_URL` in lib/site.ts, or the request host as a fallback).
  */
 export function GET(request: Request) {
     const origin = requestOrigin(request);
