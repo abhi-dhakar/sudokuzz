@@ -53,7 +53,8 @@ See [Internationalization and SEO](#internationalization-and-seo) for the URL po
 - `components/SiteShell.tsx` — shared `<html>`/`<body>` shell, providers and the persistent game surface
 - `components/I18nProvider.tsx` — locale + typed dictionary context for client components
 - `components/LocaleSwitcher.tsx` — accessible language menu in the navbar (real links, works without JS)
-- `lib/i18n/config.ts` — locales, categories, URL helpers, hreflang and site-origin resolution
+- `lib/site.ts` — the only place the website origin is declared (`SITE_URL`, from `NEXT_PUBLIC_SITE_URL`)
+- `lib/i18n/config.ts` — locales, categories, URL helpers, hreflang and site-origin resolution (derived from `SITE_URL`)
 - `lib/i18n/dictionaries/*.ts` — typed UI dictionary per language (English is the source of truth)
 - `lib/i18n/content/*.ts` — translated ruler/lesson/fact/FAQ copy per variant
 - `lib/i18n/metadata.ts`, `lib/i18n/jsonld.ts` — metadata, canonical/hreflang and JSON-LD builders
@@ -230,7 +231,7 @@ app. Browser emulation cannot fully verify device browser chrome or safe areas.
 
 ### Production setup (required)
 
-1. Set `NEXT_PUBLIC_SITE_URL` to the production origin, e.g. `NEXT_PUBLIC_SITE_URL=https://www.example.com` (see `.env.example`). Nothing is hard-coded.
+1. Set `NEXT_PUBLIC_SITE_URL` to the production origin, e.g. `NEXT_PUBLIC_SITE_URL=https://www.example.com` (see `.env.example`). It is read once in `lib/site.ts` and exported as `SITE_URL`; nothing else hard-codes a domain.
    - Canonical and hreflang URLs become fully qualified.
    - Open Graph/Twitter image URLs (and `metadataBase`) are emitted.
    - `/sitemap.xml` and `/robots.txt` use this origin instead of the request host.
@@ -254,6 +255,6 @@ npm test                       # SEO checks + the Playwright gameplay suites
 
 ### Known limitations
 
-- No production domain exists in the repository, so absolute URLs require `NEXT_PUBLIC_SITE_URL` as described above.
+- No production domain exists in the repository, so absolute URLs require `NEXT_PUBLIC_SITE_URL` (read as `SITE_URL` in `lib/site.ts`) as described above.
 - A language switch between locales is a document navigation (each locale has its own root layout). An untouched puzzle is handed over through `sessionStorage`; a puzzle that already has entries triggers the existing "Leave your current game?" guard first.
 - Google's FAQ rich results are limited to authoritative government/health sites; the FAQPage markup is still valid and useful for understanding the page, but no rich result is promised.

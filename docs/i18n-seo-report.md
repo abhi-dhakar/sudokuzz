@@ -45,9 +45,9 @@ Rules honoured: brand name "Sudokuzz" untouched; Japanese/German/French/Spanish 
 ## 4. Technical SEO
 
 - **Titles & descriptions**: unique per page *and* per locale (asserted programmatically, see §8); every description ≥ 70 characters; built by `lib/i18n/metadata.ts`.
-- **Canonicals**: every page emits a self-referencing `<link rel="canonical">`. With `NEXT_PUBLIC_SITE_URL` set they are absolute; without it they stay root-relative rather than pointing at a fake domain.
+- **Canonicals**: every page emits a self-referencing `<link rel="canonical">`. With `NEXT_PUBLIC_SITE_URL` set they are absolute; without it they stay root-relative rather than pointing at a fake domain. The origin is declared once as `SITE_URL` in `lib/site.ts` and every canonical/OG/hreflang/JSON-LD/sitemap/robots URL is derived from it.
 - **hreflang**: each page lists all five locales plus `x-default` (→ English), fully reciprocal. `/en/*` aliases canonicalise to the unprefixed URL instead of adding a sixth variant.
-- **Sitemap** `app/sitemap.xml/route.ts`: 35 `<loc>` entries, each with 5 `xhtml:link` alternates + `x-default`, no aliases, no `noindex` pages. Origin from `NEXT_PUBLIC_SITE_URL` with request-host fallback.
+- **Sitemap** `app/sitemap.xml/route.ts`: 35 `<loc>` entries, each with 5 `xhtml:link` alternates + `x-default`, no aliases, no `noindex` pages. Origin from `SITE_URL` (`lib/site.ts`) with request-host fallback.
 - **robots.txt** `app/robots.txt/route.ts`: `User-Agent: *`, `Allow: /` and an absolute `Sitemap:` line. Nothing is disallowed — CSS, JS and game routes stay crawlable. robots.txt is not used as a duplicate-content control; canonicals do that job.
 - **JSON-LD** (`lib/i18n/jsonld.ts`), only facts true of this site:
   - Home per locale: `WebSite` (name, url, `inLanguage`, `publisher` → `Organization` "Sudokuzz") + `WebApplication` (`GameApplication`, `isAccessibleForFree: true`, `Requires JavaScript`).
@@ -72,7 +72,7 @@ Each locale has a real guide per variant: H1, intro, rules, three-step lessons w
 
 ## 7. Search Console / analytics readiness
 
-No token, property or measurement ID was invented. The site is ready to be verified: every URL is canonicalised, hreflang is reciprocal, `/sitemap.xml` and `/robots.txt` are served, and `NEXT_PUBLIC_SITE_URL` is the single place to declare the production origin (documented in `.env.example`). Existing ad/monetization and any analytics hooks were left in place.
+No token, property or measurement ID was invented. The site is ready to be verified: every URL is canonicalised, hreflang is reciprocal, `/sitemap.xml` and `/robots.txt` are served, and `NEXT_PUBLIC_SITE_URL`, read as `SITE_URL` in `lib/site.ts`, is the single place to declare the production origin (documented in `.env.example`). Existing ad/monetization and any analytics hooks were left in place.
 
 ## 8. What was actually executed
 
@@ -85,7 +85,7 @@ All commands run from the repository root in this workspace.
 | `npx eslint .` | **exit 0**, 0 errors, 3 pre-existing warnings (`<img>` in `Footer.tsx`/`Navbar.tsx`, `<head>` in `SiteShell.tsx`) |
 | `node tests/i18n-seo.mjs` (`npm run test:i18n`) | **PASS** — 35 localized pages, hreflang reciprocity, structured data, sitemap and robots |
 | HTTP spot checks (`curl`) | `/`, 6 variants, `/de`, `/de/samurai`, `/fr/killer`, `/es/windoku`, `/ja/diagonal`, `/en`, `/en/classic`, `/sitemap.xml`, `/robots.txt` → 200; `/nope` → 404 |
-| Production-origin build (`NEXT_PUBLIC_SITE_URL=https://sudokuzz.example`) | absolute canonicals, `og:url`, `og:image`, sitemap `<loc>`s and robots `Sitemap:` all resolved to the configured origin |
+| Production-origin build (`NEXT_PUBLIC_SITE_URL=https://www.example.com`) | absolute canonicals, `og:url`, `og:image`, sitemap `<loc>`s and robots `Sitemap:` all resolved to the configured origin |
 
 `tests/i18n-seo.mjs` (new, dependency-free, uses `fetch`) asserts, for each of 35 pages: HTTP 200, correct `<html lang>`, non-empty title, description ≥ 70 chars, exactly one `<h1>`, self-referencing canonical, `og:locale`/`og:url`, `twitter:card`, the exact hreflang set `{en,de,fr,es,ja,x-default}`, expected JSON-LD types, absence of `noindex`, unique titles/descriptions per locale, and no English leakage markers on translated pages. It also checks hreflang reciprocity, `/en` alias canonicalisation, sitemap counts/alternates/canonical agreement, robots.txt, and 404s.
 

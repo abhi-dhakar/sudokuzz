@@ -16,9 +16,9 @@ function escapeXml(value: string): string {
  * Each URL lists all of its translations (including itself) plus x-default,
  * mirroring the hreflang annotations in the page <head>.
  *
- * The origin comes from NEXT_PUBLIC_SITE_URL, falling back to the incoming
- * request host so local/preview deployments stay valid without hard-coding a
- * domain.
+ * The origin comes from `SITE_URL` (lib/site.ts, configured through
+ * NEXT_PUBLIC_SITE_URL), falling back to the incoming request host so
+ * local/preview deployments stay valid without hard-coding a domain.
  */
 export function GET(request: Request) {
     const origin = requestOrigin(request);
