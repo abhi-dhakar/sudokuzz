@@ -17,7 +17,7 @@ export default function ThemeToggle() {
             aria-label={nextTheme === 'light' ? t.themeToggle.lightTheme : t.themeToggle.darkTheme}
             title={isLight ? t.themeToggle.light : t.themeToggle.dark}
             onClick={() => setTheme(nextTheme)}
-            className={`theme-toggle ${FOCUS_RING} tw:flex tw:h-[32px] tw:w-[54px] tw:shrink-0 tw:cursor-pointer tw:items-center tw:rounded-full tw:border tw:border-(--stroke) tw:p-[3px] tw:transition-colors tw:duration-200 ${isLight ? 'tw:justify-end tw:bg-[#dbe6ff]' : 'tw:justify-start tw:bg-[#292929]'}`}
+            className={`theme-toggle ${FOCUS_RING} tw:flex tw:h-[32px] tw:w-[54px] tw:shrink-0 tw:cursor-pointer tw:items-center tw:rounded-full tw:border tw:border-(--stroke) tw:p-[3px] tw:transition-colors tw:duration-200 ${isLight ? 'tw:justify-end tw:bg-[#dcfce7]' : 'tw:justify-start tw:bg-[#292929]'}`}
         >
             <span className={`tw:grid tw:size-6 tw:place-items-center tw:rounded-full tw:shadow-sm tw:transition-colors tw:duration-200 ${isLight ? 'tw:bg-(--accent) tw:text-white' : 'tw:bg-white tw:text-[#202020]'}`}>
                 {isLight ? (

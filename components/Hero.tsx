@@ -1227,7 +1227,7 @@ style={{
     className={`newgame ${FOCUS_RING} tw:cursor-pointer tw:rounded-xl tw:border-0 tw:bg-(--accent) tw:px-2.5 tw:py-2.5 tw:text-[13px] tw:font-bold tw:text-white tw:shadow-[0_12px_26px_color-mix(in_srgb,var(--accent)_32%,transparent)] tw:transition-[.15s] tw:hover:-translate-y-0.5 tw:hover:brightness-110 tw:max-[720px]:hidden`}
     onClick={newGame}
 >
-    ＋ New Game
+    {t.game.newGame}
 </button>
 
 

@@ -27,7 +27,7 @@
     html {
         min-height: 100%;
         /* Light canvas behind safe-area padding keeps dark system icons readable. */
-        background-color: #f6f7fb;
+        background-color: #f6f8f6;
         color-scheme: dark;
         -webkit-text-size-adjust: 100%;
         text-size-adjust: 100%;
@@ -197,39 +197,38 @@
 
 :root[data-theme='light'] {
     color-scheme: light;
-    /* Clean paper-like light theme: near-white surfaces, slate text,
-       one solid blue accent (buttons are solid --accent, no gradients). */
-    --accent: #2563eb;
-    --accent-2: #1e40af;
-    --text: #172033;
-    --bg: #f6f7fb;
+    /* Clean paper-like light theme with a solid green accent. */
+    --accent: #15803d;
+    --accent-2: #166534;
+    --text: #17221b;
+    --bg: #f6f8f6;
     --bg-image: none;
     --panel-bg: rgba(255, 255, 255, .94);
-    --panel-border: rgba(23, 32, 51, .11);
+    --panel-border: rgba(23, 34, 27, .11);
     --board-bg: #ffffff;
-    --cell-bg: #fbfcfe;
-    --cell-peer: #e9effc;
-    --cell-same: #d3e0fb;
-    --cell-sel: #b9d1ff;
+    --cell-bg: #fbfdfb;
+    --cell-peer: #e7f4e9;
+    --cell-same: #cfe8d4;
+    --cell-sel: #a9d9b5;
     --cell-wrong: #ffe3e3;
     --cell-windoku: rgba(240, 231, 70, 0.22);
     --cell-windoku-peer: rgba(255, 250, 90, 0.38);
-    --line-soft: rgba(37, 99, 235, .22);
-    --line-hard: #2563eb;
-    --val-color: #2456c6;
-    --given-color: #101a2e;
-    --glass: rgba(23, 32, 51, .04);
-    --stroke: rgba(23, 32, 51, .09);
-    --muted: #526078;
-    --muted-2: #6d7a90;
-    --note: #4d648f;
-    --tile-icon: #526078;
-    --seg-bg: #e9edf4;
-    --ad-bg: #edf1f8;
-    --ad-tag-color: #47536b;
-    --ad-tag-bg: #dde5f0;
-    --win-bg: rgba(246, 247, 251, .94);
-    --key-bg: rgba(23, 32, 51, .045);
+    --line-soft: rgba(21, 128, 61, .24);
+    --line-hard: #15803d;
+    --val-color: #166534;
+    --given-color: #101a12;
+    --glass: rgba(23, 34, 27, .04);
+    --stroke: rgba(23, 34, 27, .09);
+    --muted: #526057;
+    --muted-2: #6d7a70;
+    --note: #4d7055;
+    --tile-icon: #526057;
+    --seg-bg: #e9f0ea;
+    --ad-bg: #edf3ed;
+    --ad-tag-color: #47564a;
+    --ad-tag-bg: #dde8df;
+    --win-bg: rgba(246, 248, 246, .94);
+    --key-bg: rgba(23, 34, 27, .045);
     --killer: #b45309;
 }
 
@@ -239,7 +238,7 @@
 :root[data-theme='light'] {
     --danger: #dc2645;
     --warn: #dc2645;
-    --sel-ring: #2563eb;
+    --sel-ring: #15803d;
     --killer: #b45309;
 }
 
