@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import CookieSettingsButton from './CookieSettingsButton';
 import { FOCUS_RING, ACCENT_SURFACE, GRADIENT_TEXT } from './uiClasses';
 import { CATEGORIES, LOCALES, LOCALE_LABELS, localePath, type Locale } from '@/lib/i18n/config';
 import { format, getDictionary } from '@/lib/i18n';
@@ -90,8 +91,9 @@ export default function Footer({ locale, path = '/' }: { locale: Locale; path?: 
 
                 {/* Bottom bar */}
                 <div className="footer-bottom tw:mt-8 tw:flex tw:flex-wrap tw:items-center tw:justify-between tw:gap-4 tw:border-t tw:border-(--panel-border) tw:pt-6">
-                    <div className="footer-note tw:text-xs tw:leading-relaxed tw:tracking-[.4px] tw:text-(--muted-2)">
-                        {format(t.copyright, { year: new Date().getFullYear() })}
+                    <div className="footer-note tw:flex tw:flex-wrap tw:items-center tw:gap-3 tw:text-xs tw:leading-relaxed tw:tracking-[.4px] tw:text-(--muted-2)">
+                        <span>{format(t.copyright, { year: new Date().getFullYear() })}</span>
+                        <CookieSettingsButton locale={locale} />
                     </div>
                     <a href="#gameplay" className={`${FOCUS_RING} ${ACCENT_SURFACE} tw:inline-flex tw:items-center tw:gap-2 tw:rounded-[10px] tw:px-4 tw:py-2.5 tw:text-[13px] tw:font-bold tw:text-white tw:no-underline tw:shadow-[0_10px_24px_color-mix(in_srgb,var(--accent)_28%,transparent)] tw:transition-[transform_.15s,filter_.15s] tw:hover:-translate-y-0.5 tw:hover:brightness-110`}>
                         {t.backToPuzzle} <span aria-hidden="true">↑</span>
