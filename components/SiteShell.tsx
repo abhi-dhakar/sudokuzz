@@ -6,6 +6,7 @@ import { GameGuardProvider } from '@/components/GameGuard';
 import { ThemeProvider } from '@/components/ThemeContext';
 import GameSurface from '@/components/GameSurface';
 import { I18nProvider } from '@/components/I18nProvider';
+import GoogleAnalytics from '@/components/GoogleAnalytics';
 import { getDictionary } from '@/lib/i18n';
 import { HTML_LANG, type Locale } from '@/lib/i18n/config';
 
@@ -51,6 +52,7 @@ export default function SiteShell({ locale, children }: { locale: Locale; childr
                             {children}
                         </GameGuardProvider>
                     </ThemeProvider>
+                    <GoogleAnalytics locale={locale} />
                 </I18nProvider>
             </body>
         </html>

@@ -13,6 +13,13 @@ import { FOCUS_RING, ACCENT_SURFACE, GRADIENT_TEXT } from './uiClasses';
 import { useI18n } from './I18nProvider';
 import { format } from '@/lib/i18n/format';
 import { GAME_SNAPSHOT_EVENT, readGameSnapshot, writeGameSnapshot } from '@/lib/gameSnapshot';
+import {
+    trackGameStart,
+    trackGameComplete,
+    trackDifficultySelected,
+    trackHintUsed,
+    trackNewGame,
+} from '@/lib/analytics';
 import type { Dictionary } from '@/lib/i18n/types';
 
 import { CATEGORIES, type Category } from '@/lib/i18n/config';
@@ -560,7 +567,7 @@ const SEG_BTN = `seg-button ${FOCUS_RING} tw:h-[34px] tw:min-w-0 tw:cursor-point
 const SEG_ON = `on tw:border-transparent tw:font-bold tw:text-white ${ACCENT_SURFACE} tw:shadow-[0_4px_14px_color-mix(in_srgb,var(--accent)_30%,transparent)] tw:hover:border-transparent tw:hover:bg-(--accent) tw:hover:text-white`;
 
 export default function Hero({ category: routeCategory }: { category: Category }) {
-    const { t, href } = useI18n();
+    const { t, href, locale } = useI18n();
     const [st, setSt] = useState<GameState>(() => freshState(routeCategory));
     const [readyCategory, setReadyCategory] = useState<Category | null>(null);
     const [prevCategory, setPrevCategory] = useState<Category>(routeCategory);
@@ -569,6 +576,9 @@ export default function Hero({ category: routeCategory }: { category: Category }
     // generates the next board without intermediate stall.
     const initialLoading = readyCategory === null;
     const boardSwitching = !initialLoading && !ready;
+
+    const lastStartedSession = useRef<string | null>(null);
+    const lastCompletedSession = useRef<string | null>(null);
 
     // Synchronous category switch upon prop update (runs before commit/paint for 0ms delay)
     if (readyCategory !== null && prevCategory !== routeCategory) {
@@ -636,6 +646,12 @@ export default function Hero({ category: routeCategory }: { category: Category }
             const saved = readGameSnapshot<GameState>();
             if (isRestorable(saved, routeCategory)) {
                 setSt(saved);
+                if (saved.hasPlayed) {
+                    lastStartedSession.current = `${saved.category}-${saved.puzzleId}`;
+                }
+                if (saved.done) {
+                    lastCompletedSession.current = `${saved.category}-${saved.puzzleId}`;
+                }
             } else {
                 setSt(generatePuzzle(freshState(routeCategory)));
             }
@@ -662,6 +678,43 @@ export default function Hero({ category: routeCategory }: { category: Category }
         return () => clearInterval(id);
     }, [st.done, ready, shuffle.active, confirmationOpen]);
 
+    // Track game_start when the user first acts on a puzzle
+    useEffect(() => {
+        const sessionKey = `${st.category}-${st.puzzleId}`;
+        if (st.hasPlayed && !st.done && lastStartedSession.current !== sessionKey) {
+            lastStartedSession.current = sessionKey;
+            trackGameStart({
+                difficulty: st.diff,
+                variant: st.category,
+                language: locale,
+            });
+        }
+    }, [st.hasPlayed, st.done, st.puzzleId, st.diff, st.category, locale]);
+
+    // Track game_complete when the puzzle is solved (only once per puzzle)
+    useEffect(() => {
+        const sessionKey = `${st.category}-${st.puzzleId}`;
+        if (st.done && lastCompletedSession.current !== sessionKey) {
+            lastCompletedSession.current = sessionKey;
+            trackGameComplete({
+                difficulty: st.diff,
+                variant: st.category,
+                language: locale,
+                duration_seconds: st.t,
+            });
+        }
+    }, [st.done, st.puzzleId, st.diff, st.category, st.t, locale]);
+
+    const hint = useCallback(() => {
+        if (stRef.current.hints <= 0) { setAdReason('hints'); return; }
+        trackHintUsed({
+            difficulty: stRef.current.diff,
+            variant: stRef.current.category,
+            language: locale,
+        });
+        setSt(hintAction);
+    }, [locale]);
+
     // Keyboard
     useEffect(() => {
         const handler = (e: KeyboardEvent) => {
@@ -684,7 +737,7 @@ export default function Hero({ category: routeCategory }: { category: Category }
                 if ((e.ctrlKey || e.metaKey) && k === 'z' && !e.shiftKey) { setSt(undoAction); e.preventDefault(); return; }
                 if ((e.ctrlKey || e.metaKey) && (k === 'y' || (k === 'z' && e.shiftKey))) { setSt(redoAction); e.preventDefault(); return; }
                 if (k === 'n' && !s.CH.includes('N')) { setSettingsOpen(false); setSt((st2) => ({ ...st2, noteMode: !st2.noteMode })); return; }
-                if (k === 'h' && !s.CH.includes('H')) { if (s.hints <= 0) setAdReason('hints'); else setSt(hintSamurai); return; }
+                if (k === 'h' && !s.CH.includes('H')) { hint(); return; }
                 if (k === 'tab') { setSt((st2) => { const d = st2.samuraiData!; return { ...st2, samuraiData: { ...d, activeG: (d.activeG + 1) % 5 } }; }); e.preventDefault(); return; }
                 const v = s.CH.indexOf(e.key.toUpperCase()) + 1;
                 if (v > 0 && v <= 9) setSt((st2) => placeSamurai(st2, v));
@@ -699,13 +752,13 @@ export default function Hero({ category: routeCategory }: { category: Category }
             if ((e.ctrlKey || e.metaKey) && k === 'z' && !e.shiftKey) { setSt(undoAction); e.preventDefault(); return; }
             if ((e.ctrlKey || e.metaKey) && (k === 'y' || (k === 'z' && e.shiftKey))) { setSt(redoAction); e.preventDefault(); return; }
             if (k === 'n' && !s.CH.includes('N')) { setSt((st2) => ({ ...st2, noteMode: !st2.noteMode })); return; }
-            if (k === 'h' && !s.CH.includes('H')) { if (s.hints <= 0) setAdReason('hints'); else setSt(hintAction); return; }
+            if (k === 'h' && !s.CH.includes('H')) { hint(); return; }
             const v = s.CH.indexOf(e.key.toUpperCase()) + 1;
             if (v > 0 && v <= s.N) setSt((st2) => placeAction(st2, v));
         };
         document.addEventListener('keydown', handler);
         return () => document.removeEventListener('keydown', handler);
-    }, [settingsOpen, skipShuffle, confirmationOpen, adReason]);
+    }, [settingsOpen, skipShuffle, confirmationOpen, adReason, hint]);
 
     // Board font-size fit
     useEffect(() => {
@@ -753,18 +806,26 @@ export default function Hero({ category: routeCategory }: { category: Category }
     }, [st.category, st.N, ready]);
 
     /* ---------- actions ---------- */
-    const newGame = useCallback(() => confirmDiscard(() => setSt((s) => generatePuzzle(s))), [confirmDiscard]);
+    const newGame = useCallback(() => confirmDiscard(() => {
+        trackNewGame({
+            difficulty: stRef.current.diff,
+            variant: stRef.current.category,
+            language: locale,
+        });
+        setSt((s) => generatePuzzle(s));
+    }), [confirmDiscard, locale]);
     const selectCell = (i: number) => setSt((s) => ({ ...s, sel: i }));
     const place = (v: number) => setSt((s) => placeAction(s, v));
     const erase = () => setSt(eraseAction);
-    const hint = () => {
-        if (stRef.current.hints <= 0) { setAdReason('hints'); return; }
-        setSt(hintAction);
-    };
     const completeAdReward = () => {
         if (adReason === 'mistakes') {
             setMistakeAdClaims((count) => count + 1);
         } else if (adReason === 'hints') {
+            trackHintUsed({
+                difficulty: stRef.current.diff,
+                variant: stRef.current.category,
+                language: locale,
+            });
             setSt((current) => hintAction({ ...current, hints: 1 }));
         }
     };
@@ -777,7 +838,14 @@ export default function Hero({ category: routeCategory }: { category: Category }
     };
     const setDiff = (d: Diff) => {
         if (d === st.diff) return;
-        confirmDiscard(() => setSt((s) => generatePuzzle({ ...s, diff: d })));
+        confirmDiscard(() => {
+            trackDifficultySelected({
+                difficulty: d,
+                variant: st.category,
+                language: locale,
+            });
+            setSt((s) => generatePuzzle({ ...s, diff: d }));
+        });
     };
 
     // Only the very first mount replaces the hero with a placeholder
