@@ -1,4 +1,5 @@
-import { LOCALES, PUBLIC_PATHS, localePath, requestOrigin } from '@/lib/i18n/config';
+import { LOCALES, PUBLIC_PATHS, localePath } from '@/lib/i18n/config';
+import { SITE_URL } from '@/lib/site';
 
 export const dynamic = 'force-dynamic';
 
@@ -13,32 +14,20 @@ function escapeXml(value: string): string {
 
 /**
  * XML sitemap for every canonical, indexable page in all five languages.
- * Each URL lists all of its translations (including itself) plus x-default,
- * mirroring the hreflang annotations in the page <head>.
- *
- * The origin comes from `SITE_URL` (lib/site.ts, configured through
- * NEXT_PUBLIC_SITE_URL), falling back to the incoming request host so
- * local/preview deployments stay valid without hard-coding a domain.
+ * The URL set is built from the routes that exist and are indexable: the
+ * English canonical paths and each supported localized equivalent. English
+ * `/en` aliases are intentionally omitted because they canonicalize elsewhere.
+ * Every location uses the centralized canonical origin from lib/site.ts.
  */
-export function GET(request: Request) {
-    const origin = requestOrigin(request);
-    const urls = PUBLIC_PATHS.flatMap((path) => {
-        const alternates = [
-            ...LOCALES.map((locale) => ({ hreflang: locale, href: `${origin}${localePath(locale, path)}` })),
-            { hreflang: 'x-default', href: `${origin}${localePath('en', path)}` },
-        ];
-        return LOCALES.map((locale) => {
-            const loc = `${origin}${localePath(locale, path)}`;
-            const links = alternates
-                .map((alternate) => `        <xhtml:link rel="alternate" hreflang="${alternate.hreflang}" href="${escapeXml(alternate.href)}" />`)
-                .join('\n');
-            return `    <url>\n        <loc>${escapeXml(loc)}</loc>\n${links}\n    </url>`;
-        });
-    });
+export function GET() {
+    const urls = PUBLIC_PATHS.flatMap((path) =>
+        LOCALES.map((locale) => `${SITE_URL}${localePath(locale, path)}`),
+    );
+    const entries = urls.map((url) => `    <url><loc>${escapeXml(url)}</loc></url>`);
 
     const xml = `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
-${urls.join('\n')}
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${entries.join('\n')}
 </urlset>
 `;
 

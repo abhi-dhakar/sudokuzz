@@ -53,7 +53,7 @@ See [Internationalization and SEO](#internationalization-and-seo) for the URL po
 - `components/SiteShell.tsx` — shared `<html>`/`<body>` shell, providers and the persistent game surface
 - `components/I18nProvider.tsx` — locale + typed dictionary context for client components
 - `components/LocaleSwitcher.tsx` — accessible language menu in the navbar (real links, works without JS)
-- `lib/site.ts` — the only place the website origin is declared (`SITE_URL`, from `NEXT_PUBLIC_SITE_URL`)
+- `lib/site.ts` — the only place the canonical website origin is declared (`SITE_URL`)
 - `lib/i18n/config.ts` — locales, categories, URL helpers, hreflang and site-origin resolution (derived from `SITE_URL`)
 - `lib/i18n/dictionaries/*.ts` — typed UI dictionary per language (English is the source of truth)
 - `lib/i18n/content/*.ts` — translated ruler/lesson/fact/FAQ copy per variant
@@ -225,16 +225,15 @@ app. Browser emulation cannot fully verify device browser chrome or safe areas.
 
 - Unique title, meta description, canonical, Open Graph (`og:locale`, `og:url`, alternates) and Twitter `summary` card per page and language.
 - `WebSite` + `WebApplication` JSON-LD on the homepages; `FAQPage` on every guide (mirrors the visible FAQ); `BreadcrumbList` on variant pages (mirrors the visible breadcrumb).
-- `/sitemap.xml` lists the 35 canonical URLs (7 pages × 5 languages) with `xhtml:link` alternates and `x-default`, and matches the `<head>` annotations exactly.
+- `/sitemap.xml` lists the 35 absolute canonical URLs (7 pages × 5 languages) in standard sitemap XML; English `/en` aliases are excluded.
 - `/robots.txt` allows crawling of every public path (including the JS/CSS needed to render the game) and advertises the sitemap.
 - Pages are server-rendered, so headings, lessons, facts and FAQs are crawlable without JavaScript.
 
 ### Production setup (required)
 
-1. Set `NEXT_PUBLIC_SITE_URL` to the production origin, e.g. `NEXT_PUBLIC_SITE_URL=https://www.example.com` (see `.env.example`). It is read once in `lib/site.ts` and exported as `SITE_URL`; nothing else hard-codes a domain.
-   - Canonical and hreflang URLs become fully qualified.
-   - Open Graph/Twitter image URLs (and `metadataBase`) are emitted.
-   - `/sitemap.xml` and `/robots.txt` use this origin instead of the request host.
+1. `SITE_URL` in `lib/site.ts` is the single canonical origin (`https://www.sudokuzz.com`) used for metadata, sitemap, and robots URLs.
+   - Canonical, hreflang, Open Graph, and JSON-LD URLs use this origin.
+   - `/sitemap.xml` and `/robots.txt` always advertise this origin, independent of the request host.
 2. `npm run build && npm start`, then confirm `/robots.txt`, `/sitemap.xml`, `/`, `/de`, `/fr`, `/es`, `/ja` and `/en` all return 200.
 3. In Google Search Console, add the domain property (or the URL-prefix property for the exact origin), verify it with the provider's own verification method, then submit `https://<origin>/sitemap.xml`.
 4. Use the "International targeting" / hreflang report after Google has crawled the pages to confirm the reciprocal annotations. Search Console needs a few days of data before country/language impressions appear.
@@ -255,6 +254,6 @@ npm test                       # SEO checks + the Playwright gameplay suites
 
 ### Known limitations
 
-- No production domain exists in the repository, so absolute URLs require `NEXT_PUBLIC_SITE_URL` (read as `SITE_URL` in `lib/site.ts`) as described above.
+- The production domain is declared once as `SITE_URL` in `lib/site.ts` and used for absolute canonical URLs.
 - A language switch between locales is a document navigation (each locale has its own root layout). An untouched puzzle is handed over through `sessionStorage`; a puzzle that already has entries triggers the existing "Leave your current game?" guard first.
 - Google's FAQ rich results are limited to authoritative government/health sites; the FAQPage markup is still valid and useful for understanding the page, but no rich result is promised.

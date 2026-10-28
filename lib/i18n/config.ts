@@ -110,29 +110,22 @@ export function categoryFromPath(path: string): Category | null {
 
 /**
  * Production site origin, re-exported from the single `SITE_URL` declaration
- * in `lib/site.ts`. When no origin is configured this returns an empty string,
- * so canonical/hreflang URLs are emitted as root-relative paths and the
- * sitemap/robots routes fall back to the origin of the incoming request.
+ * in `lib/site.ts`.
  */
 export function getSiteUrl(): string {
     return IS_SITE_URL_CONFIGURED ? SITE_URL : '';
 }
 
-/** Absolute URL when the production origin is configured, otherwise the path. */
+/** Absolute URL for a canonical site path. */
 export function absoluteUrl(path: string): string {
     const base = getSiteUrl();
     const clean = path.startsWith('/') ? path : `/${path}`;
     return base ? `${base}${clean}` : clean;
 }
 
-/** Resolve the origin of an incoming request (used by sitemap.xml/robots.txt). */
-export function requestOrigin(request: Request): string {
-    if (IS_SITE_URL_CONFIGURED) return SITE_URL;
-    const forwardedHost = request.headers.get('x-forwarded-host');
-    const host = forwardedHost || request.headers.get('host') || new URL(request.url).host;
-    const forwardedProto = request.headers.get('x-forwarded-proto');
-    const proto = forwardedProto || (host.startsWith('localhost') || /^(127\.|0\.0\.0\.0|\[)/.test(host) ? 'http' : 'https');
-    return `${proto}://${host}`;
+/** Canonical origin; request hosts never change public URL generation. */
+export function requestOrigin(_request: Request): string {
+    return SITE_URL;
 }
 
 /** All indexable paths of the site, in navigation order. */

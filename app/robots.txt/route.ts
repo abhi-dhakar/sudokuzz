@@ -1,20 +1,19 @@
-import { requestOrigin } from '@/lib/i18n/config';
+import { SITE_URL } from '@/lib/site';
 
 export const dynamic = 'force-dynamic';
 
 /**
  * Everything a player can open is crawlable, including the CSS/JS bundles
  * Next.js needs to render the game, so nothing public is disallowed. The
- * sitemap is advertised with an absolute URL derived from the deployment
- * origin (`SITE_URL` in lib/site.ts, or the request host as a fallback).
+ * sitemap is advertised with an absolute URL derived from the canonical
+ * origin in lib/site.ts.
  */
-export function GET(request: Request) {
-    const origin = requestOrigin(request);
+export function GET() {
     const body = [
         'User-Agent: *',
         'Allow: /',
         '',
-        `Sitemap: ${origin}/sitemap.xml`,
+        `Sitemap: ${SITE_URL}/sitemap.xml`,
         '',
     ].join('\n');
 

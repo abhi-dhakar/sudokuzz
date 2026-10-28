@@ -7,8 +7,10 @@
  *   node tests/i18n-seo.mjs
  */
 import assert from 'node:assert/strict';
+import { chromium } from 'playwright';
 
 const BASE = (process.env.BASE_URL || 'http://localhost:3000').replace(/\/$/, '');
+const CANONICAL_ORIGIN = 'https://www.sudokuzz.com';
 const LOCALES = ['en', 'de', 'fr', 'es', 'ja'];
 const CATEGORIES = ['classic', 'killer', 'diagonal', 'alphabet', 'windoku', 'samurai'];
 
@@ -173,30 +175,64 @@ for (const path of ['/', ...CATEGORIES.map((c) => `/${c}`)]) {
 const sitemapResponse = await fetch(`${BASE}/sitemap.xml`);
 const sitemap = await sitemapResponse.text();
 check('sitemap status', () => assert.equal(sitemapResponse.status, 200));
-check('sitemap content type', () => assert.match(sitemapResponse.headers.get('content-type') || '', /xml/));
-check('sitemap urls', () => {
-    const locs = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => new URL(m[1]).pathname);
-    assert.equal(locs.length, LOCALES.length * 7);
-    assert.equal(new Set(locs).size, locs.length, 'no duplicate <loc>');
-    for (const [key, page] of pages) {
-        assert.ok(locs.includes(key.startsWith('en:') ? page.route : page.route), `missing ${page.route}`);
-    }
-    const englishPaths = ['/', ...CATEGORIES.map((c) => `/${c}`)];
-    for (const loc of locs) {
-        const localized = LOCALES.filter((l) => l !== 'en').some((l) => loc === `/${l}` || loc.startsWith(`/${l}/`));
-        assert.ok(localized || englishPaths.includes(loc), `unexpected sitemap url ${loc}`);
-        assert.ok(loc !== '/en' && !loc.startsWith('/en/'), 'no /en alias in the sitemap');
-    }
+check('sitemap content type', () => assert.match(
+    sitemapResponse.headers.get('content-type') || '',
+    /^application\/xml;\s*charset=utf-8$/i,
+));
+check('sitemap XML declaration and protocol namespace', () => {
+    assert.match(sitemap, /^<\?xml version="1\.0" encoding="UTF-8"\?>/);
+    assert.match(sitemap, /<urlset xmlns="http:\/\/www\.sitemaps\.org\/schemas\/sitemap\/0\.9">/);
 });
-check('sitemap alternates', () => {
-    assert.equal((sitemap.match(/<xhtml:link rel="alternate" hreflang="en"/g) || []).length, LOCALES.length * 7);
-    assert.equal((sitemap.match(/hreflang="x-default"/g) || []).length, LOCALES.length * 7);
-});
-check('sitemap matches canonical urls', () => {
-    for (const m of sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)) {
-        const pathname = new URL(m[1]).pathname;
-        const match = [...pages.values()].find((page) => new URL(page.canonical, BASE).pathname === pathname);
-        assert.ok(match, `sitemap url without canonical page: ${pathname}`);
+let sitemapLocs = [];
+let sitemapBrowser;
+try {
+    sitemapBrowser = await chromium.launch({ headless: true });
+    const page = await sitemapBrowser.newPage();
+    const parsed = await page.evaluate((xml) => {
+        const document = new DOMParser().parseFromString(xml, 'application/xml');
+        const root = document.documentElement;
+        return {
+            parserError: document.querySelector('parsererror')?.textContent ?? null,
+            rootName: root.localName,
+            namespace: root.namespaceURI,
+            urls: [...root.children].map((url) => ({
+                name: url.localName,
+                locName: url.children[0]?.localName,
+                loc: url.children[0]?.textContent,
+                childCount: url.children.length,
+            })),
+        };
+    }, sitemap);
+    check('sitemap is parseable XML', () => {
+        assert.equal(parsed.parserError, null);
+        assert.equal(parsed.rootName, 'urlset');
+        assert.equal(parsed.namespace, 'http://www.sitemaps.org/schemas/sitemap/0.9');
+    });
+    check('sitemap URL elements', () => {
+        assert.ok(parsed.urls.every((url) => url.name === 'url' && url.locName === 'loc' && url.childCount === 1));
+    });
+    sitemapLocs = parsed.urls.map((url) => url.loc);
+} catch (error) {
+    check('sitemap is parseable XML', () => { throw error; });
+} finally {
+    await sitemapBrowser?.close();
+}
+check('sitemap canonical URLs', () => {
+    const expected = new Set();
+    for (const locale of LOCALES) {
+        for (const path of ['/', ...CATEGORIES.map((category) => `/${category}`)]) {
+            expected.add(`${CANONICAL_ORIGIN}${routeOf(locale, path)}`);
+        }
+    }
+    assert.equal(sitemapLocs.length, expected.size);
+    assert.equal(new Set(sitemapLocs).size, sitemapLocs.length, 'no duplicate <loc>');
+    assert.deepEqual(new Set(sitemapLocs), expected);
+    for (const loc of sitemapLocs) {
+        const url = new URL(loc);
+        assert.equal(url.origin, CANONICAL_ORIGIN, `canonical origin for ${loc}`);
+        assert.ok(!/localhost|127\.0\.0\.1|0\.0\.0\.0/i.test(loc), `no localhost URL: ${loc}`);
+        assert.ok(!url.pathname.startsWith('/en'), `no English alias URL: ${loc}`);
+        assert.ok([...pages.values()].some((page) => new URL(page.canonical, BASE).pathname === url.pathname), `indexable page ${url.pathname}`);
     }
 });
 
@@ -209,7 +245,7 @@ check('robots allows crawling', () => {
     assert.match(robots, /Allow: \//);
     assert.ok(!/Disallow: \/(?!$)/m.test(robots.replace(/Sitemap:[^\n]*/g, '')), 'no public path disallowed');
 });
-check('robots sitemap', () => assert.match(robots, /Sitemap: https?:\/\/\S+\/sitemap\.xml/));
+check('robots sitemap', () => assert.match(robots, new RegExp(`Sitemap: ${CANONICAL_ORIGIN.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\/sitemap\\.xml`)));
 check('robots sitemap resolvable', () => {
     const sitemapUrl = new URL(robots.match(/Sitemap: (\S+)/)[1]);
     assert.equal(sitemapUrl.pathname, '/sitemap.xml');
