@@ -103,7 +103,7 @@ export default function Cell({
                     data-index={shuffleGlyph.index}
                     data-grid={shuffleGlyph.grid}
                     data-settle-at={shuffleGlyph.settleAt}
-                    style={{ opacity: shuffleGlyph.opacity }}
+                    style={{ '--shuffle-settle-delay': `${shuffleGlyph.settleAt}ms` } as React.CSSProperties}
                 >
                     {shuffleGlyph.character}
                 </span>

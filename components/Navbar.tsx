@@ -1,7 +1,7 @@
 'use client';
 import { useState, useEffect } from 'react';
+import Image from 'next/image';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
 import { FOCUS_RING, ACCENT_SURFACE, GRADIENT_TEXT } from './uiClasses';
 import ThemeToggle from './ThemeToggle';
 import LocaleSwitcher from './LocaleSwitcher';
@@ -12,7 +12,6 @@ export { CATEGORIES };
 export type { Category };
 
 export function Navbar({ category, onSelectCategory }: { category: Category; onSelectCategory?: (category: Category) => void }) {
- const router = useRouter();
  const { t, href } = useI18n();
  const [expanded, setExpanded] = useState(false);
  const [full, setFull] = useState(false);
@@ -25,13 +24,6 @@ export function Navbar({ category, onSelectCategory }: { category: Category; onS
  useEffect(() => { document.querySelector('.game-shell')?.classList.toggle('expanded', expanded); return () => { document.querySelector('.game-shell')?.classList.remove('expanded'); }; }, [expanded]);
  useEffect(() => { const close = (e: KeyboardEvent) => { if (e.key === 'Escape') setExpanded(false); }; document.addEventListener('keydown', close); return () => document.removeEventListener('keydown', close); }, []);
 
- useEffect(() => {
-   CATEGORIES.forEach(c => {
-     try { router.prefetch(href(`/${c}`)); } catch {}
-   });
-   try { router.prefetch(href('/')); } catch {}
- }, [router, href]);
-
  const iconBtn = 'btn-icon tw:grid tw:size-8 tw:place-items-center tw:rounded-lg tw:border tw:border-(--stroke) tw:bg-(--glass) tw:text-(--text) tw:leading-none tw:transition-[.15s] tw:hover:border-(--accent) tw:hover:bg-white/[.12] tw:max-[720px]:hidden';
  const navCat = (on: boolean) => `nav-cat ${FOCUS_RING} tw:cursor-pointer tw:whitespace-nowrap tw:rounded-lg tw:border tw:border-transparent tw:px-[13px] tw:py-1.5 tw:text-[15px] tw:font-semibold tw:tracking-[.8px] tw:text-(--text) tw:no-underline tw:transition-[.15s] tw:min-[721px]:max-[1080px]:px-[7px] tw:min-[721px]:max-[1080px]:text-xs tw:min-[721px]:max-[1080px]:tracking-normal tw:max-[720px]:px-2.5 tw:max-[720px]:text-[11px] ${on ? `on ${ACCENT_SURFACE} tw:text-white tw:opacity-100` : 'tw:opacity-70 tw:hover:bg-white/[.06] tw:hover:opacity-100'}`;
 
@@ -42,7 +34,7 @@ export function Navbar({ category, onSelectCategory }: { category: Category; onS
 
  return <nav className="navbar tw:sticky tw:top-0 tw:z-30 tw:flex tw:h-(--navh) tw:items-center tw:gap-[18px] tw:border-b tw:border-(--panel-border) tw:bg-(--panel-bg) tw:px-4 tw:backdrop-blur-[10px] tw:min-[721px]:max-[1080px]:gap-2.5 tw:min-[721px]:max-[1080px]:px-2.5 tw:max-[720px]:gap-3 tw:max-[720px]:border tw:max-[720px]:px-3.5" aria-label={t.nav.main}>
    <Link href={href('/')} scroll={false} prefetch={true} onClick={() => handleCatClick('classic')} className={`nav-logo group tw:group ${FOCUS_RING} tw:flex tw:min-w-0 tw:items-center tw:gap-[9px] tw:no-underline tw:max-[720px]:gap-2.5`} aria-label={t.nav.home}>
-     <img className="logo-mini tw:size-[26px] tw:rounded-lg tw:object-contain tw:transition-transform tw:duration-300 tw:ease-out tw:group-hover:rotate-90 tw:group-focus-visible:rotate-90 tw:max-[720px]:size-[34px]" src="/logo.png" alt="" />
+     <Image className="logo-mini tw:size-[26px] tw:rounded-lg tw:object-contain tw:transition-transform tw:duration-300 tw:ease-out tw:group-hover:rotate-90 tw:group-focus-visible:rotate-90 tw:max-[720px]:size-[34px]" src="/logo.png" width={1254} height={1254} sizes="34px" alt="" />
      <b className={`${GRADIENT_TEXT} tw:text-xl tw:tracking-[.4px] tw:max-[720px]:bg-none tw:max-[720px]:text-(--text) tw:max-[720px]:text-xl tw:max-[720px]:tracking-[-.3px] tw:max-[360px]:truncate`}>Sudokuzz</b>
    </Link>
    <div className="nav-cats tw:flex tw:flex-1 tw:justify-center tw:gap-1 tw:max-[720px]:hidden">
@@ -51,7 +43,7 @@ export function Navbar({ category, onSelectCategory }: { category: Category; onS
          key={c}
          href={href(`/${c}`)}
          scroll={false}
-         prefetch={true}
+         prefetch={false}
          className={navCat(category === c)}
          aria-current={category === c ? 'page' : undefined}
          onClick={() => handleCatClick(c)}

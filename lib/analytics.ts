@@ -40,7 +40,8 @@ export function updateGtagConsent(status: ConsentStatus): void {
         window.gtag('consent', 'update', {
             analytics_storage: status,
         });
-    } else if (Array.isArray(window.dataLayer)) {
+    } else {
+        window.dataLayer ||= [];
         window.dataLayer.push([
             'consent',
             'update',
@@ -107,10 +108,12 @@ export function trackEvent(name: AnalyticsEventName | string, params?: Record<st
         eventParams.debug_mode = true;
     }
 
-    if (typeof window.gtag === 'function') {
-        window.gtag('event', name, eventParams);
-    } else if (Array.isArray(window.dataLayer)) {
-        window.dataLayer.push(['event', name, eventParams]);
+    if (getStoredConsent() === 'granted') {
+        if (typeof window.gtag === 'function') {
+            window.gtag('event', name, eventParams);
+        } else if (Array.isArray(window.dataLayer)) {
+            window.dataLayer.push(['event', name, eventParams]);
+        }
     }
 
     // Window event for observability, custom tooling, and automated testing

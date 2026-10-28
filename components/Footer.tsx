@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import Image from 'next/image';
 import CookieSettingsButton from './CookieSettingsButton';
 import { FOCUS_RING, ACCENT_SURFACE, GRADIENT_TEXT } from './uiClasses';
 import { CATEGORIES, LOCALES, LOCALE_LABELS, localePath, type Locale } from '@/lib/i18n/config';
@@ -28,7 +29,7 @@ export default function Footer({ locale, path = '/' }: { locale: Locale; path?: 
                     {/* Brand */}
                     <div className="footer-brand-block">
                         <Link href={localePath(locale, '/')} className={`nav-logo group tw:group ${FOCUS_RING} tw:inline-flex tw:items-center tw:gap-2.5 tw:rounded-lg tw:no-underline`} aria-label={getDictionary(locale).nav.home}>
-                            <img className="logo-mini tw:size-[34px] tw:rounded-[10px] tw:object-contain tw:transition-transform tw:duration-300 tw:ease-out tw:group-hover:rotate-90 tw:group-focus-visible:rotate-90" src="/logo.png" alt="" />
+                            <Image className="logo-mini tw:size-[34px] tw:rounded-[10px] tw:object-contain tw:transition-transform tw:duration-300 tw:ease-out tw:group-hover:rotate-90 tw:group-focus-visible:rotate-90" src="/logo.png" width={1254} height={1254} sizes="34px" alt="" />
                             <b className={`${GRADIENT_TEXT} tw:text-[22px] tw:font-extrabold tw:tracking-[.4px]`}>Sudokuzz</b>
                         </Link>
                         <p className="tw:mt-4 tw:max-w-[340px] tw:text-sm tw:leading-[1.75] tw:text-(--muted)">

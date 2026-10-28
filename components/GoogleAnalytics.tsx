@@ -1,10 +1,11 @@
 'use client';
 
 import Script from 'next/script';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import {
     GA_MEASUREMENT_ID,
+    getStoredConsent,
     isAnalyticsConfigured,
     trackPageView,
     isDebugMode,
@@ -12,12 +13,12 @@ import {
 import type { Locale } from '@/lib/i18n/config';
 import CookieConsent from './CookieConsent';
 
-export function PageViewTracker({ locale }: { locale: Locale }) {
+export function PageViewTracker({ locale, consentGranted }: { locale: Locale; consentGranted: boolean }) {
     const pathname = usePathname();
     const lastTrackedPath = useRef<string | null>(null);
 
     useEffect(() => {
-        if (!pathname || !isAnalyticsConfigured()) return;
+        if (!pathname || !isAnalyticsConfigured() || !consentGranted) return;
 
         const fullPath = window.location.pathname + window.location.search;
         if (lastTrackedPath.current === fullPath) return;
@@ -33,12 +34,21 @@ export function PageViewTracker({ locale }: { locale: Locale }) {
         });
 
         return () => cancelAnimationFrame(frame);
-    }, [pathname, locale]);
+    }, [pathname, locale, consentGranted]);
 
     return null;
 }
 
 export default function GoogleAnalytics({ locale }: { locale: Locale }) {
+    const [consentGranted, setConsentGranted] = useState(false);
+
+    useEffect(() => {
+        const syncConsent = () => setConsentGranted(getStoredConsent() === 'granted');
+        syncConsent();
+        window.addEventListener('sudokuzz:analytics-consent-change', syncConsent);
+        return () => window.removeEventListener('sudokuzz:analytics-consent-change', syncConsent);
+    }, []);
+
     if (!isAnalyticsConfigured()) {
         return null;
     }
@@ -76,12 +86,12 @@ gtag('config', '${gaId}', {
                 strategy="afterInteractive"
                 dangerouslySetInnerHTML={{ __html: consentScript }}
             />
-            <Script
+            {consentGranted && <Script
                 id="google-analytics-tag"
                 src={`https://www.googletagmanager.com/gtag/js?id=${gaId}`}
-                strategy="afterInteractive"
-            />
-            <PageViewTracker locale={locale} />
+                strategy="lazyOnload"
+            />}
+            <PageViewTracker locale={locale} consentGranted={consentGranted} />
             <CookieConsent locale={locale} />
         </>
     );

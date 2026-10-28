@@ -2,12 +2,10 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-const DURATION = 900;
-const FRAME_INTERVAL = 45;
+const DURATION = 1010;
 
 export type ShuffleGlyph = {
     character: string;
-    opacity: number;
     /** ms into the reveal at which this cell settles (used by the DOM animator). */
     settleAt: number;
     index: number;
@@ -29,8 +27,8 @@ function settleTime(index: number, grid: number, size: number): number {
  * up to 405 cells on Samurai) on every frame. Whenever a frame's render took
  * longer than the frame interval the animation visibly froze/stuttered.
  * Now React only renders the glyphs once (and removes them at the end);
- * a single requestAnimationFrame loop updates their text/opacity directly
- * in the DOM, so no React work happens per frame.
+ * a single requestAnimationFrame loop updates only the changing text nodes,
+ * while CSS handles each cell's timed fade without React work per frame.
  */
 export function usePuzzleShuffle(seed: string, symbols: string, size: number) {
     const [finishedSeed, setFinishedSeed] = useState('');
@@ -53,22 +51,46 @@ export function usePuzzleShuffle(seed: string, symbols: string, size: number) {
 
     useEffect(() => {
         if (!active) return;
-        const start = performance.now();
         let cancelled = false;
+        // Cache the board's glyph nodes once. Querying the full DOM on every
+        // animation frame made low-end phones spend a noticeable part of the
+        // frame budget just finding the same cells again.
+        const updateInterval = size >= 16 ? 140 : size >= 12 ? 100 : 45;
+        const collectGlyphs = () => Array.from(document.querySelectorAll<HTMLElement>('.puzzle-shuffle-glyph')).map((el) => ({
+            el,
+            settleAt: Number(el.dataset.settleAt ?? DURATION),
+            index: Number(el.dataset.index ?? 0),
+            grid: Number(el.dataset.grid ?? 0),
+            frame: 0,
+            nextUpdateAt: (((Number(el.dataset.index ?? 0) * 37 + Number(el.dataset.grid ?? 0) * 19) % 97) / 97) * updateInterval,
+            settled: false,
+        }));
+        let glyphs = collectGlyphs();
+        let start = glyphs.length ? performance.now() : null;
         const tick = (now: number) => {
             if (cancelled) return;
-            const elapsed = Math.min(now - start, DURATION);
-            const frame = Math.floor(elapsed / FRAME_INTERVAL);
-            document.querySelectorAll<HTMLElement>('.puzzle-shuffle-glyph').forEach((el) => {
-                const settleAt = Number(el.dataset.settleAt ?? DURATION);
-                if (elapsed >= settleAt) {
-                    el.style.opacity = '0';
+            // Initial puzzle generation can temporarily render a loading
+            // board. Wait for the real glyph nodes before starting the timer.
+            if (!glyphs.length) {
+                glyphs = collectGlyphs();
+                if (!glyphs.length) {
+                    frameRef.current = requestAnimationFrame(tick);
                     return;
                 }
-                const index = Number(el.dataset.index ?? 0);
-                const grid = Number(el.dataset.grid ?? 0);
-                el.textContent = symbols[(index * 7 + grid * 11 + frame) % symbols.length];
-                el.style.opacity = String(Math.min(1, (settleAt - elapsed) / 110));
+                start = now;
+            }
+            const elapsed = Math.min(now - (start ?? now), DURATION);
+            glyphs.forEach((glyph) => {
+                if (glyph.settled) return;
+                if (elapsed >= glyph.settleAt) {
+                    glyph.settled = true;
+                    return;
+                }
+                if (elapsed >= glyph.nextUpdateAt) {
+                    glyph.frame++;
+                    glyph.el.textContent = symbols[(glyph.index * 7 + glyph.grid * 11 + glyph.frame) % symbols.length];
+                    glyph.nextUpdateAt = elapsed + updateInterval;
+                }
             });
             if (elapsed < DURATION) {
                 frameRef.current = requestAnimationFrame(tick);
@@ -93,7 +115,6 @@ export function usePuzzleShuffle(seed: string, symbols: string, size: number) {
         if (!active) return undefined;
         return {
             character: symbols[(index * 7 + grid * 11) % symbols.length],
-            opacity: 1,
             settleAt: settleTime(index, grid, size),
             index,
             grid

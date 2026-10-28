@@ -45,6 +45,7 @@ export default function SiteShell({ locale, children }: { locale: Locale; childr
                 <script dangerouslySetInnerHTML={{ __html: THEME_INIT }} />
             </head>
             <body>
+                <a className="skip-link" href="#main-content">{dictionary.nav.skipToMain}</a>
                 <I18nProvider locale={locale} dictionary={dictionary}>
                     <ThemeProvider>
                         <GameGuardProvider>

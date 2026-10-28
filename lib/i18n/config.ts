@@ -125,6 +125,7 @@ export function absoluteUrl(path: string): string {
 
 /** Canonical origin; request hosts never change public URL generation. */
 export function requestOrigin(_request: Request): string {
+    void _request;
     return SITE_URL;
 }
 

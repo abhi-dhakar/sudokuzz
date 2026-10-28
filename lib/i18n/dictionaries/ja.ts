@@ -6,6 +6,7 @@ export const ja: Dictionary = {
 
     nav: {
         main: 'メインナビゲーション',
+        skipToMain: 'メインコンテンツへスキップ',
         home: 'Sudokuzz ホーム',
         language: '言語',
         languageHint: 'サイトの表示言語を選ぶ',

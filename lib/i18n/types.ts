@@ -54,6 +54,7 @@ export type Dictionary = {
 
     nav: {
         main: string;
+        skipToMain: string;
         home: string;
         language: string;
         languageHint: string;

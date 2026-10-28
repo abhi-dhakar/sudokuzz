@@ -6,6 +6,7 @@ export const de: Dictionary = {
 
     nav: {
         main: 'Hauptnavigation',
+        skipToMain: 'Zum Hauptinhalt springen',
         home: 'Sudokuzz Startseite',
         language: 'Sprache',
         languageHint: 'Sprache der Website wählen',

@@ -98,6 +98,7 @@ export default function CookieConsent({ locale }: { locale: Locale }) {
 
     const handleChoice = (status: ConsentStatus) => {
         setStoredConsent(status);
+        window.dispatchEvent(new Event('sudokuzz:analytics-consent-change'));
         updateGtagConsent(status);
         forceOpen = false;
         userDismissed = true;

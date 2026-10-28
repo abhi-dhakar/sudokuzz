@@ -9,6 +9,7 @@ export const en: Dictionary = {
 
     nav: {
         main: 'Main navigation',
+        skipToMain: 'Skip to main content',
         home: 'Sudokuzz home',
         language: 'Language',
         languageHint: 'Choose the language for the site',
@@ -225,9 +226,9 @@ export const en: Dictionary = {
 
     meta: {
         home: {
-            title: 'Play Sudoku Online for Free | Sudokuzz',
+            title: 'Free Sudoku Online – Play 6 Sudoku Variants | Sudokuzz',
             description:
-                'Play free Sudoku online: Classic, Killer, Diagonal, Alphabet, Windoku and Samurai. Illustrated rules, beginner tips, notes, hints and five grid sizes — no sign-up.',
+                'Play free Sudoku online in six variants: Classic, Killer, Diagonal, Alphabet, Windoku and Samurai. Use hints, notes and illustrated guides to improve.',
         },
         categories: {
             classic: {

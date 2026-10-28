@@ -257,7 +257,8 @@ assert.equal(homeRes.status, 200, 'Homepage status 200');
 const homeHtml = await homeRes.text();
 const isGaInjectedOnServer = homeHtml.includes('googletagmanager.com/gtag/js');
 
-console.log(`   (Server GA status: ${isGaInjectedOnServer ? 'Enabled' : 'Disabled (Graceful Fallback)'})`);
+assert.equal(isGaInjectedOnServer, false, 'GA download is deferred until analytics consent');
+console.log('   (Server GA status: deferred until consent)');
 
 for (const locale of LOCALES) {
     const route = locale === 'en' ? '/' : `/${locale}`;
@@ -265,17 +266,7 @@ for (const locale of LOCALES) {
     assert.equal(response.status, 200, `${route} returns 200`);
     const html = await response.text();
 
-    if (isGaInjectedOnServer) {
-        assert.ok(
-            html.includes('googletagmanager.com/gtag/js?id='),
-            `GA4 script present on ${route}`
-        );
-    } else {
-        assert.ok(
-            !html.includes('googletagmanager.com/gtag/js'),
-            `GA4 script gracefully absent when not configured on ${route}`
-        );
-    }
+    assert.ok(!html.includes('googletagmanager.com/gtag/js'), `GA4 download deferred until consent on ${route}`);
 
     // Verify correct lang attribute
     assert.ok(
@@ -296,12 +287,7 @@ for (const [locale, cat] of [
     const response = await fetch(`${BASE}${route}`);
     assert.equal(response.status, 200, `${route} returns 200`);
     const html = await response.text();
-    if (isGaInjectedOnServer) {
-        assert.ok(
-            html.includes('googletagmanager.com/gtag/js?id='),
-            `GA4 script present on variant ${route}`
-        );
-    }
+    assert.ok(!html.includes('googletagmanager.com/gtag/js'), `GA4 download deferred until consent on variant ${route}`);
 }
 
 console.log('ALL ANALYTICS TESTS PASSED SUCCESSFULLY!');

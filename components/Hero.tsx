@@ -123,7 +123,7 @@ function buildSolution(n: number, bw: number, bh: number): number[] {
     return g;
 }
 
-function makePuzzle(n: number, bw: number, bh: number, d: Diff, variant: Category = 'classic'): { sol: number[]; given: boolean[]; val: number[]; notes: string[][] } {
+function makePuzzle(n: number, bw: number, bh: number, d: Diff, variant: Category = 'classic', searchBudget?: number): { sol: number[]; given: boolean[]; val: number[]; notes: string[][] } {
     const template = (variantSolutions as Record<string, number[]>)[`${variant}-${n}`];
     const symbols = shuffle(range(n)).map(x => x + 1);
     const s = template ? template.map(v => symbols[v - 1]) : buildSolution(n, bw, bh);
@@ -135,12 +135,14 @@ function makePuzzle(n: number, bw: number, bh: number, d: Diff, variant: Categor
     // Samurai boards). Rebuilding row/column/box membership for every
     // tentative clue removal was the main source of category-switch stalls.
     const rules = getPuzzleRules(n, bw, bh, variant);
+    const budget = searchBudget === undefined ? undefined : { remaining: searchBudget };
     // Remove a clue only when the puzzle still has exactly one solution.
     // A bounded search preserves responsiveness on larger boards.
     for (const i of shuffle(range(total))) {
+        if (budget && budget.remaining <= 0) break;
         if (remaining <= clues) break;
         g[i] = false;
-        if (uniqueSolution(s.map((v,k) => g[k] ? v : 0), rules)) remaining--;
+        if (uniqueSolution(s.map((v,k) => g[k] ? v : 0), rules, budget)) remaining--;
         else g[i] = true;
     }
     const v = g.map((isG, i) => (isG ? s[i] : 0));
@@ -167,12 +169,12 @@ function getPuzzleRules(n: number, bw: number, bh: number, category: Category): 
  return rules;
 }
 
-function uniqueSolution(values: number[], rules: PuzzleRules): boolean {
+function uniqueSolution(values: number[], rules: PuzzleRules, budget?: { remaining: number }): boolean {
  const { size: n, groups, membership, full } = rules;
  const masks = groups.map(g=>g.reduce((m,i)=>m | (values[i] ? 1 << (values[i]-1) : 0),0));
  let solutions=0,nodes=0,aborted=false;
  function search() {
-  if (++nodes>2500) { aborted=true; return; }
+  if (++nodes>2500 || (budget && budget.remaining-- <= 0)) { aborted=true; return; }
   let selected=-1,available=0,min=n+1;
   for (let i=0;i<values.length;i++) {
    if (values[i]) continue;
@@ -273,8 +275,9 @@ const SAM_OFFSETS = [[0,0], [0,12], [12,0], [12,12], [6,6]];
 function samuraiKey(gi: number, i: number) {
  const [r,c] = SAM_OFFSETS[gi]; return `${r + Math.floor(i / 9)},${c + i % 9}`;
 }
-function makeSamurai(diff: Diff): GridData[] {
- const grids = Array.from({ length: 5 }, () => makePuzzle(9, 3, 3, diff));
+function makeSamurai(diff: Diff, searchBudget?: number): GridData[] {
+ const perGridBudget = searchBudget === undefined ? undefined : Math.floor(searchBudget / 5);
+ const grids = Array.from({ length: 5 }, () => makePuzzle(9, 3, 3, diff, 'classic', perGridBudget));
  const center = new Map(range(81).map(i => [samuraiKey(4,i), i]));
  for (let gi=0; gi<4; gi++) {
   const mapping = new Map<number, number>();
@@ -315,7 +318,7 @@ function extraGroups(category: Category, n: number): number[][] {
  }
  return [];
 }
-function generatePuzzle(s: GameState): GameState {
+function generatePuzzle(s: GameState, initialSearchBudget?: number): GameState {
     const { category, gridSize, diff } = s;
     const N = parseGridSize(gridSize);
     const { bw: BW, bh: BH } = BOX[N];
@@ -326,7 +329,7 @@ function generatePuzzle(s: GameState): GameState {
         undoStack: [], redoStack: [], samuraiData: null, killerCages: null
     };
     if (category === 'samurai') {
-        const grids = makeSamurai(diff);
+        const grids = makeSamurai(diff, initialSearchBudget);
         let activeG = 0, activeI = 0;
         for (let gi = 0; gi < 5; gi++) {
             const idx = grids[gi].val.findIndex((v) => !v);
@@ -334,7 +337,7 @@ function generatePuzzle(s: GameState): GameState {
         }
         next.samuraiData = { grids, activeG, activeI };
     } else {
-        const p = makePuzzle(N, BW, BH, diff, category);
+        const p = makePuzzle(N, BW, BH, diff, category, initialSearchBudget);
         let sel = p.val.findIndex((v) => !v);
         if (sel < 0) sel = 0;
         let killerCages: Cage[] | null = null;
@@ -653,7 +656,10 @@ export default function Hero({ category: routeCategory }: { category: Category }
                     lastCompletedSession.current = `${saved.category}-${saved.puzzleId}`;
                 }
             } else {
-                setSt(generatePuzzle(freshState(routeCategory)));
+                // Bound the first page-load search work on slower phones. If
+                // the budget is exhausted, remaining clues stay in place; only
+                // removals proven to keep a unique solution are accepted.
+                setSt(generatePuzzle(freshState(routeCategory), 50000));
             }
             setReadyCategory(routeCategory);
             setPrevCategory(routeCategory);
@@ -875,8 +881,10 @@ export default function Hero({ category: routeCategory }: { category: Category }
             st.killerCages.forEach((cage, ci) => cage.cells.forEach((idx) => { cageLookup[idx] = ci; }));
         }
         const sr = Math.floor(sel / N), sc = sel % N, sv = val[sel];
-        return range(N * N).map((i) => {
-            const r = Math.floor(i / N), c = i % N;
+        return range(N).map((r) => (
+            <div key={r} className="board-row" role="row">
+            {range(N).map((c) => {
+            const i = r * N + c;
             const right: 'none' | 'soft' | 'hard' = c === N - 1 ? 'none' : (c + 1) % BW === 0 ? 'hard' : 'soft';
             const bottom: 'none' | 'soft' | 'hard' = r === N - 1 ? 'none' : (r + 1) % BH === 0 ? 'hard' : 'soft';
             const diag = diagSet.has(i);
@@ -915,7 +923,9 @@ export default function Hero({ category: routeCategory }: { category: Category }
                     shuffleGlyph={shuffle.glyph(i)}
                     onClick={() => selectCell(i)} />
             );
-        });
+            })}
+            </div>
+        ));
     };
 
     const renderSamuraiBoard = () => {
@@ -935,9 +945,11 @@ export default function Hero({ category: routeCategory }: { category: Category }
                     const si = samuraiData.activeI;
                     const sr = Math.floor(si / 9), sc = si % 9, sv = gd.val[si];
                     return (
-                        <div key={gi} className="samurai-grid tw:absolute tw:grid tw:select-none tw:overflow-hidden tw:rounded-lg tw:border-2 tw:border-(--line-hard) tw:bg-(--board-bg) tw:shadow-[0_8px_24px_rgba(0,0,0,0.4)] tw:[grid-template-columns:repeat(9,1fr)] tw:[grid-template-rows:repeat(9,1fr)]" style={{ '--nb': 3, top: positions[gi].top, left: positions[gi].left, width: positions[gi].w, height: positions[gi].h, zIndex: gi === 4 ? 2 : 1 } as React.CSSProperties}>
-                            {range(81).map((i) => {
-                                const r = Math.floor(i / 9), c = i % 9;
+                        <div key={gi} role="grid" aria-label={`${t.game.sudokuPuzzle} ${gi + 1}`} className="samurai-grid tw:absolute tw:grid tw:select-none tw:overflow-hidden tw:rounded-lg tw:border-2 tw:border-(--line-hard) tw:bg-(--board-bg) tw:shadow-[0_8px_24px_rgba(0,0,0,0.4)] tw:[grid-template-columns:repeat(9,1fr)] tw:[grid-template-rows:repeat(9,1fr)]" style={{ '--nb': 3, top: positions[gi].top, left: positions[gi].left, width: positions[gi].w, height: positions[gi].h, zIndex: gi === 4 ? 2 : 1 } as React.CSSProperties}>
+                            {range(9).map((r) => (
+                                <div key={r} className="board-row" role="row">
+                                {range(9).map((c) => {
+                                const i = r * 9 + c;
                                 const right: 'none' | 'soft' | 'hard' = c === 8 ? 'none' : (c + 1) % 3 === 0 ? 'hard' : 'soft';
                                 const bottom: 'none' | 'soft' | 'hard' = r === 8 ? 'none' : (r + 1) % 3 === 0 ? 'hard' : 'soft';
                                 let peer = false, same = false, selCell = false;
@@ -971,7 +983,9 @@ export default function Hero({ category: routeCategory }: { category: Category }
                                         onClick={() => setSt((st2) => ({ ...st2, samuraiData: { ...st2.samuraiData!, activeG: gi, activeI: i } }))}
                                     />
                                 );
-                            })}
+                                })}
+                                </div>
+                            ))}
                         </div>
                     );
                 })}
@@ -1143,6 +1157,8 @@ export default function Hero({ category: routeCategory }: { category: Category }
                     ) : (
                         <div
                             id="board"
+                            role="grid"
+                            aria-label={t.game.sudokuPuzzle}
                             className={boardGridClasses(boardStyle)}
                             ref={boardRef}
                             style={{ '--n': st.N, '--nb': st.BW } as React.CSSProperties}

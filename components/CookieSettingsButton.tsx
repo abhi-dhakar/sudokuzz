@@ -18,7 +18,7 @@ export default function CookieSettingsButton({ locale }: { locale: Locale }) {
     return (
         <button
             type="button"
-            className={`${FOCUS_RING} tw:cursor-pointer tw:rounded tw:text-xs tw:text-(--muted-2) tw:underline tw:decoration-dotted tw:underline-offset-2 tw:transition-colors tw:hover:text-(--text)`}
+            className={`${FOCUS_RING} tw:cursor-pointer tw:rounded tw:text-xs tw:text-(--text) tw:underline tw:decoration-dotted tw:underline-offset-2 tw:transition-colors tw:hover:text-(--text)`}
             onClick={() => window.dispatchEvent(new Event('sudokuzz:open-cookie-settings'))}
         >
             {LABELS[locale] || 'Cookie Settings'}
