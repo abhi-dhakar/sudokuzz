@@ -68,6 +68,10 @@ export type Dictionary = {
     /** Timer sidebar, action buttons and their tooltips. */
     game: {
         time: string;
+        pause: string;
+        resume: string;
+        paused: string;
+        gamePaused: string;
         mistakes: string;
         empty: string;
         undo: string;

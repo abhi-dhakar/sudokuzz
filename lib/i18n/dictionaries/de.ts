@@ -26,6 +26,10 @@ export const de: Dictionary = {
 
     game: {
         time: 'Zeit',
+        pause: 'Pause',
+        resume: 'Fortsetzen',
+        paused: 'Pausiert',
+        gamePaused: 'Spiel pausiert',
         mistakes: 'Fehler',
         empty: 'Leer',
         undo: 'Rückgängig',

@@ -572,6 +572,7 @@ const SEG_ON = `on tw:border-transparent tw:font-bold tw:text-white ${ACCENT_SUR
 export default function Hero({ category: routeCategory }: { category: Category }) {
     const { t, href, locale } = useI18n();
     const [st, setSt] = useState<GameState>(() => freshState(routeCategory));
+    const [paused, setPaused] = useState(false);
     const [readyCategory, setReadyCategory] = useState<Category | null>(null);
     const [prevCategory, setPrevCategory] = useState<Category>(routeCategory);
     const ready = readyCategory === routeCategory;
@@ -586,6 +587,7 @@ export default function Hero({ category: routeCategory }: { category: Category }
     // Synchronous category switch upon prop update (runs before commit/paint for 0ms delay)
     if (readyCategory !== null && prevCategory !== routeCategory) {
         setPrevCategory(routeCategory);
+        setPaused(false);
         const initial = freshState(routeCategory);
         setSt(generatePuzzle(initial));
         setReadyCategory(routeCategory);
@@ -679,10 +681,20 @@ export default function Hero({ category: routeCategory }: { category: Category }
 
     // Timer
     useEffect(() => {
-        if (!ready || st.done || shuffle.active || confirmationOpen) return;
+        if (!ready || st.done || shuffle.active || confirmationOpen || paused) return;
         const id = setInterval(() => setSt((s) => ({ ...s, t: s.t + 1 })), 1000);
         return () => clearInterval(id);
-    }, [st.done, ready, shuffle.active, confirmationOpen]);
+    }, [st.done, ready, shuffle.active, confirmationOpen, paused]);
+
+    useEffect(() => {
+        if (st.done && paused) setPaused(false);
+    }, [st.done, paused]);
+
+    const togglePause = useCallback(() => {
+        if (st.done || !ready) return;
+        skipShuffle();
+        setPaused((p) => !p);
+    }, [st.done, ready, skipShuffle]);
 
     // Track game_start when the user first acts on a puzzle
     useEffect(() => {
@@ -712,6 +724,7 @@ export default function Hero({ category: routeCategory }: { category: Category }
     }, [st.done, st.puzzleId, st.diff, st.category, st.t, locale]);
 
     const hint = useCallback(() => {
+        if (paused) return;
         if (stRef.current.hints <= 0) { setAdReason('hints'); return; }
         trackHintUsed({
             difficulty: stRef.current.diff,
@@ -719,13 +732,27 @@ export default function Hero({ category: routeCategory }: { category: Category }
             language: locale,
         });
         setSt(hintAction);
-    }, [locale]);
+    }, [locale, paused]);
 
     // Keyboard
     useEffect(() => {
         const handler = (e: KeyboardEvent) => {
             if (confirmationOpen || adReason) return;
             if (settingsOpen) { if (e.key === 'Escape') setSettingsOpen(false); return; }
+            if (e.key === ' ' || e.code === 'Space') {
+                const target = e.target as HTMLElement;
+                if (target.closest('input, select, textarea')) return;
+                e.preventDefault();
+                togglePause();
+                return;
+            }
+            if (paused) {
+                if (e.key === 'Escape' || e.key === 'Enter') {
+                    setPaused(false);
+                    e.preventDefault();
+                }
+                return;
+            }
             const s = stRef.current;
             const target = e.target as HTMLElement;
             if (target.closest('a, input, select, textarea') && !['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key)) return;
@@ -764,7 +791,7 @@ export default function Hero({ category: routeCategory }: { category: Category }
         };
         document.addEventListener('keydown', handler);
         return () => document.removeEventListener('keydown', handler);
-    }, [settingsOpen, skipShuffle, confirmationOpen, adReason, hint]);
+    }, [settingsOpen, skipShuffle, confirmationOpen, adReason, hint, paused, togglePause]);
 
     // Board font-size fit
     useEffect(() => {
@@ -813,6 +840,7 @@ export default function Hero({ category: routeCategory }: { category: Category }
 
     /* ---------- actions ---------- */
     const newGame = useCallback(() => confirmDiscard(() => {
+        setPaused(false);
         trackNewGame({
             difficulty: stRef.current.diff,
             variant: stRef.current.category,
@@ -820,9 +848,20 @@ export default function Hero({ category: routeCategory }: { category: Category }
         });
         setSt((s) => generatePuzzle(s));
     }), [confirmDiscard, locale]);
-    const selectCell = (i: number) => setSt((s) => ({ ...s, sel: i }));
-    const place = (v: number) => setSt((s) => placeAction(s, v));
-    const erase = () => setSt(eraseAction);
+    const selectCell = (i: number) => {
+        if (paused) return;
+        setSt((s) => ({ ...s, sel: i }));
+    };
+    const place = (v: number) => {
+        if (paused) return;
+        if (stRef.current.category === 'samurai') setSt((s) => placeSamurai(s, v));
+        else setSt((s) => placeAction(s, v));
+    };
+    const erase = () => {
+        if (paused) return;
+        if (stRef.current.category === 'samurai') setSt(eraseSamurai);
+        else setSt(eraseAction);
+    };
     const completeAdReward = () => {
         if (adReason === 'mistakes') {
             setMistakeAdClaims((count) => count + 1);
@@ -835,16 +874,29 @@ export default function Hero({ category: routeCategory }: { category: Category }
             setSt((current) => hintAction({ ...current, hints: 1 }));
         }
     };
-    const undo = () => setSt(undoAction);
-    const redo = () => setSt(redoAction);
-    const toggleNotes = () => setSt((s) => ({ ...s, noteMode: !s.noteMode }));
+    const undo = () => {
+        if (paused) return;
+        setSt(undoAction);
+    };
+    const redo = () => {
+        if (paused) return;
+        setSt(redoAction);
+    };
+    const toggleNotes = () => {
+        if (paused) return;
+        setSt((s) => ({ ...s, noteMode: !s.noteMode }));
+    };
     const setGridSize = (g: GridSize) => {
         if (g === st.gridSize) return;
-        confirmDiscard(() => setSt((s) => generatePuzzle({ ...s, gridSize: g })));
+        confirmDiscard(() => {
+            setPaused(false);
+            setSt((s) => generatePuzzle({ ...s, gridSize: g }));
+        });
     };
     const setDiff = (d: Diff) => {
         if (d === st.diff) return;
         confirmDiscard(() => {
+            setPaused(false);
             trackDifficultySelected({
                 difficulty: d,
                 variant: st.category,
@@ -1018,11 +1070,43 @@ export default function Hero({ category: routeCategory }: { category: Category }
 <div className="lbar tw:flex tw:min-h-0 tw:basis-(--leftw) tw:flex-col tw:gap-2 tw:max-[720px]:contents">
     <div className="lcard tw:flex tw:min-h-0 tw:flex-1 tw:flex-col tw:gap-1.5 tw:overflow-hidden tw:rounded-2xl tw:border tw:border-(--panel-border) tw:bg-(--panel-bg) tw:px-[7px] tw:py-[9px] tw:shadow-[0_24px_55px_rgba(0,0,0,0.45)] tw:backdrop-blur-[10px] tw:max-[720px]:contents">
 
-        {/* Time */}
-        <div className={`${TILE} tw:max-[720px]:col-[1/5] tw:max-[720px]:row-[2]`}>
-            <b className={TILE_B}>{fmtTime(st.t)}</b>
-            <span className={TILE_SPAN}>{t.game.time}</span>
-        </div>
+        {/* Time / Pause */}
+        <button
+            type="button"
+            className={`${TILE} ${FOCUS_RING} tw:group tw:relative tw:flex tw:w-full tw:items-center tw:justify-center tw:gap-2 tw:cursor-pointer tw:text-(--text) tw:transition-[border-color,transform,box-shadow] tw:hover:border-(--accent) tw:hover:shadow-[0_4px_14px_rgba(0,0,0,0.2)] tw:active:translate-y-0 tw:hover:-translate-y-0.5 tw:disabled:pointer-events-none tw:max-[720px]:col-[1/5] tw:max-[720px]:row-[2]`}
+            id="pauseBtn"
+            onClick={togglePause}
+            title={paused ? `${t.game.resume} (Space)` : `${t.game.pause} (Space)`}
+            aria-label={paused ? t.game.resume : t.game.pause}
+            disabled={st.done || !ready}
+        >
+            <span className="tw:flex tw:shrink-0 tw:items-center tw:justify-center tw:text-(--muted) tw:transition-colors group-hover:tw:text-(--accent)">
+                {paused ? (
+                    <svg
+                        className="tw:size-[14px] tw:shrink-0 tw:text-(--accent) tw:max-[720px]:size-4"
+                        viewBox="0 0 24 24"
+                        fill="currentColor"
+                        aria-hidden="true"
+                    >
+                        <polygon points="5 3 19 12 5 21 5 3" />
+                    </svg>
+                ) : (
+                    <svg
+                        className="tw:size-[14px] tw:shrink-0 tw:max-[720px]:size-4"
+                        viewBox="0 0 24 24"
+                        fill="currentColor"
+                        aria-hidden="true"
+                    >
+                        <rect x="6" y="4" width="4" height="16" rx="1.5" />
+                        <rect x="14" y="4" width="4" height="16" rx="1.5" />
+                    </svg>
+                )}
+            </span>
+            <div className="tw:flex tw:flex-col tw:items-center tw:justify-center">
+                <b className={`${TILE_B} tw:!leading-none`}>{fmtTime(st.t)}</b>
+                <span className={`${TILE_SPAN} tw:!mt-0.5 tw:!leading-none`}>{paused ? t.game.paused : t.game.time}</span>
+            </div>
+        </button>
 
         {/* Mistakes */}
         <div className={`${TILE} tw:max-[720px]:col-[5/9] tw:max-[720px]:row-[2]`} id="mistTile">
@@ -1044,42 +1128,42 @@ export default function Hero({ category: routeCategory }: { category: Category }
         <div className="lgroup tw:mt-auto tw:flex tw:flex-col tw:gap-1.5 tw:max-[720px]:contents">
             <div className="sep tw:my-px tw:h-px tw:bg-white/[.08] tw:max-[720px]:hidden" />
 
-            {/* Undo and Redo */}
-            <div className="row2 tw:grid tw:grid-cols-2 tw:gap-1.5 tw:max-[720px]:contents">
-                <button
-                    className={`${LBTN} ${MOBILE_ACTION} tw:max-[720px]:col-[1/4] tw:max-[720px]:!flex-row tw:max-[720px]:!items-center tw:max-[720px]:!justify-center tw:max-[720px]:!gap-1 tw:max-[720px]:!h-9 tw:max-[720px]:!min-h-0 tw:max-[720px]:!px-1 tw:max-[720px]:!py-1 tw:max-[720px]:!text-center tw:max-[720px]:whitespace-nowrap`}
-                    id="undoBtn"
-                    title={t.game.undoTitle}
-                    disabled={st.undoStack.length === 0}
-                    onClick={undo}
-                >
-                    <svg className="tw:size-[15px] tw:shrink-0 tw:max-[720px]:!size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                        <path d="M3 7v6h6" />
-                        <path d="M21 17a9 9 0 0 0-15-6.7L3 13" />
-                    </svg>
-                    <span>{t.game.undo}</span>
-                </button>
+            {/* Undo */}
+            <button
+                className={`${LBTN} ${MOBILE_ACTION} tw:max-[720px]:col-[1/4] tw:max-[720px]:!flex-row tw:max-[720px]:!items-center tw:max-[720px]:!justify-center tw:max-[720px]:!gap-1 tw:max-[720px]:!h-9 tw:max-[720px]:!min-h-0 tw:max-[720px]:!px-1 tw:max-[720px]:!py-1 tw:max-[720px]:!text-center tw:max-[720px]:whitespace-nowrap`}
+                id="undoBtn"
+                title={t.game.undoTitle}
+                disabled={st.undoStack.length === 0 || paused}
+                onClick={undo}
+            >
+                <svg className="tw:size-[15px] tw:shrink-0 tw:max-[720px]:!size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M3 7v6h6" />
+                    <path d="M21 17a9 9 0 0 0-15-6.7L3 13" />
+                </svg>
+                <span>{t.game.undo}</span>
+            </button>
 
-                <button
-                    className={`${LBTN} ${MOBILE_ACTION} tw:max-[720px]:col-[4/7] tw:max-[720px]:!flex-row tw:max-[720px]:!items-center tw:max-[720px]:!justify-center tw:max-[720px]:!gap-1 tw:max-[720px]:!h-9 tw:max-[720px]:!min-h-0 tw:max-[720px]:!px-1 tw:max-[720px]:!py-1 tw:max-[720px]:!text-center tw:max-[720px]:whitespace-nowrap`}
-                    id="redoBtn"
-                    title={t.game.redoTitle}
-                    disabled={st.redoStack.length === 0}
-                    onClick={redo}
-                >
-                    <svg className="tw:size-[15px] tw:shrink-0 tw:max-[720px]:!size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                        <path d="M21 7v6h-6" />
-                        <path d="M3 17a9 9 0 0 1 15-6.7L21 13" />
-                    </svg>
-                    <span>{t.game.redo}</span>
-                </button>
-            </div>
+            {/* Redo */}
+            <button
+                className={`${LBTN} ${MOBILE_ACTION} tw:max-[720px]:col-[4/7] tw:max-[720px]:!flex-row tw:max-[720px]:!items-center tw:max-[720px]:!justify-center tw:max-[720px]:!gap-1 tw:max-[720px]:!h-9 tw:max-[720px]:!min-h-0 tw:max-[720px]:!px-1 tw:max-[720px]:!py-1 tw:max-[720px]:!text-center tw:max-[720px]:whitespace-nowrap`}
+                id="redoBtn"
+                title={t.game.redoTitle}
+                disabled={st.redoStack.length === 0 || paused}
+                onClick={redo}
+            >
+                <svg className="tw:size-[15px] tw:shrink-0 tw:max-[720px]:!size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M21 7v6h-6" />
+                    <path d="M3 17a9 9 0 0 1 15-6.7L21 13" />
+                </svg>
+                <span>{t.game.redo}</span>
+            </button>
 
             {/* Erase */}
             <button
                 className={`${LBTN} ${MOBILE_ACTION} tw:max-[720px]:col-[10/13] tw:max-[720px]:!flex-row tw:max-[720px]:!items-center tw:max-[720px]:!justify-center tw:max-[720px]:!gap-1 tw:max-[720px]:!h-9 tw:max-[720px]:!min-h-0 tw:max-[720px]:!px-1 tw:max-[720px]:!py-1 tw:max-[720px]:!text-center tw:max-[720px]:whitespace-nowrap`}
                 id="eraseBtn"
                 title={t.game.eraseTitle}
+                disabled={paused}
                 onClick={erase}
             >
                 <svg className="tw:size-[15px] tw:shrink-0 tw:max-[720px]:!size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -1094,6 +1178,7 @@ export default function Hero({ category: routeCategory }: { category: Category }
                 className={`${LBTN}${st.noteMode ? ` ${LBTN_ON}` : ''} ${MOBILE_ACTION} tw:max-[720px]:col-[7/10] tw:max-[720px]:!flex-row tw:max-[720px]:!items-center tw:max-[720px]:!justify-center tw:max-[720px]:!gap-1 tw:max-[720px]:!h-9 tw:max-[720px]:!min-h-0 tw:max-[720px]:!px-1 tw:max-[720px]:!py-1 tw:max-[720px]:!text-center tw:max-[720px]:whitespace-nowrap`}
                 id="noteBtn"
                 title={t.game.notesTitle}
+                disabled={paused}
                 onClick={toggleNotes}
             >
                 <svg className="tw:size-[15px] tw:shrink-0 tw:max-[720px]:!size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -1115,7 +1200,7 @@ export default function Hero({ category: routeCategory }: { category: Category }
                 id="hintBtn"
                 title={st.hints > 0 ? t.game.hintTitle : t.game.hintSponsorTitle}
                 onClick={hint}
-                disabled={st.done}
+                disabled={st.done || paused}
             >
                 <svg className="tw:size-[15px] tw:max-[720px]:size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                     <path d="M9 18h6" />
@@ -1149,25 +1234,71 @@ export default function Hero({ category: routeCategory }: { category: Category }
             {/* Board (hero gameplay) */}
             <div className="mid tw:flex tw:basis-(--board) tw:items-start tw:justify-center tw:max-[720px]:col-span-full tw:max-[720px]:row-[3] tw:max-[720px]:h-(--board) tw:max-[720px]:w-(--board) tw:max-[720px]:flex-none tw:max-[720px]:items-stretch tw:max-[720px]:justify-self-center">
                 <div className={`board-shell${shuffle.active ? ' is-shuffling' : ''} tw:relative tw:h-(--board) tw:w-(--board) tw:max-h-full tw:max-w-full`} ref={boardShellRef} aria-busy={shuffle.active || boardSwitching} aria-label={t.game.sudokuPuzzle} onPointerDownCapture={shuffle.skip}>
-                    {isSam ? (
-                        <>
-                            <div className="board tw:hidden" ref={boardRef} />
-                            {renderSamuraiBoard()}
-                        </>
-                    ) : (
-                        <div
-                            id="board"
-                            role="grid"
-                            aria-label={t.game.sudokuPuzzle}
-                            className={boardGridClasses(boardStyle)}
-                            ref={boardRef}
-                            style={{ '--n': st.N, '--nb': st.BW } as React.CSSProperties}
-                        >
-                            {renderStandardBoard()}
-                        </div>
-                    )}
+                    <div className={`board-stage tw:relative tw:size-full tw:transition-[filter,opacity] tw:duration-200 ${paused ? 'tw:filter tw:blur-[14px] tw:select-none tw:pointer-events-none tw:opacity-40' : ''}`}>
+                        {isSam ? (
+                            <>
+                                <div className="board tw:hidden" ref={boardRef} />
+                                {renderSamuraiBoard()}
+                            </>
+                        ) : (
+                            <div
+                                id="board"
+                                role="grid"
+                                aria-label={t.game.sudokuPuzzle}
+                                className={boardGridClasses(boardStyle)}
+                                ref={boardRef}
+                                style={{ '--n': st.N, '--nb': st.BW } as React.CSSProperties}
+                            >
+                                {renderStandardBoard()}
+                            </div>
+                        )}
+                    </div>
                     {boardSwitching && (
                         <div className="board-switching tw:absolute tw:inset-0 tw:z-[5] tw:grid tw:place-items-center tw:rounded-xl tw:bg-(--win-bg) tw:text-sm tw:text-(--val-color) tw:backdrop-blur-[3px]" aria-live="polite">{t.game.preparingPuzzle}</div>
+                    )}
+                    {paused && !st.done && (
+                        <div
+                            className="pause-overlay tw:absolute tw:inset-0 tw:z-[6] tw:flex tw:cursor-pointer tw:items-center tw:justify-center tw:rounded-xl tw:bg-[color-mix(in_srgb,var(--panel-bg)_70%,transparent)] tw:backdrop-blur-[4px] tw:animate-[pop_.2s_ease]"
+                            role="dialog"
+                            aria-modal="true"
+                            aria-label={t.game.gamePaused}
+                            onClick={() => setPaused(false)}
+                        >
+                            <div
+                                className="tw:flex tw:flex-col tw:items-center tw:gap-3.5 tw:p-6 tw:text-center"
+                                onClick={(e) => e.stopPropagation()}
+                            >
+                                <button
+                                    type="button"
+                                    className={`tw:group ${FOCUS_RING} tw:grid tw:size-16 tw:cursor-pointer tw:place-items-center tw:rounded-full tw:border tw:border-(--panel-border) tw:bg-(--panel-bg) tw:text-(--accent) tw:shadow-[0_12px_30px_rgba(0,0,0,0.35)] tw:transition-all tw:hover:scale-105 tw:hover:border-(--accent) tw:hover:text-white tw:hover:bg-(--accent)`}
+                                    onClick={() => setPaused(false)}
+                                    title={t.game.resume}
+                                    aria-label={t.game.resume}
+                                >
+                                    <svg className="tw:size-8 tw:translate-x-0.5 tw:fill-current" viewBox="0 0 24 24">
+                                        <polygon points="5 3 19 12 5 21 5 3" />
+                                    </svg>
+                                </button>
+                                <div>
+                                    <h2 className={`tw:text-2xl tw:font-bold ${GRADIENT_TEXT}`}>
+                                        {t.game.gamePaused}
+                                    </h2>
+                                    <p className="tw:mt-1 tw:text-xs tw:tabular-nums tw:text-(--muted)">
+                                        {fmtTime(st.t)}
+                                    </p>
+                                    <p className="tw:mt-1.5 tw:text-[11px] tw:text-(--muted-2)">
+                                        <kbd className="tw:rounded-[4px] tw:border tw:border-white/[.14] tw:bg-white/[.08] tw:px-1.5 tw:py-0.5 tw:text-[9.5px]">Space</kbd> {t.game.resume}
+                                    </p>
+                                </div>
+                                <button
+                                    type="button"
+                                    className={`newgame ${FOCUS_RING} tw:cursor-pointer tw:rounded-xl tw:border-0 tw:bg-(--accent) tw:px-6 tw:py-2.5 tw:text-[13px] tw:font-bold tw:text-white tw:shadow-[0_12px_26px_color-mix(in_srgb,var(--accent)_32%,transparent)] tw:transition-[.15s] tw:hover:-translate-y-0.5 tw:hover:brightness-110`}
+                                    onClick={() => setPaused(false)}
+                                >
+                                    {t.game.resume}
+                                </button>
+                            </div>
+                        </div>
                     )}
                     {st.done && (
                         <div className="win show tw:absolute tw:inset-0 tw:z-[5] tw:grid tw:place-items-center tw:rounded-xl tw:bg-(--win-bg) tw:text-center tw:backdrop-blur-[6px] tw:animate-[pop_.35s_ease]">
@@ -1288,6 +1419,7 @@ style={{
                             done ? 'done tw:pointer-events-none tw:opacity-[.26]' : ''
                         }`}
                         data-v={n}
+                        disabled={paused}
                         onClick={() => place(n)}
                     >
                         {st.CH[n - 1]}
@@ -1315,13 +1447,13 @@ style={{
 </button>
 
 
-    <p className="hintline tw:flex-none tw:text-center tw:text-[10px] tw:leading-[1.5] tw:text-(--muted-2) tw:max-[720px]:hidden"><kbd className="tw:rounded-[5px] tw:border tw:border-white/[.12] tw:bg-white/[.08] tw:px-1 tw:py-px tw:text-[9px]">↑↓←→</kbd> {t.game.hintLine.move} · <kbd className="tw:rounded-[5px] tw:border tw:border-white/[.12] tw:bg-white/[.08] tw:px-1 tw:py-px tw:text-[9px]">1-9 / A-P</kbd> {t.game.hintLine.fill} · <kbd className="tw:rounded-[5px] tw:border tw:border-white/[.12] tw:bg-white/[.08] tw:px-1 tw:py-px tw:text-[9px]">Del</kbd> {t.game.hintLine.erase} · <kbd className="tw:rounded-[5px] tw:border tw:border-white/[.12] tw:bg-white/[.08] tw:px-1 tw:py-px tw:text-[9px]">N</kbd> {t.game.hintLine.notes} · <kbd className="tw:rounded-[5px] tw:border tw:border-white/[.12] tw:bg-white/[.08] tw:px-1 tw:py-px tw:text-[9px]">H</kbd> {t.game.hintLine.hint}</p>
+    <p className="hintline tw:flex-none tw:text-center tw:text-[10px] tw:leading-[1.5] tw:text-(--muted-2) tw:max-[720px]:hidden"><kbd className="tw:rounded-[5px] tw:border tw:border-white/[.12] tw:bg-white/[.08] tw:px-1 tw:py-px tw:text-[9px]">↑↓←→</kbd> {t.game.hintLine.move} · <kbd className="tw:rounded-[5px] tw:border tw:border-white/[.12] tw:bg-white/[.08] tw:px-1 tw:py-px tw:text-[9px]">1-9 / A-P</kbd> {t.game.hintLine.fill} · <kbd className="tw:rounded-[5px] tw:border tw:border-white/[.12] tw:bg-white/[.08] tw:px-1 tw:py-px tw:text-[9px]">Del</kbd> {t.game.hintLine.erase} · <kbd className="tw:rounded-[5px] tw:border tw:border-white/[.12] tw:bg-white/[.08] tw:px-1 tw:py-px tw:text-[9px]">N</kbd> {t.game.hintLine.notes} · <kbd className="tw:rounded-[5px] tw:border tw:border-white/[.12] tw:bg-white/[.08] tw:px-1 tw:py-px tw:text-[9px]">H</kbd> {t.game.hintLine.hint} · <kbd className="tw:rounded-[5px] tw:border tw:border-white/[.12] tw:bg-white/[.08] tw:px-1 tw:py-px tw:text-[9px]">Space</kbd> {t.game.pause}</p>
 </aside>
 
 
                  
 
-<div
+{/* <div
   className="adwrap tw:relative tw:h-(--adh) tw:flex-none tw:overflow-hidden tw:rounded-2xl tw:border tw:border-(--panel-border) tw:bg-(--ad-bg) tw:shadow-[0_18px_40px_rgba(0,0,0,0.12)] tw:max-[720px]:col-span-full tw:max-[720px]:row-[7] tw:max-[720px]:h-[62px] tw:max-[720px]:w-full tw:max-[720px]:rounded-xl"
   id="adBox"
 >
@@ -1352,7 +1484,7 @@ style={{
       {t.ad.tryNow}
     </div>
   </a>
-</div>
+</div> */}
 
 
             </div>

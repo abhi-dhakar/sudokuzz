@@ -26,6 +26,10 @@ export const ja: Dictionary = {
 
     game: {
         time: 'タイム',
+        pause: '一時停止',
+        resume: '再開',
+        paused: '一時停止中',
+        gamePaused: 'ゲーム一時停止',
         mistakes: 'ミス',
         empty: '空きマス',
         undo: '元に戻す',
