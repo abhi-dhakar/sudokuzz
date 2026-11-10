@@ -19,13 +19,20 @@ export default function Footer({ locale, path = '/' }: { locale: Locale; path?: 
         ['#faq', t.links.faq],
         ['#explore', t.links.explore],
     ];
+    const companyLinks: [string, string][] = [
+        [localePath(locale, '/about'), t.links.about],
+        [localePath(locale, '/privacy'), t.links.privacy],
+        [localePath(locale, '/terms'), t.links.terms],
+        [localePath(locale, '/cookies'), t.links.cookies],
+        [localePath(locale, '/contact'), t.links.contact],
+    ];
 
     return (
         <footer className="site-footer tw:mt-auto tw:bg-(--panel-bg) tw:backdrop-blur-[6px]">
             {/* accent hairline */}
             <div className={`tw:h-px tw:opacity-70 ${ACCENT_SURFACE}`} aria-hidden="true" />
             <div className="footer-inner tw:mx-auto tw:w-full tw:max-w-[1120px] tw:px-5 tw:pt-12 tw:pb-8 tw:sm:px-7 tw:lg:px-9">
-                <div className="tw:grid tw:grid-cols-1 tw:gap-10 tw:min-[640px]:grid-cols-[1.4fr_1fr_1fr] tw:min-[640px]:gap-8 tw:lg:gap-14">
+                <div className="tw:grid tw:grid-cols-1 tw:gap-10 tw:min-[640px]:grid-cols-[1.4fr_1fr_1fr] tw:min-[640px]:gap-8 tw:lg:grid-cols-[1.35fr_1fr_1fr_1fr] tw:lg:gap-10">
                     {/* Brand */}
                     <div className="footer-brand-block">
                         <Link href={localePath(locale, '/')} className={`nav-logo group tw:group ${FOCUS_RING} tw:inline-flex tw:items-center tw:gap-2.5 tw:rounded-lg tw:no-underline`} aria-label={getDictionary(locale).nav.home}>
@@ -67,6 +74,21 @@ export default function Footer({ locale, path = '/' }: { locale: Locale; path?: 
                                         {label}
                                         <span aria-hidden="true" className="tw:text-(--accent) tw:opacity-0 tw:transition-opacity tw:duration-200 tw:group-hover/link:opacity-100">→</span>
                                     </a>
+                                </li>
+                            ))}
+                        </ul>
+                    </nav>
+
+                    {/* Company */}
+                    <nav aria-label={t.companyAria}>
+                        <span className={headingClass}>{t.company}</span>
+                        <ul className="tw:flex tw:flex-col tw:gap-1.5">
+                            {companyLinks.map(([href, label]) => (
+                                <li key={href}>
+                                    <Link href={href} className={linkClass}>
+                                        {label}
+                                        <span aria-hidden="true" className="tw:text-(--accent) tw:opacity-0 tw:transition-opacity tw:duration-200 tw:group-hover/link:opacity-100">→</span>
+                                    </Link>
                                 </li>
                             ))}
                         </ul>

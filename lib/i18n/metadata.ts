@@ -7,9 +7,10 @@ import {
     languageAlternates,
     localePath,
     type Category,
+    type LegalPage,
     type Locale,
 } from './config';
-import { getDictionary } from './index';
+import { getDictionary, getLegalContent } from './index';
 
 const ICONS: Metadata['icons'] = {
     icon: [
@@ -116,6 +117,21 @@ export function buildCategoryMetadata(
     return pageMetadata({
         locale,
         path: `/${category}`,
+        title: copy.title,
+        description: copy.description,
+        alias: options.alias,
+    });
+}
+
+export function buildLegalMetadata(
+    locale: Locale,
+    page: LegalPage,
+    options: { alias?: boolean } = {}
+): Metadata {
+    const copy = getLegalContent(locale).pages[page];
+    return pageMetadata({
+        locale,
+        path: `/${page}`,
         title: copy.title,
         description: copy.description,
         alias: options.alias,

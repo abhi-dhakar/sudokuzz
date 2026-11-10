@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useTheme } from './ThemeContext';
 import { Navbar } from './Navbar';
 import Hero, { type Category } from './Hero';
-import { CATEGORIES, categoryFromPath, parsePath } from '@/lib/i18n/config';
+import { CATEGORIES, categoryFromPath, isLegalPage, parsePath } from '@/lib/i18n/config';
 
 /**
  * Navbar + live game, rendered ONCE from the shell (not per page) so the
@@ -21,7 +21,9 @@ export default function GameSurface() {
 
     const { path } = parsePath(pathname ?? '/');
     const parsedCategory = categoryFromPath(path);
-    const isKnownRoute = parsedCategory !== null;
+    // Legal/information pages (about, privacy, terms, cookies, contact) are known
+    // routes too: they render with the navbar and game shell like category pages.
+    const isKnownRoute = parsedCategory !== null || isLegalPage(path.replace(/^\//, ''));
     const routeCategory: Category = parsedCategory ?? 'classic';
     const [selectedCategory, setSelectedCategory] = useState<Category>(routeCategory);
 

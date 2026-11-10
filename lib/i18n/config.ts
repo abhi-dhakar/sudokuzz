@@ -50,12 +50,20 @@ export const OG_LOCALE: Record<Locale, string> = {
 export const CATEGORIES = ['classic', 'killer', 'diagonal', 'alphabet', 'windoku', 'samurai'] as const;
 export type Category = (typeof CATEGORIES)[number];
 
+/** Static legal/information pages served next to the puzzle categories. */
+export const LEGAL_PAGES = ['about', 'privacy', 'terms', 'cookies', 'contact'] as const;
+export type LegalPage = (typeof LEGAL_PAGES)[number];
+
 export function isLocale(value: unknown): value is Locale {
     return typeof value === 'string' && (LOCALES as readonly string[]).includes(value);
 }
 
 export function isCategory(value: unknown): value is Category {
     return typeof value === 'string' && (CATEGORIES as readonly string[]).includes(value);
+}
+
+export function isLegalPage(value: unknown): value is LegalPage {
+    return typeof value === 'string' && (LEGAL_PAGES as readonly string[]).includes(value);
 }
 
 /**
