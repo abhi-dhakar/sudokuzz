@@ -179,9 +179,11 @@ export type Dictionary = {
         chips: string[];
         play: string;
         learn: string;
+        company: string;
         languages: string;
         playAria: string;
         learnAria: string;
+        companyAria: string;
         atAGlance: string;
         links: {
             classic: string;
@@ -195,6 +197,11 @@ export type Dictionary = {
             controls: string;
             faq: string;
             explore: string;
+            about: string;
+            privacy: string;
+            terms: string;
+            cookies: string;
+            contact: string;
         };
         copyright: string;
         backToPuzzle: string;
