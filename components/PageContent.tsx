@@ -26,11 +26,11 @@ export default function PageContent({ locale, category, isHome = false }: {
 
     return <article className="learning-guide tw:text-(--text)" aria-labelledby="guide-title">
         {!isHome && (
-            <nav aria-label={guide.breadcrumbLabel} className="learn-breadcrumb tw:mb-6 tw:text-[12px] tw:text-(--muted)">
-                <ol className="tw:flex tw:flex-wrap tw:items-center tw:gap-1.5">
-                    <li><Link href={`/${locale === 'en' ? '' : locale}`} className="tw:text-(--muted) tw:no-underline tw:hover:text-(--text)">{guide.breadcrumbHome}</Link></li>
-                    <li aria-hidden="true" className="tw:text-(--muted-2)">/</li>
-                    <li aria-current="page">{data.name}</li>
+            <nav aria-label={guide.breadcrumbLabel} className="learn-breadcrumb tw:mb-6 tw:leading-5 tw:text-[12px] tw:text-(--muted)">
+                <ol className="tw:inline-flex tw:max-w-full tw:list-none tw:flex-wrap tw:items-center tw:gap-x-2 tw:gap-y-1">
+                    <li className="tw:shrink-0"><Link href={`/${locale === 'en' ? '' : locale}`} className="tw:inline-block tw:whitespace-nowrap tw:text-(--muted) tw:no-underline tw:hover:text-(--text)">{guide.breadcrumbHome}</Link></li>
+                    <li aria-hidden="true" className="tw:shrink-0 tw:text-(--muted-2)">/</li>
+                    <li aria-current="page" className="tw:min-w-0 tw:break-words">{data.name}</li>
                 </ol>
             </nav>
         )}
@@ -78,7 +78,7 @@ export default function PageContent({ locale, category, isHome = false }: {
             <span className={kicker}>{guide.strategiesKicker}</span>
             <h2 id="strategies-heading" className={sectionTitle}>{guide.strategiesTitle}</h2>
             <p className="tw:mt-4 tw:max-w-[720px] tw:text-[15px] tw:leading-[1.85] tw:text-(--muted)">{guide.strategiesIntro}</p>
-            <ol className="learn-strategy-grid tw:mt-7 tw:grid tw:grid-cols-1 tw:gap-5 tw:min-[720px]:grid-cols-3 tw:min-[720px]:gap-7">
+            <ol className="learn-strategy-grid tw:mt-7 tw:grid tw:list-none tw:grid-cols-1 tw:gap-5 tw:min-[720px]:grid-cols-3 tw:min-[720px]:gap-7">
                 {guide.strategies.map((strategy, index) => (
                     <li key={strategy.name} className="learn-strategy tw:border-t tw:border-solid tw:border-(--panel-border) tw:pt-4">
                         <span aria-hidden="true" className="tw:mb-2 tw:block tw:text-[11px] tw:font-bold tw:tracking-[1.6px] tw:text-(--accent)">0{index + 1}</span>
