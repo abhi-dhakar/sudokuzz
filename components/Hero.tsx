@@ -564,7 +564,7 @@ const TILE = 'tile tw:rounded-[11px] tw:border-[1.5px] tw:border-(--stroke) tw:b
 const TILE_B = 'tw:block tw:text-[15px] tw:tabular-nums tw:max-[720px]:text-[16px]';
 const TILE_SPAN = 'tw:mt-px tw:block tw:text-[10px] tw:uppercase tw:tracking-[.9px] tw:text-(--muted) tw:max-[720px]:text-[11px] tw:max-[720px]:tracking-[.4px]';
 const LBTN = `lbtn ${FOCUS_RING} tw:relative tw:grid tw:w-full tw:place-items-center tw:gap-0.5 tw:rounded-[11px] tw:border-[1.5px] tw:border-(--stroke) tw:bg-white/[.05] tw:px-[3px] tw:pb-[5px] tw:pt-[7px] tw:text-[10px] tw:uppercase tw:tracking-[.8px] tw:text-(--text) tw:opacity-85 tw:transition-[.15s] tw:enabled:hover:-translate-y-0.5 tw:hover:border-(--accent) tw:hover:bg-[color-mix(in_srgb,var(--accent)_20%,transparent)] tw:hover:opacity-100 tw:disabled:cursor-not-allowed tw:disabled:opacity-[.28] tw:max-[720px]:min-w-0 tw:max-[720px]:rounded-[13px]`;
-const LBTN_ON = `on tw:border-transparent tw:text-white tw:opacity-100 ${ACCENT_SURFACE} tw:shadow-[0_8px_18px_color-mix(in_srgb,var(--accent)_35%,transparent)]`;
+const LBTN_ON = `on tw:border-transparent tw:!bg-(--accent) tw:!text-white tw:opacity-100 ${ACCENT_SURFACE} tw:shadow-[0_8px_18px_color-mix(in_srgb,var(--accent)_35%,transparent)] tw:hover:border-transparent tw:hover:!bg-(--accent) tw:hover:!text-white`;
 const MOBILE_ACTION = 'tw:max-[720px]:row-[4] tw:max-[720px]:min-h-[58px] tw:max-[720px]:!flex tw:max-[720px]:flex-col tw:max-[720px]:justify-center tw:max-[720px]:gap-[3px] tw:max-[720px]:py-[7px] tw:max-[720px]:text-[11px] tw:max-[720px]:normal-case tw:max-[720px]:tracking-normal';
 const SEG_BTN = `seg-button ${FOCUS_RING} tw:h-[34px] tw:min-w-0 tw:cursor-pointer tw:rounded-[9px] tw:border tw:border-(--stroke) tw:bg-(--glass) tw:px-1 tw:text-[12.5px] tw:font-semibold tw:text-(--muted) tw:transition-all tw:duration-150 tw:hover:-translate-y-px tw:hover:border-(--accent) tw:hover:bg-(--cell-peer) tw:hover:text-(--text) tw:active:scale-[.97]`;
 const SEG_ON = `on tw:border-transparent tw:font-bold tw:text-white ${ACCENT_SURFACE} tw:shadow-[0_4px_14px_color-mix(in_srgb,var(--accent)_30%,transparent)] tw:hover:border-transparent tw:hover:bg-(--accent) tw:hover:text-white`;
@@ -1178,6 +1178,7 @@ export default function Hero({ category: routeCategory }: { category: Category }
                 className={`${LBTN}${st.noteMode ? ` ${LBTN_ON}` : ''} ${MOBILE_ACTION} tw:max-[720px]:col-[7/10] tw:max-[720px]:!flex-row tw:max-[720px]:!items-center tw:max-[720px]:!justify-center tw:max-[720px]:!gap-1 tw:max-[720px]:!h-9 tw:max-[720px]:!min-h-0 tw:max-[720px]:!px-1 tw:max-[720px]:!py-1 tw:max-[720px]:!text-center tw:max-[720px]:whitespace-nowrap`}
                 id="noteBtn"
                 title={t.game.notesTitle}
+                aria-pressed={st.noteMode}
                 disabled={paused}
                 onClick={toggleNotes}
             >

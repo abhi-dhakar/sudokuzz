@@ -21,9 +21,9 @@ export default function GameSurface() {
 
     const { path } = parsePath(pathname ?? '/');
     const parsedCategory = categoryFromPath(path);
-    // Legal/information pages (about, privacy, terms, cookies, contact) are known
-    // routes too: they render with the navbar and game shell like category pages.
-    const isKnownRoute = parsedCategory !== null || isLegalPage(path.replace(/^\//, ''));
+    const isLegalRoute = isLegalPage(path.replace(/^\//, ''));
+    // Information pages keep the shared navigation, but omit the playable hero.
+    const isKnownRoute = parsedCategory !== null || isLegalRoute;
     const routeCategory: Category = parsedCategory ?? 'classic';
     const [selectedCategory, setSelectedCategory] = useState<Category>(routeCategory);
 
@@ -58,8 +58,8 @@ export default function GameSurface() {
     // Unknown routes (e.g. 404) show no game, as before.
     if (!isKnownRoute) return null;
 
-    return <div id="gameplay" className={`game-shell theme-${theme}`}>
+    return <div id="gameplay" className={`game-shell${isLegalRoute ? ' game-shell--nav-only' : ''} theme-${theme}`}>
         <Navbar category={selectedCategory} onSelectCategory={handleSelectCategory} />
-        <Hero category={selectedCategory} />
+        {!isLegalRoute && <Hero category={selectedCategory} />}
     </div>;
 }

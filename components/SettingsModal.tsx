@@ -29,7 +29,7 @@ export default function SettingsModal({ open, onClose, boardStyle, onBoardStyle 
 
     return (
         <div
-            className={`modal-overlay${open ? ' show' : ''} tw:fixed tw:inset-0 tw:z-[100] tw:p-5 tw:bg-black/65 tw:backdrop-blur-[8px] ${open ? 'tw:flex tw:animate-[fadeIn_.25s_ease]' : 'tw:hidden'}`}
+            className={`modal-overlay${open ? ' show' : ''} tw:fixed tw:inset-0 tw:z-[100] tw:items-center tw:justify-center tw:overflow-y-auto tw:p-5 tw:bg-black/65 tw:backdrop-blur-[8px] ${open ? 'tw:flex tw:animate-[fadeIn_.25s_ease]' : 'tw:hidden'}`}
             onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
         >
             <div className="modal tw:max-h-[90vh] tw:w-full tw:max-w-[560px] tw:animate-[popIn_.3s_ease] tw:overflow-y-auto tw:rounded-[22px] tw:border tw:border-(--panel-border) tw:bg-(--panel-bg) tw:p-6 tw:shadow-[0_30px_80px_rgba(0,0,0,0.6)] tw:backdrop-blur-[20px]" role="dialog" aria-modal="true" aria-label={s.dialogLabel} onClick={(e) => e.stopPropagation()}>

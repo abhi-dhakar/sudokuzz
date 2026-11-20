@@ -18,17 +18,17 @@ export default function LegalPage({ locale, page }: { locale: Locale; page: Lega
 
     return (
         <div className="page tw:flex tw:min-h-screen tw:flex-col">
-            <main id="main-content" tabIndex={-1} className="page-content tw:mx-auto tw:w-full tw:max-w-[1120px] tw:px-5 tw:pt-12 tw:pb-14 tw:sm:px-7 tw:sm:py-16 tw:lg:px-9 tw:lg:pt-[86px] tw:lg:pb-[88px]">
+            <main id="main-content" tabIndex={-1} className="page-content tw:mx-auto tw:w-full tw:max-w-[1120px] tw:px-5 tw:pt-6 tw:pb-14 tw:sm:px-7 tw:sm:pt-8 tw:sm:pb-16 tw:lg:px-9 tw:lg:pt-10 tw:lg:pb-[88px]">
                 <article className="legal-page tw:text-(--text)" aria-labelledby="legal-title">
-                    <nav aria-label={guide.breadcrumbLabel} className="tw:mb-6 tw:text-[12px] tw:text-(--muted)">
-                        <ol className="tw:flex tw:flex-wrap tw:items-center tw:gap-1.5">
-                            <li>
-                                <Link href={localePath(locale, '/')} className="tw:text-(--muted) tw:no-underline tw:hover:text-(--text)">
+                    <nav aria-label={guide.breadcrumbLabel} className="learn-breadcrumb tw:mb-6 tw:leading-5 tw:text-[12px] tw:text-(--muted)">
+                        <ol className="tw:inline-flex tw:max-w-full tw:list-none tw:flex-wrap tw:items-center tw:gap-x-2 tw:gap-y-1">
+                            <li className="tw:shrink-0">
+                                <Link href={localePath(locale, '/')} className="tw:inline-block tw:whitespace-nowrap tw:text-(--accent) tw:no-underline tw:hover:text-(--text)">
                                     {guide.breadcrumbHome}
                                 </Link>
                             </li>
-                            <li aria-hidden="true" className="tw:text-(--muted-2)">/</li>
-                            <li aria-current="page">{content.heading}</li>
+                            <li aria-hidden="true" className="tw:shrink-0 tw:text-(--muted-2)">/</li>
+                            <li aria-current="page" className="tw:min-w-0 tw:break-words tw:font-medium tw:text-(--text)">{content.heading}</li>
                         </ol>
                     </nav>
 

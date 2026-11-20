@@ -297,6 +297,12 @@
     background-image: var(--bg-image);
 }
 
+/* Information pages use the shared navbar without reserving the full-height
+   playable game area beneath it. */
+.game-shell.game-shell--nav-only {
+    min-height: var(--navh);
+}
+
 :root[data-theme] .game-shell,
 :root[data-theme] .game-shell *,
 :root[data-theme] .game-shell *::before,
