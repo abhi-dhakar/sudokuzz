@@ -166,8 +166,8 @@ export const ja: Dictionary = {
             classic: 'クラシック数独。',
             killer: 'キラー数独。',
             diagonal: '対角線数独。',
-            alphabet: '文字数独。',
-            windoku: 'ウィンドク数独。',
+            alphabet: '文字数独（Wordoku）。',
+            windoku: 'ウィンドク（Hyper Sudoku）。',
             samurai: 'サムライ数独。',
         },
         variantHeadingSub: 'ルールを知り、可能性を見つけよう。',
@@ -255,12 +255,12 @@ export const ja: Dictionary = {
                     '対角線数独（Sudoku X）を無料でオンラインに。2本の対角線の使い方を色付きの盤面で図解し、中央のマスのヒントや初心者向けのよくある質問もまとめました。',
             },
             alphabet: {
-                title: '文字数独をオンラインで｜ルールと遊び方 | Sudokuzz',
+                title: '文字数独（Wordoku）をオンラインで | Sudokuzz',
                 description:
-                    '数字の代わりに文字で解く文字数独を無料でオンラインに。A〜IやA〜Pの記号、盤面サイズごとの行・列・ブロックのルールを図解とヒントで解説します。',
+                    'Wordokuとも呼ばれる文字数独を無料でオンラインに。A〜IやA〜Pの文字を使った行・列・ブロックのルールを、盤面サイズごとの図解、初心者向けのヒント、よくある質問とともに詳しく解説します。',
             },
             windoku: {
-                title: 'ウィンドクをオンラインで｜ウィンドウのルール | Sudokuzz',
+                title: 'ウィンドク（Hyper Sudoku）をオンラインで | Sudokuzz',
                 description:
                     'ウィンドク（ウィンドウ数独）を無料でオンラインに。4つの追加ウィンドウの考え方を色付きの盤面で図解し、初心者向けのコツやよくある質問、基礎知識も紹介します。',
             },

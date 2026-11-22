@@ -3,7 +3,7 @@ import type { Category } from './Hero';
 import TeachingBoard from './TeachingBoard';
 import { getDictionary, getLearningContent, format } from '@/lib/i18n';
 import { CATEGORIES, type Locale } from '@/lib/i18n/config';
-import { serializeJsonLd, websiteJsonLd, faqJsonLd, breadcrumbJsonLd } from '@/lib/i18n/jsonld';
+import { serializeJsonLd, gameJsonLd, faqJsonLd, breadcrumbJsonLd } from '@/lib/i18n/jsonld';
 
 // Complete, literal utility strings are discoverable by Tailwind's source scanner.
 const kicker = 'tw:block tw:text-[11px] tw:font-bold tw:tracking-[1.4px] tw:text-(--muted) tw:sm:text-[11px] tw:sm:tracking-[1.9px]';
@@ -22,7 +22,7 @@ export default function PageContent({ locale, category, isHome = false }: {
     const data = content[category];
     const guide = dict.guide;
 
-    const blocks = [faqJsonLd(data), isHome ? websiteJsonLd(locale) : breadcrumbJsonLd(locale, category)];
+    const blocks = [faqJsonLd(data), breadcrumbJsonLd(locale, category), gameJsonLd(locale, category)];
 
     return <article className="learning-guide tw:text-(--text)" aria-labelledby="guide-title">
         {!isHome && (
@@ -76,18 +76,39 @@ export default function PageContent({ locale, category, isHome = false }: {
 
         <section id="strategies" className="learn-strategies tw:scroll-mt-6 tw:mt-12 tw:rounded-2xl tw:border tw:border-solid tw:border-(--panel-border) tw:bg-(--panel-bg) tw:p-[23px] tw:sm:mt-[72px] tw:sm:p-[30px]" aria-labelledby="strategies-heading">
             <span className={kicker}>{guide.strategiesKicker}</span>
-            <h2 id="strategies-heading" className={sectionTitle}>{guide.strategiesTitle}</h2>
-            <p className="tw:mt-4 tw:max-w-[720px] tw:text-[15px] tw:leading-[1.85] tw:text-(--muted)">{guide.strategiesIntro}</p>
+            <h2 id="strategies-heading" className={sectionTitle}>{format(guide.howToPlay, { name: data.name })}: {guide.strategiesKicker.toLocaleLowerCase(locale)}</h2>
+            <p className="tw:mt-4 tw:max-w-[720px] tw:text-[15px] tw:leading-[1.85] tw:text-(--muted)">{data.intro}</p>
             <ol className="learn-strategy-grid tw:mt-7 tw:grid tw:list-none tw:grid-cols-1 tw:gap-5 tw:min-[720px]:grid-cols-3 tw:min-[720px]:gap-7">
-                {guide.strategies.map((strategy, index) => (
-                    <li key={strategy.name} className="learn-strategy tw:border-t tw:border-solid tw:border-(--panel-border) tw:pt-4">
+                {data.lessons.map((strategy, index) => (
+                    <li key={strategy.title} className="learn-strategy tw:border-t tw:border-solid tw:border-(--panel-border) tw:pt-4">
                         <span aria-hidden="true" className="tw:mb-2 tw:block tw:text-[11px] tw:font-bold tw:tracking-[1.6px] tw:text-(--accent)">0{index + 1}</span>
-                        <h3 className="tw:mb-2 tw:text-[15px] tw:font-semibold tw:text-(--text)">{strategy.name}</h3>
-                        <p className="tw:text-[13px] tw:leading-[1.8] tw:text-(--muted)">{strategy.text}</p>
+                        <h3 className="tw:mb-2 tw:text-[15px] tw:font-semibold tw:text-(--text)">{strategy.title}</h3>
+                        <p className="tw:text-[13px] tw:leading-[1.8] tw:text-(--muted)">{strategy.tip}</p>
                     </li>
                 ))}
             </ol>
         </section>
+
+        {category === 'killer' && (
+            <section className="tw:mt-10 tw:overflow-hidden tw:rounded-2xl tw:border tw:border-solid tw:border-(--panel-border)" aria-labelledby="cage-combinations-heading">
+                <div className="tw:bg-(--panel-bg) tw:p-5 tw:sm:p-6">
+                    <span className={kicker}>{data.lessons[1].legend}</span>
+                    <h2 id="cage-combinations-heading" className={sectionTitle}>{data.lessons[1].title}</h2>
+                    <p className="tw:mt-3 tw:text-sm tw:leading-[1.8] tw:text-(--muted)">{data.lessons[1].text}</p>
+                </div>
+                <div className="tw:overflow-x-auto">
+                    <table className="tw:w-full tw:min-w-[520px] tw:border-collapse tw:text-left tw:text-sm">
+                        <caption className="tw:sr-only">Killer Sudoku cage combinations cheat sheet</caption>
+                        <thead className="tw:bg-(--glass) tw:text-(--text)"><tr><th className="tw:p-4">2 cells</th><th className="tw:p-4">3 cells</th><th className="tw:p-4">4 cells</th></tr></thead>
+                        <tbody className="tw:text-(--muted)">
+                            <tr className="tw:border-t tw:border-(--panel-border)"><td className="tw:p-4">3 = 1+2</td><td className="tw:p-4">6 = 1+2+3</td><td className="tw:p-4">10 = 1+2+3+4</td></tr>
+                            <tr className="tw:border-t tw:border-(--panel-border)"><td className="tw:p-4">4 = 1+3</td><td className="tw:p-4">7 = 1+2+4</td><td className="tw:p-4">11 = 1+2+3+5</td></tr>
+                            <tr className="tw:border-t tw:border-(--panel-border)"><td className="tw:p-4">17 = 8+9</td><td className="tw:p-4">24 = 7+8+9</td><td className="tw:p-4">30 = 6+7+8+9</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        )}
 
         <section id="facts" className="learn-facts tw:scroll-mt-6 tw:py-[42px] tw:sm:py-[60px]" aria-labelledby="facts-heading">
             <span className={kicker}>{guide.factsKicker}</span><h2 id="facts-heading" className={sectionTitle}>{format(guide.factsTitle, { name: data.name })}</h2>

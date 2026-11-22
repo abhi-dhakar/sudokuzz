@@ -53,6 +53,13 @@ export type Category = (typeof CATEGORIES)[number];
 /** Static legal/information pages served next to the puzzle categories. */
 export const LEGAL_PAGES = ['about', 'privacy', 'terms', 'cookies', 'contact'] as const;
 export type LegalPage = (typeof LEGAL_PAGES)[number];
+export const LEGAL_PAGE_PATHS: Record<LegalPage, string> = {
+    about: '/about',
+    privacy: '/privacy',
+    terms: '/terms',
+    cookies: '/cookie-policy',
+    contact: '/contact',
+};
 
 export function isLocale(value: unknown): value is Locale {
     return typeof value === 'string' && (LOCALES as readonly string[]).includes(value);
@@ -64,6 +71,10 @@ export function isCategory(value: unknown): value is Category {
 
 export function isLegalPage(value: unknown): value is LegalPage {
     return typeof value === 'string' && (LEGAL_PAGES as readonly string[]).includes(value);
+}
+
+export function isLegalRoutePath(path: string): boolean {
+    return Object.values(LEGAL_PAGE_PATHS).includes(path.startsWith('/') ? path : `/${path}`);
 }
 
 /**
@@ -138,7 +149,12 @@ export function requestOrigin(_request: Request): string {
 }
 
 /** All indexable paths of the site, in navigation order. */
-export const PUBLIC_PATHS: string[] = ['/', ...CATEGORIES.map((category) => `/${category}`)];
+/** Canonical paths included in the sitemap. English `/en` aliases are omitted. */
+export const PUBLIC_PATHS: string[] = [
+    '/',
+    ...CATEGORIES.map((category) => `/${category}`),
+    ...LEGAL_PAGES.map((page) => LEGAL_PAGE_PATHS[page]),
+];
 
 /**
  * hreflang map for a canonical path: every locale plus x-default.

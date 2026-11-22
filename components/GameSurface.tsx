@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useTheme } from './ThemeContext';
 import { Navbar } from './Navbar';
 import Hero, { type Category } from './Hero';
-import { CATEGORIES, categoryFromPath, isLegalPage, parsePath } from '@/lib/i18n/config';
+import { CATEGORIES, categoryFromPath, isLegalRoutePath, parsePath } from '@/lib/i18n/config';
 
 /**
  * Navbar + live game, rendered ONCE from the shell (not per page) so the
@@ -21,7 +21,7 @@ export default function GameSurface() {
 
     const { path } = parsePath(pathname ?? '/');
     const parsedCategory = categoryFromPath(path);
-    const isLegalRoute = isLegalPage(path.replace(/^\//, ''));
+    const isLegalRoute = isLegalRoutePath(path);
     // Information pages keep the shared navigation, but omit the playable hero.
     const isKnownRoute = parsedCategory !== null || isLegalRoute;
     const routeCategory: Category = parsedCategory ?? 'classic';

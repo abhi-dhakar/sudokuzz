@@ -166,8 +166,8 @@ export const de: Dictionary = {
             classic: 'Klassisches Sudoku.',
             killer: 'Killer-Sudoku.',
             diagonal: 'Diagonal-Sudoku.',
-            alphabet: 'Buchstaben-Sudoku.',
-            windoku: 'Windoku.',
+            alphabet: 'Buchstaben-Sudoku (Wordoku).',
+            windoku: 'Windoku (Hyper Sudoku).',
             samurai: 'Samurai-Sudoku.',
         },
         variantHeadingSub: 'Lerne die Regeln, erkenne die Möglichkeiten.',
@@ -255,12 +255,12 @@ export const de: Dictionary = {
                     'Spiele Diagonal-Sudoku kostenlos online, auch Sudoku X genannt. Erfahre, wie die beiden Diagonalen funktionieren – mit markierten Rastern, Tipps zum Mittelfeld und Einsteigerfragen.',
             },
             alphabet: {
-                title: 'Buchstaben-Sudoku online spielen – Regeln & Tipps | Sudokuzz',
+                title: 'Buchstaben-Sudoku (Wordoku) online spielen | Sudokuzz',
                 description:
-                    'Spiele Buchstaben-Sudoku kostenlos online – mit Buchstaben statt Zahlen. Lerne Zeilen, Spalten und Blöcke in verschiedenen Rastergrößen kennen, mit markierten Beispielen und Tipps.',
+                    'Spiele Buchstaben-Sudoku, auch Wordoku genannt, kostenlos online. Lerne Zeilen, Spalten und Blöcke mit markierten Beispielen und Tipps kennen.',
             },
             windoku: {
-                title: 'Windoku online spielen – Fenster-Sudoku-Regeln | Sudokuzz',
+                title: 'Windoku (Hyper Sudoku) online spielen | Sudokuzz',
                 description:
                     'Spiele Windoku (Fenster-Sudoku) kostenlos online. Lerne die vier zusätzlichen Fensterbereiche mit markierten Rastern, Einsteigertipps, Fakten und Antworten auf häufige Fragen.',
             },

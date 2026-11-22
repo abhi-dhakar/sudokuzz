@@ -73,7 +73,7 @@ export const LEARNING_CONTENT: Record<Category, LearningContent> = {
         ],
     },
     alphabet: {
-        name: 'Alphabet', title: 'How to Play Alphabet Sudoku: Letter Sudoku Rules',
+        name: 'Alphabet', title: 'How to Play Alphabet Sudoku (Wordoku): Letter Sudoku Rules',
         description: 'Learn Alphabet Sudoku with highlighted letter rows, columns, and boxes. Play A–I Sudoku online and explore symbol sets, beginner tips, and common questions.',
         intro: 'Alphabet Sudoku replaces numbers with letters while keeping the same placement logic. On a 9×9 board, use A–I so that each row, column, and 3×3 box contains every letter exactly once. You do not need to spell words: letters act as symbols, just as digits do in Classic Sudoku.',
         rule: 'Place every allowed letter once in each row, column, and box. No spelling or arithmetic is required.',
@@ -94,7 +94,7 @@ export const LEARNING_CONTENT: Record<Category, LearningContent> = {
         ],
     },
     windoku: {
-        name: 'Windoku', title: 'How to Play Windoku: Window Sudoku Rules & Examples',
+        name: 'Windoku', title: 'How to Play Windoku (Hyper Sudoku): Window Rules & Examples',
         description: 'Learn Windoku with highlighted window regions, rows, columns, and boxes. Play Window Sudoku online and understand its extra groups with illustrated examples.',
         intro: 'Windoku adds shaded window regions to a Classic Sudoku board. On the standard 9×9 puzzle, four extra 3×3 windows each need the digits 1–9 exactly once. These regions are offset from the normal boxes, so a single cell can connect several different sets of constraints.',
         rule: 'Keep the standard row, column, and box rules, and use 1–9 once in each highlighted 3×3 window.',

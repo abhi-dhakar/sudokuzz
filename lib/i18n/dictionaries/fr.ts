@@ -166,8 +166,8 @@ export const fr: Dictionary = {
             classic: 'Sudoku classique.',
             killer: 'Sudoku Killer.',
             diagonal: 'Sudoku diagonal.',
-            alphabet: 'Sudoku des lettres.',
-            windoku: 'Windoku.',
+            alphabet: 'Sudoku des lettres (Wordoku).',
+            windoku: 'Windoku (Hyper Sudoku).',
             samurai: 'Sudoku Samouraï.',
         },
         variantHeadingSub: 'Apprenez les règles, voyez les possibilités.',
@@ -255,12 +255,12 @@ export const fr: Dictionary = {
                     'Jouez au Sudoku diagonal, aussi appelé Sudoku X, gratuitement en ligne. Comprenez les deux diagonales grâce à des grilles surlignées, des conseils et des questions fréquentes.',
             },
             alphabet: {
-                title: 'Sudoku des lettres en ligne gratuit — règles | Sudokuzz',
+                title: 'Sudoku des lettres (Wordoku) en ligne | Sudokuzz',
                 description:
-                    'Jouez au Sudoku des lettres gratuitement en ligne, avec des lettres à la place des chiffres. Lignes, colonnes et blocs expliqués selon la taille de grille, exemples et conseils.',
+                    'Jouez au Sudoku des lettres, aussi appelé Wordoku, gratuitement en ligne. Découvrez les lignes, colonnes et blocs avec des exemples et conseils.',
             },
             windoku: {
-                title: 'Windoku en ligne gratuit — règles du Sudoku fenêtre | Sudokuzz',
+                title: 'Windoku (Hyper Sudoku) en ligne gratuit | Sudokuzz',
                 description:
                     'Jouez au Windoku (Sudoku fenêtre) gratuitement en ligne. Découvrez les quatre fenêtres supplémentaires avec des grilles surlignées, des conseils et des questions fréquentes.',
             },

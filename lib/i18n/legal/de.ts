@@ -28,7 +28,7 @@ export const deLegal: LegalContent = {
                 {
                     heading: 'Wie wir bauen',
                     paragraphs: [
-                        'Wir halten das Spiel schnell und datensparsam: Die Rätsel werden lokal in deinem Browser erzeugt und geprüft, und zum Spielen braucht es keine personenbezogenen Daten. Die Seite ist Open Source, und wir messen die Nutzung nur mit anonymen Analyse-Cookies — und nur, wenn du zustimmst.',
+                        'Wir halten das Spiel schnell und datensparsam: Die Rätsel werden lokal in deinem Browser erzeugt und geprüft, und zum Spielen braucht es keine personenbezogenen Daten. Wir messen die Nutzung nur mit anonymen Analyse-Cookies — und nur, wenn du zustimmst.',
                     ],
                 },
                 {

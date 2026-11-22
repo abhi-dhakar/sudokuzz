@@ -28,7 +28,7 @@ export const frLegal: LegalContent = {
                 {
                     heading: 'Notre façon de construire',
                     paragraphs: [
-                        'Nous gardons le jeu rapide et respectueux de la vie privée : les puzzles sont générés et vérifiés localement dans votre navigateur, et aucune donnée personnelle n’est nécessaire pour jouer. Le site est open source, et nous ne mesurons l’usage qu’avec des cookies analytiques anonymes — et uniquement si vous les acceptez.',
+                        'Nous gardons le jeu rapide et respectueux de la vie privée : les puzzles sont générés et vérifiés localement dans votre navigateur, et aucune donnée personnelle n’est nécessaire pour jouer. Nous ne mesurons l’usage qu’avec des cookies analytiques anonymes — et uniquement si vous les acceptez.',
                     ],
                 },
                 {

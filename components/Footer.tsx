@@ -23,7 +23,7 @@ export default function Footer({ locale, path = '/' }: { locale: Locale; path?: 
         [localePath(locale, '/about'), t.links.about],
         [localePath(locale, '/privacy'), t.links.privacy],
         [localePath(locale, '/terms'), t.links.terms],
-        [localePath(locale, '/cookies'), t.links.cookies],
+        [localePath(locale, '/cookie-policy'), t.links.cookies],
         [localePath(locale, '/contact'), t.links.contact],
     ];
 

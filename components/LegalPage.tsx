@@ -2,7 +2,7 @@ import Link from 'next/link';
 import Footer from './Footer';
 import ContactForm from './ContactForm';
 import { getDictionary, getLegalContent } from '@/lib/i18n';
-import { localePath, type LegalPage, type Locale } from '@/lib/i18n/config';
+import { LEGAL_PAGE_PATHS, localePath, type LegalPage, type Locale } from '@/lib/i18n/config';
 
 /**
  * Shared layout for the static information pages (About, Privacy Policy,
@@ -14,7 +14,7 @@ export default function LegalPage({ locale, page }: { locale: Locale; page: Lega
     const legal = getLegalContent(locale);
     const content = legal.pages[page];
     const guide = dict.guide;
-    const path = `/${page}`;
+    const path = LEGAL_PAGE_PATHS[page];
 
     return (
         <div className="page tw:flex tw:min-h-screen tw:flex-col">

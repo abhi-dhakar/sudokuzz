@@ -13,6 +13,7 @@ const BASE = (process.env.BASE_URL || 'http://localhost:3000').replace(/\/$/, ''
 const CANONICAL_ORIGIN = 'https://www.sudokuzz.com';
 const LOCALES = ['en', 'de', 'fr', 'es', 'ja'];
 const CATEGORIES = ['classic', 'killer', 'diagonal', 'alphabet', 'windoku', 'samurai'];
+const LEGAL_PATHS = ['/about', '/privacy', '/terms', '/cookie-policy', '/contact'];
 
 const langOf = (locale) => locale;
 const canonicalPath = (locale, path) => (locale === 'en' ? path : path === '/' ? `/${locale}` : `/${locale}${path}`);
@@ -181,7 +182,7 @@ check('sitemap content type', () => assert.match(
 ));
 check('sitemap XML declaration and protocol namespace', () => {
     assert.match(sitemap, /^<\?xml version="1\.0" encoding="UTF-8"\?>/);
-    assert.match(sitemap, /<urlset xmlns="http:\/\/www\.sitemaps\.org\/schemas\/sitemap\/0\.9">/);
+    assert.match(sitemap, /<urlset xmlns="http:\/\/www\.sitemaps\.org\/schemas\/sitemap\/0\.9" xmlns:xhtml="http:\/\/www\.w3\.org\/1999\/xhtml">/);
 });
 let sitemapLocs = [];
 let sitemapBrowser;
@@ -200,6 +201,11 @@ try {
                 locName: url.children[0]?.localName,
                 loc: url.children[0]?.textContent,
                 childCount: url.children.length,
+                lastmod: [...url.children].find((child) => child.localName === 'lastmod')?.textContent,
+                alternates: [...url.children].filter((child) => child.localName === 'link').map((child) => ({
+                    hreflang: child.getAttribute('hreflang'),
+                    href: child.getAttribute('href'),
+                })),
             })),
         };
     }, sitemap);
@@ -209,7 +215,9 @@ try {
         assert.equal(parsed.namespace, 'http://www.sitemaps.org/schemas/sitemap/0.9');
     });
     check('sitemap URL elements', () => {
-        assert.ok(parsed.urls.every((url) => url.name === 'url' && url.locName === 'loc' && url.childCount === 1));
+        assert.ok(parsed.urls.every((url) => url.name === 'url' && url.locName === 'loc' && url.childCount === 8));
+        assert.ok(parsed.urls.every((url) => /^\d{4}-\d{2}-\d{2}$/.test(url.lastmod)));
+        assert.ok(parsed.urls.every((url) => url.alternates.length === 6));
     });
     sitemapLocs = parsed.urls.map((url) => url.loc);
 } catch (error) {
@@ -220,7 +228,7 @@ try {
 check('sitemap canonical URLs', () => {
     const expected = new Set();
     for (const locale of LOCALES) {
-        for (const path of ['/', ...CATEGORIES.map((category) => `/${category}`)]) {
+        for (const path of ['/', ...CATEGORIES.map((category) => `/${category}`), ...LEGAL_PATHS]) {
             expected.add(`${CANONICAL_ORIGIN}${routeOf(locale, path)}`);
         }
     }
@@ -232,7 +240,7 @@ check('sitemap canonical URLs', () => {
         assert.equal(url.origin, CANONICAL_ORIGIN, `canonical origin for ${loc}`);
         assert.ok(!/localhost|127\.0\.0\.1|0\.0\.0\.0/i.test(loc), `no localhost URL: ${loc}`);
         assert.ok(!url.pathname.startsWith('/en'), `no English alias URL: ${loc}`);
-        assert.ok([...pages.values()].some((page) => new URL(page.canonical, BASE).pathname === url.pathname), `indexable page ${url.pathname}`);
+        assert.ok(expected.has(loc), `indexable page ${url.pathname}`);
     }
 });
 

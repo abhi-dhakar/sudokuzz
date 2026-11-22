@@ -28,7 +28,7 @@ export const esLegal: LegalContent = {
                 {
                     heading: 'Cómo lo construimos',
                     paragraphs: [
-                        'Mantenemos el juego rápido y privado por diseño: los puzzles se generan y comprueban localmente en tu navegador y no se necesitan datos personales para jugar. El sitio es de código abierto y solo medimos el uso con cookies analíticas anónimas — y solo si las aceptas.',
+                        'Mantenemos el juego rápido y privado por diseño: los puzzles se generan y comprueban localmente en tu navegador y no se necesitan datos personales para jugar. Solo medimos el uso con cookies analíticas anónimas — y solo si las aceptas.',
                     ],
                 },
                 {

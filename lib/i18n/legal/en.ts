@@ -31,7 +31,7 @@ export const enLegal: LegalContent = {
                 {
                     heading: 'How we build it',
                     paragraphs: [
-                        'We keep the game fast and private by design: puzzles are generated and checked locally in your browser, and no personal data is needed to play. The site is open source, and we measure usage only with anonymous analytics cookies — and only if you accept them.',
+                        'We keep the game fast and private by design: puzzles are generated and checked locally in your browser, and no personal data is needed to play. We measure usage only with anonymous analytics cookies — and only if you accept them.',
                     ],
                 },
                 {

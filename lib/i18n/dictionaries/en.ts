@@ -169,8 +169,8 @@ export const en: Dictionary = {
             classic: 'Classic Sudoku.',
             killer: 'Killer Sudoku.',
             diagonal: 'Diagonal Sudoku.',
-            alphabet: 'Alphabet Sudoku.',
-            windoku: 'Windoku.',
+            alphabet: 'Alphabet Sudoku (Wordoku).',
+            windoku: 'Windoku (Hyper Sudoku).',
             samurai: 'Samurai Sudoku.',
         },
         variantHeadingSub: 'Learn the rules, see the possibilities.',
@@ -258,14 +258,14 @@ export const en: Dictionary = {
                     'Play free Diagonal Sudoku, also called Sudoku X. Learn how the two main diagonals work with highlighted boards, center-cell tips, Sudoku X facts and beginner FAQs.',
             },
             alphabet: {
-                title: 'Play Alphabet Sudoku Online — Letters & Rules | Sudokuzz',
+                title: 'Play Alphabet Sudoku (Wordoku) Online | Sudokuzz',
                 description:
-                    'Play free Alphabet Sudoku with letters instead of numbers. Learn how rows, columns and boxes work across grid sizes, with highlighted examples, tips and FAQs.',
+                    'Play free Alphabet Sudoku, also called Wordoku, with letters instead of numbers. Learn rows, columns and boxes across grid sizes with examples and tips.',
             },
             windoku: {
-                title: 'Play Windoku Online — Window Sudoku Rules | Sudokuzz',
+                title: 'Play Windoku (Hyper Sudoku) Online | Sudokuzz',
                 description:
-                    'Play free Windoku (window Sudoku) online. Learn the four extra window regions with highlighted boards, beginner tips, Windoku facts and answers to common questions.',
+                    'Play free Windoku, also called Hyper Sudoku or Window Sudoku. Learn the four extra regions with highlighted boards, tips, facts and beginner FAQs.',
             },
             samurai: {
                 title: 'Play Samurai Sudoku Online — Five Grids | Sudokuzz',

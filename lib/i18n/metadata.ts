@@ -6,6 +6,7 @@ import {
     absoluteUrl,
     languageAlternates,
     localePath,
+    LEGAL_PAGE_PATHS,
     type Category,
     type LegalPage,
     type Locale,
@@ -131,7 +132,7 @@ export function buildLegalMetadata(
     const copy = getLegalContent(locale).pages[page];
     return pageMetadata({
         locale,
-        path: `/${page}`,
+        path: LEGAL_PAGE_PATHS[page],
         title: copy.title,
         description: copy.description,
         alias: options.alias,

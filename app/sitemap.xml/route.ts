@@ -1,4 +1,4 @@
-import { LOCALES, PUBLIC_PATHS, localePath } from '@/lib/i18n/config';
+import { LOCALES, PUBLIC_PATHS, languageAlternates, localePath } from '@/lib/i18n/config';
 import { SITE_URL } from '@/lib/site';
 
 export const dynamic = 'force-dynamic';
@@ -20,13 +20,25 @@ function escapeXml(value: string): string {
  * Every location uses the centralized canonical origin from lib/site.ts.
  */
 export function GET() {
-    const urls = PUBLIC_PATHS.flatMap((path) =>
-        LOCALES.map((locale) => `${SITE_URL}${localePath(locale, path)}`),
-    );
-    const entries = urls.map((url) => `    <url><loc>${escapeXml(url)}</loc></url>`);
+    const lastModified = '2026-11-22';
+    const entries = PUBLIC_PATHS.flatMap((path) => {
+        const alternates = languageAlternates(path);
+        return LOCALES.map((locale) => {
+            const links = Object.entries(alternates).map(([language, href]) =>
+                `      <xhtml:link rel="alternate" hreflang="${escapeXml(language)}" href="${escapeXml(href)}" />`,
+            );
+            return [
+                '    <url>',
+                `      <loc>${escapeXml(`${SITE_URL}${localePath(locale, path)}`)}</loc>`,
+                `      <lastmod>${lastModified}</lastmod>`,
+                ...links,
+                '    </url>',
+            ].join('\n');
+        });
+    });
 
     const xml = `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
 ${entries.join('\n')}
 </urlset>
 `;

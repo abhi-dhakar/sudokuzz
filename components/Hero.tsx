@@ -686,10 +686,6 @@ export default function Hero({ category: routeCategory }: { category: Category }
         return () => clearInterval(id);
     }, [st.done, ready, shuffle.active, confirmationOpen, paused]);
 
-    useEffect(() => {
-        if (st.done && paused) setPaused(false);
-    }, [st.done, paused]);
-
     const togglePause = useCallback(() => {
         if (st.done || !ready) return;
         skipShuffle();

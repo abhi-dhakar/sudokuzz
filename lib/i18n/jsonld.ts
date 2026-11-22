@@ -1,4 +1,4 @@
-import { HTML_LANG, absoluteUrl, localePath, type Category, type Locale } from './config';
+import { HTML_LANG, LOCALES, absoluteUrl, localePath, type Category, type Locale } from './config';
 import { getDictionary, getLearningContent } from './index';
 import type { LearningContent } from './types';
 
@@ -15,6 +15,8 @@ export function serializeJsonLd(data: unknown): string {
 export function websiteJsonLd(locale: Locale) {
     const dict = getDictionary(locale);
     const home = absoluteUrl(localePath(locale, '/'));
+    const languages = LOCALES.map((item) => HTML_LANG[item]);
+    const offer = { '@type': 'Offer', price: '0', priceCurrency: 'USD', availability: 'https://schema.org/InStock' };
     return {
         '@context': 'https://schema.org',
         '@graph': [
@@ -36,8 +38,57 @@ export function websiteJsonLd(locale: Locale) {
                 operatingSystem: 'Any',
                 browserRequirements: 'Requires JavaScript',
                 isAccessibleForFree: true,
-                inLanguage: [HTML_LANG[locale]],
+                inLanguage: languages,
+                offers: offer,
                 description: dict.meta.siteDescription,
+            },
+            {
+                '@type': 'Game',
+                '@id': `${home}#game`,
+                name: 'Sudokuzz',
+                url: home,
+                gamePlatform: 'Web browser',
+                isAccessibleForFree: true,
+                inLanguage: languages,
+                offers: offer,
+                description: dict.meta.siteDescription,
+            },
+        ],
+    };
+}
+
+/** Web application and game entities for an individual variant landing page. */
+export function gameJsonLd(locale: Locale, category: Category) {
+    const content = getLearningContent(locale)[category];
+    const url = absoluteUrl(localePath(locale, `/${category}`));
+    const languages = LOCALES.map((item) => HTML_LANG[item]);
+    const offer = { '@type': 'Offer', price: '0', priceCurrency: 'USD', availability: 'https://schema.org/InStock' };
+    return {
+        '@context': 'https://schema.org',
+        '@graph': [
+            {
+                '@type': 'WebApplication',
+                '@id': `${url}#app`,
+                name: `${content.name} Sudoku`,
+                url,
+                applicationCategory: 'GameApplication',
+                operatingSystem: 'Any',
+                browserRequirements: 'Requires JavaScript',
+                isAccessibleForFree: true,
+                inLanguage: languages,
+                offers: offer,
+                description: content.description,
+            },
+            {
+                '@type': 'Game',
+                '@id': `${url}#game`,
+                name: `${content.name} Sudoku`,
+                url,
+                gamePlatform: 'Web browser',
+                isAccessibleForFree: true,
+                inLanguage: languages,
+                offers: offer,
+                description: content.description,
             },
         ],
     };
@@ -49,6 +100,18 @@ export function faqJsonLd(content: LearningContent) {
         '@context': 'https://schema.org',
         '@type': 'FAQPage',
         mainEntity: content.faqs.map((faq) => ({
+            '@type': 'Question',
+            name: faq.question,
+            acceptedAnswer: { '@type': 'Answer', text: faq.answer },
+        })),
+    };
+}
+
+export function faqItemsJsonLd(faqs: { question: string; answer: string }[]) {
+    return {
+        '@context': 'https://schema.org',
+        '@type': 'FAQPage',
+        mainEntity: faqs.map((faq) => ({
             '@type': 'Question',
             name: faq.question,
             acceptedAnswer: { '@type': 'Answer', text: faq.answer },
