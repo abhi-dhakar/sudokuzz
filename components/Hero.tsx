@@ -560,10 +560,10 @@ function fmtTime(t: number): string {
 }
 
 /* ---------- shared Tailwind class strings ---------- */
-const TILE = 'tile tw:rounded-[11px] tw:border-[1.5px] tw:border-(--stroke) tw:bg-(--glass) tw:px-[3px] tw:py-1.5 tw:text-center tw:max-[720px]:min-h-11 tw:max-[720px]:rounded-xl tw:max-[720px]:border-(--panel-border) tw:max-[720px]:bg-(--panel-bg) tw:max-[720px]:p-1';
+const TILE = 'tile tw:rounded-[11px] tw:border-[1.5px] tw:border-(--sidebar-control-border) tw:bg-(--sidebar-control-bg) tw:px-[3px] tw:py-1.5 tw:text-center tw:shadow-[inset_0_1px_0_rgba(255,255,255,.06)] tw:max-[720px]:min-h-11 tw:max-[720px]:rounded-xl tw:max-[720px]:p-1';
 const TILE_B = 'tw:block tw:text-[15px] tw:tabular-nums tw:max-[720px]:text-[16px]';
 const TILE_SPAN = 'tw:mt-px tw:block tw:text-[10px] tw:uppercase tw:tracking-[.9px] tw:text-(--muted) tw:max-[720px]:text-[11px] tw:max-[720px]:tracking-[.4px]';
-const LBTN = `lbtn ${FOCUS_RING} tw:relative tw:grid tw:w-full tw:place-items-center tw:gap-0.5 tw:rounded-[11px] tw:border-[1.5px] tw:border-(--stroke) tw:bg-white/[.05] tw:px-[3px] tw:pb-[5px] tw:pt-[7px] tw:text-[10px] tw:uppercase tw:tracking-[.8px] tw:text-(--text) tw:opacity-85 tw:transition-[.15s] tw:enabled:hover:-translate-y-0.5 tw:hover:border-(--accent) tw:hover:bg-[color-mix(in_srgb,var(--accent)_20%,transparent)] tw:hover:opacity-100 tw:disabled:cursor-not-allowed tw:disabled:opacity-[.28] tw:max-[720px]:min-w-0 tw:max-[720px]:rounded-[13px]`;
+const LBTN = `lbtn ${FOCUS_RING} tw:relative tw:grid tw:w-full tw:place-items-center tw:gap-0.5 tw:rounded-[11px] tw:border-[1.5px] tw:border-(--sidebar-control-border) tw:bg-(--sidebar-control-bg) tw:px-[3px] tw:pb-[5px] tw:pt-[7px] tw:text-[10px] tw:uppercase tw:tracking-[.8px] tw:text-(--text) tw:opacity-90 tw:shadow-[inset_0_1px_0_rgba(255,255,255,.06)] tw:transition-[.15s] tw:enabled:hover:-translate-y-0.5 tw:hover:border-(--accent) tw:hover:bg-[color-mix(in_srgb,var(--accent)_20%,var(--sidebar-control-bg))] tw:hover:opacity-100 tw:disabled:cursor-not-allowed tw:disabled:opacity-[.28] tw:max-[720px]:min-w-0 tw:max-[720px]:rounded-[13px]`;
 const LBTN_ON = `on tw:border-transparent tw:!bg-(--accent) tw:!text-white tw:opacity-100 ${ACCENT_SURFACE} tw:shadow-[0_8px_18px_color-mix(in_srgb,var(--accent)_35%,transparent)] tw:hover:border-transparent tw:hover:!bg-(--accent) tw:hover:!text-white`;
 const MOBILE_ACTION = 'tw:max-[720px]:row-[4] tw:max-[720px]:min-h-[58px] tw:max-[720px]:!flex tw:max-[720px]:flex-col tw:max-[720px]:justify-center tw:max-[720px]:gap-[3px] tw:max-[720px]:py-[7px] tw:max-[720px]:text-[11px] tw:max-[720px]:normal-case tw:max-[720px]:tracking-normal';
 const SEG_BTN = `seg-button ${FOCUS_RING} tw:h-[34px] tw:min-w-0 tw:cursor-pointer tw:rounded-[9px] tw:border tw:border-(--stroke) tw:bg-(--glass) tw:px-1 tw:text-[12.5px] tw:font-semibold tw:text-(--muted) tw:transition-all tw:duration-150 tw:hover:-translate-y-px tw:hover:border-(--accent) tw:hover:bg-(--cell-peer) tw:hover:text-(--text) tw:active:scale-[.97]`;
@@ -1064,7 +1064,7 @@ export default function Hero({ category: routeCategory }: { category: Category }
             {/* Left sidebar */}
           
 <div className="lbar tw:flex tw:min-h-0 tw:basis-(--leftw) tw:flex-col tw:gap-2 tw:max-[720px]:contents">
-    <div className="lcard tw:flex tw:min-h-0 tw:flex-1 tw:flex-col tw:gap-1.5 tw:overflow-hidden tw:rounded-2xl tw:border tw:border-(--panel-border) tw:bg-(--panel-bg) tw:px-[7px] tw:py-[9px] tw:shadow-[0_24px_55px_rgba(0,0,0,0.45)] tw:backdrop-blur-[10px] tw:max-[720px]:contents">
+    <div className="lcard tw:flex tw:min-h-0 tw:flex-1 tw:flex-col tw:gap-1.5 tw:overflow-hidden tw:rounded-2xl tw:border tw:border-(--stroke) tw:bg-(--sidebar-bg) tw:px-[7px] tw:py-[9px] tw:shadow-[0_30px_70px_rgba(0,0,0,0.45)] tw:max-[720px]:contents">
 
         {/* Time / Pause */}
         <button

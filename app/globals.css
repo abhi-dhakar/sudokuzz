@@ -153,6 +153,9 @@
         radial-gradient(1000px 650px at 102% 110%, #141414 0%, transparent 55%);
     --panel-bg: rgba(18, 18, 18, .78);
     --panel-border: rgba(255, 255, 255, .10);
+    --sidebar-bg: #1a1a1a;
+    --sidebar-control-bg: rgba(255, 255, 255, .105);
+    --sidebar-control-border: rgba(255, 255, 255, .14);
     --board-bg: #0d0d0d;
     --cell-bg: #161616;
     --cell-peer: #323232;
@@ -194,6 +197,9 @@
         radial-gradient(1000px 650px at 102% 110%, #141414 0%, transparent 55%);
     --panel-bg: rgba(18, 18, 18, .78);
     --panel-border: rgba(255, 255, 255, .10);
+    --sidebar-bg: #1a1a1a;
+    --sidebar-control-bg: rgba(255, 255, 255, .105);
+    --sidebar-control-border: rgba(255, 255, 255, .14);
     --board-bg: #0d0d0d;
     --cell-bg: #161616;
     --cell-peer: #323232;
@@ -230,6 +236,9 @@
     --bg-image: none;
     --panel-bg: rgba(255, 255, 255, .94);
     --panel-border: rgba(23, 34, 27, .11);
+    --sidebar-bg: #f6f7f6;
+    --sidebar-control-bg: rgba(21, 128, 61, .09);
+    --sidebar-control-border: rgba(21, 128, 61, .17);
     --board-bg: #ffffff;
     --cell-bg: #fbfdfb;
     --cell-peer: #e7f4e9;
