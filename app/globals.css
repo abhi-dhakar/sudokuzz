@@ -161,7 +161,7 @@
     --cell-peer: #323232;
     --cell-same: #484848;
     --cell-sel: #686868;
-    --cell-wrong: #3a1a1a;
+    --cell-wrong: #461b21;
     --cell-windoku: rgba(240, 231, 70, 0.22);
     --cell-windoku-peer: rgba(255, 250, 90, 0.38);
     --line-soft: rgba(255, 255, 255, .32);
@@ -174,7 +174,7 @@
     --muted-2: #7d7d7d;
     --note: #9a9a9a;
     --tile-icon: #8f8f8f;
-    --danger: #ff6b7f;
+    --danger: #ff334d;
     --warn: #ff8094;
     --sel-ring: #9db9ff;
     --focus-ring: #f5f5f5;
@@ -205,7 +205,7 @@
     --cell-peer: #323232;
     --cell-same: #484848;
     --cell-sel: #686868;
-    --cell-wrong: #720a0a;
+    --cell-wrong: #461b21;
     --cell-windoku: rgba(240, 231, 70, 0.22);
     --cell-windoku-peer: rgba(255, 250, 90, 0.38);
     --line-soft: rgba(255, 255, 255, .32);
@@ -277,9 +277,9 @@
     --killer: #b45309;
 }
 
-/* Dark mode: white grid lines; yellow killer cages; danger/sel-ring remain white. */
+/* Dark mode: white grid lines, yellow killer cages and red incorrect entries. */
 :root[data-theme='dark'] {
-    --danger: #ffffff;
+    --danger: #ff334d;
     --warn: #ffffff;
     --sel-ring: #ffffff;
     --killer: #ffe500;

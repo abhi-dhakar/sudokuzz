@@ -24,6 +24,16 @@ export interface CellStyleOptions {
 
 function sideBorder(side: 'r' | 'b', kind: Border, style: BoardStyle): string {
     if (kind === 'none') return side === 'r' ? 'tw:border-r-0' : 'tw:border-b-0';
+    if (style === 'paper') {
+        if (kind === 'soft') {
+            return side === 'r'
+                ? 'tw:border-r tw:border-r-[rgba(100,70,20,0.3)]'
+                : 'tw:border-b tw:border-b-[rgba(100,70,20,0.3)]';
+        }
+        return side === 'r'
+            ? 'tw:border-r-2 tw:border-r-[#8a6638]'
+            : 'tw:border-b-2 tw:border-b-[#8a6638]';
+    }
     if (kind === 'soft') {
         return side === 'r'
             ? 'tw:border-r tw:border-r-(--line-soft)'

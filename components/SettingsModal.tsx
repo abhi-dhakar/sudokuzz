@@ -12,7 +12,7 @@ interface SettingsModalProps {
     onBoardStyle: (s: BoardStyle) => void;
 }
 
-const MINI_BASE = 'board-mini tw:mx-auto tw:mb-2 tw:grid tw:size-[60px] tw:grid-cols-3 tw:border-2 tw:border-(--line-hard) tw:bg-(--cell-bg) tw:[&>div]:border-b tw:[&>div]:border-r tw:[&>div]:border-white/[.15] tw:[&>div]:bg-(--cell-peer) tw:[&>div:nth-child(3n)]:border-r-0 tw:[&>div:nth-child(n+7)]:border-b-0';
+const MINI_BASE = 'board-mini tw:mx-auto tw:mb-2 tw:grid tw:size-[60px] tw:grid-cols-3 tw:border-2 tw:border-(--line-hard) tw:bg-(--cell-bg) tw:[&>div]:border-b tw:[&>div]:border-r tw:[&>div]:border-(--line-soft) tw:[&>div]:bg-(--cell-peer) tw:[&>div:nth-child(3n)]:border-r-0 tw:[&>div:nth-child(n+7)]:border-b-0';
 
 const MINI_VARIANT: Record<BoardStyle, string> = {
     classic: '',
@@ -45,7 +45,10 @@ export default function SettingsModal({ open, onClose, boardStyle, onBoardStyle 
                             <button
                                 key={item}
                                 className={`theme-opt ${FOCUS_RING} tw:cursor-pointer tw:rounded-xl tw:border-2 tw:bg-(--glass) tw:p-2.5 tw:text-center tw:transition-[.18s] tw:hover:-translate-y-0.5 tw:hover:border-(--accent) ${theme === item ? ' on tw:border-(--accent) tw:shadow-[0_0_0_2px_color-mix(in_srgb,var(--accent)_30%,transparent)]' : ' tw:border-(--stroke)'}`}
-                                onClick={() => setTheme(item)}
+                                onClick={() => {
+                                    setTheme(item);
+                                    onClose();
+                                }}
                             >
                                 <div className="theme-preview tw:mb-2 tw:flex tw:h-[46px] tw:overflow-hidden tw:rounded-lg">
                                     {THEME_PREVIEWS[item].split(', ').map((c, k) => <div key={k} className="tw:flex-1" style={{ background: c }} />)}
@@ -63,7 +66,10 @@ export default function SettingsModal({ open, onClose, boardStyle, onBoardStyle 
                             <button
                                 key={bs}
                                 className={`board-opt ${FOCUS_RING} tw:cursor-pointer tw:rounded-xl tw:border-2 tw:bg-(--glass) tw:p-3 tw:text-center tw:transition-[.18s] tw:hover:-translate-y-0.5 tw:hover:border-(--accent) ${boardStyle === bs ? ' on tw:border-(--accent) tw:shadow-[0_0_0_2px_color-mix(in_srgb,var(--accent)_30%,transparent)]' : ' tw:border-(--stroke)'}`}
-                                onClick={() => onBoardStyle(bs)}
+                                onClick={() => {
+                                    onBoardStyle(bs);
+                                    onClose();
+                                }}
                             >
                                 <div className={`${MINI_BASE} ${MINI_VARIANT[bs]}`}>
                                     {[0, 1, 2, 3, 4, 5, 6, 7, 8].map((_, k) => <div key={k} />)}
