@@ -1076,10 +1076,10 @@ export default function Hero({ category: routeCategory }: { category: Category }
             aria-label={paused ? t.game.resume : t.game.pause}
             disabled={st.done || !ready}
         >
-            <span className="tw:flex tw:shrink-0 tw:items-center tw:justify-center tw:text-(--muted) tw:transition-colors group-hover:tw:text-(--accent)">
+            <span className="tw:flex tw:size-6 tw:shrink-0 tw:items-center tw:justify-center tw:rounded-full tw:bg-(--accent) tw:text-white tw:shadow-[0_3px_8px_color-mix(in_srgb,var(--accent)_35%,transparent)] tw:transition-transform group-hover:tw:scale-105">
                 {paused ? (
                     <svg
-                        className="tw:size-[14px] tw:shrink-0 tw:text-(--accent) tw:max-[720px]:size-4"
+                        className="tw:size-[14px] tw:shrink-0 tw:max-[720px]:size-4"
                         viewBox="0 0 24 24"
                         fill="currentColor"
                         aria-hidden="true"
