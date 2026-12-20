@@ -42,6 +42,11 @@ export default function SiteShell({ locale, children }: { locale: Locale; childr
     return (
         <html lang={HTML_LANG[locale]} className={inter.variable} data-theme="dark" suppressHydrationWarning>
             <head>
+                <script
+                    async
+                    src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9024291771786234"
+                    crossOrigin="anonymous"
+                />
                 <script dangerouslySetInnerHTML={{ __html: THEME_INIT }} />
             </head>
             <body>
